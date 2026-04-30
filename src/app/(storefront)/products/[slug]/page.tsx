@@ -240,7 +240,7 @@ const ProductDetailPage = ({
               className='hidden w-full md:block'
             >
               <CarouselContent className='flex h-125 flex-col gap-2'>
-                {selectedVariant?.images.map((img, index) => (
+                {(selectedVariant?.images ?? []).map((img, index) => (
                   <CarouselItem
                     key={index}
                     className='basis-auto'
@@ -264,7 +264,7 @@ const ProductDetailPage = ({
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              {selectedVariant?.images.length > 5 && (
+              {(selectedVariant?.images ?? []).length > 5 && (
                 <>
                   <CarouselPrevious className='top-0' />
                   <CarouselNext className='bottom-0' />
@@ -274,7 +274,7 @@ const ProductDetailPage = ({
 
             {/* Horizontal thumbnails on mobile */}
             <div className='flex gap-2 overflow-x-auto md:hidden'>
-              {selectedVariant?.images.map((img, index) => (
+              {(selectedVariant?.images ?? []).map((img, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedImageIdx(index)}
@@ -302,7 +302,7 @@ const ProductDetailPage = ({
               <CardContent className='relative h-full w-full p-0'>
                 <Image
                   src={
-                    selectedVariant?.images[selectedImageIdx] ||
+                    (selectedVariant?.images ?? [])[selectedImageIdx] ||
                     '/placeholder-product.png'
                   }
                   alt={product.name}

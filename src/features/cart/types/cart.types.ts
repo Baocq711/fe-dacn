@@ -1,50 +1,60 @@
 import type { Product, Variant } from '@/features/product/types/product.types';
+import type { PaginationResponse } from '@/features/common/types/api.types';
 
-export interface CartItem {
-  cartItemId: string;
+export interface CartResponse {
   cartId: string;
+  userId?: string;
+  name?: string;
+  status?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CartItemResponse {
+  cartItemId: string;
+  cartId?: string;
+  productId?: string;
   variantId: string;
   quantity: number;
-  createdAt: string;
-  updatedAt: string;
+  product?: Product;
+  variant?: Variant;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface Cart {
-  cartId: string;
-  userId: string;
-  name: string;
-  createdAt: string;
-  updatedAt: string;
+export interface CartDetailResponse extends Partial<CartResponse> {
+  cart?: CartResponse;
+  items?: CartItemResponse[];
+  cartItems?: CartItemResponse[];
 }
 
-export interface CartDetail {
-  cart: Cart;
-  cartItems: CartItem[];
+export interface HydratedCartDetail {
+  cart: CartResponse | null;
+  cartItems: CartItemResponse[];
+  items: CartUIItem[];
 }
 
-export interface AuthCartItem {
-  source: 'auth';
+export interface CartUIItem {
   cartItemId: string;
-  cartId: string;
-  quantity: number;
-  createdAt: string;
-  updatedAt: string;
+  cartId?: string;
   product: Product;
   variant: Variant;
-}
-
-export interface GuestCartItem {
-  source: 'guest';
   quantity: number;
-  product: Product;
-  variant: Variant;
 }
 
-export type CartUIItem = AuthCartItem | GuestCartItem;
+export interface GetCartResponse {
+  cartDetail: CartDetailResponse | null;
+}
+
+export interface GetAllCartsResponse {
+  carts: CartDetailResponse[];
+  pagination: PaginationResponse;
+}
 
 export interface LocalCartItem {
+  productId: string;
+  variantId: string;
   quantity: number;
-  product: Product;
-  variant: Variant;
+  product?: Product;
+  variant?: Variant;
 }
-

@@ -1,7 +1,7 @@
 import Header from '@/components/common/header/Header';
 import Footer from '@/components/common/footer/Footer';
 import CustomerNav from '@/components/account/CustomerNav';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
@@ -12,6 +12,7 @@ import {
 import { WishlistProvider } from '@/features/account/context/wishlist-context';
 import { CartProvider } from '@/features/cart/context/cart-context';
 import { ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export const metadata = {
   title: 'My Account - OmniShop',
@@ -27,18 +28,18 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           <main className='container mx-auto flex-1 px-4 py-6'>
             <div className='md:hidden'>
               <Sheet>
-                <SheetTrigger asChild>
-                  <Button
-                    variant='ghost'
-                    className='fixed top-1/2 left-0 z-40 h-15 w-7 -translate-y-1/2 rounded-r-md border border-l-0 bg-white/20 px-0 py-0 shadow-sm hover:bg-gray-50'
-                    aria-label='Mo menu tai khoan'
-                  >
-                    <ChevronRight className='h-4 w-4' />
-                  </Button>
+                <SheetTrigger
+                  className={cn(
+                    buttonVariants({ variant: 'outline' }),
+                    'fixed top-1/2 left-0 z-40 h-15 w-7 -translate-y-1/2 rounded-r-md border border-l-0 bg-white/20 px-0 py-0 shadow-sm hover:bg-gray-50',
+                  )}
+                  aria-label='Mo menu tai khoan'
+                >
+                  <ChevronRight className='h-4 w-4' />
                 </SheetTrigger>
                 <SheetContent
                   side='left'
-                  className='w-[72vw] max-w-[280px] border-r-0 bg-transparent p-0 shadow-none'
+                  className='w-[72vw] max-w-70 border-r-0 bg-transparent p-0 shadow-none'
                 >
                   <SheetHeader className='sr-only'>
                     <SheetTitle>Menu tai khoan</SheetTitle>
@@ -64,3 +65,4 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
 };
 
 export default AccountLayout;
+

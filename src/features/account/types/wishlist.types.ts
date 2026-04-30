@@ -1,17 +1,15 @@
+import type { PaginationResponse } from '@/features/common/types/api.types';
+
 export interface WishlistItem {
   wishlistId: string;
+  userId?: string;
   productId: string;
-  createdAt: string;
+  createdAt?: string;
 }
 
-export interface WishlistPagination {
-  currentPage: number;
-  pageSize: number;
-  totalItems: number;
-  totalPages: number;
-}
+export interface WishlistPagination extends PaginationResponse {}
 
-export interface WishlistResponse {
+export interface WishlistListResponse {
   items: WishlistItem[];
   pagination: WishlistPagination;
 }
@@ -20,23 +18,12 @@ export interface WishlistProduct {
   productId: string;
   name: string;
   slug: string;
-  description: string;
+  description?: string | null;
   basePrice: number;
-  images: string[];
-  isActive: boolean;
-  categoryId: string;
-  createdAt: string;
-  updatedAt: string;
+  images?: string[];
 }
 
-export interface ProductDetailResponse {
+export interface WishlistProductDetailResponse {
   product: WishlistProduct;
-  variants?: {
-    variantId: string;
-    productId: string;
-    sku: string;
-    name: string;
-    price: number;
-    images: string[];
-  }[];
 }
+

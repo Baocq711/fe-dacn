@@ -235,4 +235,3 @@ const FavoriteCard = ({ item, removing, onRemove }: FavoriteCardProps) => {
 };
 
 export default FavoritesSection;
-

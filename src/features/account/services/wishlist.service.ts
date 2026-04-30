@@ -1,106 +1,64 @@
-import { clientApi } from '@/lib/api/client';
+import { apiRequest } from '@/lib/api/http';
 import type {
-  ProductDetailResponse,
-  WishlistResponse,
-} from '../types/wishlist.types';
+  WishlistListResponse,
+  WishlistProductDetailResponse,
+} from '@/features/account/types/wishlist.types';
 
-export async function fetchWishlist(
-  page: number = 1,
-  limit: number = 8,
-): Promise<WishlistResponse> {
-  const response = await clientApi<WishlistResponse>(
-    `/api/v1/wishlist?page=${page}&limit=${limit}`,
-  );
-  return (
-    response.data ?? {
-      items: [],
-      pagination: {
-        currentPage: 1,
-        pageSize: limit,
-        totalItems: 0,
-        totalPages: 0,
-      },
-    }
-  );
+function normalizeProductIds(productIds: string | string[]): string[] {
+  return Array.isArray(productIds) ? productIds : [productIds];
 }
 
-/**
- * Lấy toàn bộ productIds trong wishlist (dùng cho context init).
- * Trả về Set<string> nếu đã đăng nhập, hoặc null nếu chưa (401).
- */
-export async function fetchWishlistIds(): Promise<Set<string> | null> {
+export async function fetchWishlist(
+  page = 1,
+  limit = 12,
+): Promise<WishlistListResponse> {
+  return apiRequest<WishlistListResponse>('/wishlist', {
+    query: { page, limit, orderBy: 'created_at' },
+  });
+}
+
+export async function addWishlist(productIds: string[]): Promise<void> {
+  await apiRequest<void>('/wishlist', {
+    method: 'POST',
+    body: { productIds },
+  });
+}
+
+export async function removeWishlist(productIds: string[]): Promise<void> {
+  await apiRequest<void>('/wishlist', {
+    method: 'DELETE',
+    body: { productIds },
+  });
+}
+
+export async function addToWishlist(productIds: string | string[]): Promise<boolean> {
   try {
-    const response = await clientApi<WishlistResponse>(
-      '/api/v1/wishlist?limit=9999',
-    );
-    const items = response.data?.items ?? [];
-    return new Set(items.map((item) => item.productId));
+    await addWishlist(normalizeProductIds(productIds));
+    return true;
   } catch {
-    return null;
+    return false;
+  }
+}
+
+export async function removeFromWishlist(
+  productIds: string | string[],
+): Promise<boolean> {
+  try {
+    await removeWishlist(normalizeProductIds(productIds));
+    return true;
+  } catch {
+    return false;
   }
 }
 
 export async function fetchProductById(
   productId: string,
-): Promise<ProductDetailResponse | null> {
+): Promise<WishlistProductDetailResponse | null> {
   try {
-    const response = await clientApi<ProductDetailResponse>(
-      `/api/v1/products/${productId}`,
+    return await apiRequest<WishlistProductDetailResponse>(
+      `/products/id/${productId}`,
     );
-    return response.data ?? null;
   } catch {
     return null;
-  }
-}
-
-/** Thêm sản phẩm vào danh sách yêu thích (idempotent, hỗ trợ batch) */
-export async function addToWishlist(productId: string): Promise<boolean> {
-  try {
-    await clientApi('/api/v1/wishlist', {
-      method: 'POST',
-      body: { productIds: [productId] },
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Thêm nhiều sản phẩm vào wishlist cùng lúc (dùng khi merge guest → server). */
-export async function addBulkToWishlist(productIds: string[]): Promise<void> {
-  if (productIds.length === 0) return;
-  try {
-    await clientApi('/api/v1/wishlist', {
-      method: 'POST',
-      body: { productIds },
-    });
-  } catch {
-    // silent fail
-  }
-}
-
-export async function removeFromWishlist(productId: string): Promise<boolean> {
-  try {
-    await clientApi('/api/v1/wishlist', {
-      method: 'DELETE',
-      body: { productIds: [productId] },
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export async function removeBulkFromWishlist(
-  productIds: string[],
-): Promise<void> {
-  if (productIds.length === 0) return;
-  try {
-    await clientApi('/api/v1/wishlist', {
-      method: 'DELETE',
-      body: { productIds },
-    });
-  } catch {
-    // silent fail
   }
 }

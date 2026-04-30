@@ -72,7 +72,7 @@ const WishlistPage = () => {
 
   const handleRemove = async (productId: string) => {
     setRemovingId(productId);
-    toggle(productId);
+    void toggle(productId);
     // Cập nhật UI local ngay lập tức
     setItems((prev) => prev.filter((i) => i.productId !== productId));
     setRemovingId(null);

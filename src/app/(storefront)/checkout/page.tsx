@@ -37,7 +37,12 @@ import {
 } from '@/features/account/services/location.service';
 import { createOrder } from '@/features/order/services/order.service';
 
-type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'CREDIT_CARD' | 'E_WALLET';
+type PaymentMethod =
+  | 'cod'
+  | 'bank_transfer'
+  | 'credit_card'
+  | 'e_wallet'
+  | 'vnpay';
 
 // ─── Item row ───
 const CheckoutItemRow = ({ item }: { item: CartUIItem }) => {
@@ -69,10 +74,11 @@ const CheckoutItemRow = ({ item }: { item: CartUIItem }) => {
 };
 
 const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: 'COD', label: 'Thanh toán khi nhận hàng (COD)' },
-  { value: 'BANK_TRANSFER', label: 'Chuyển khoản ngân hàng' },
-  { value: 'CREDIT_CARD', label: 'Thẻ tín dụng / Ghi nợ' },
-  { value: 'E_WALLET', label: 'Ví điện tử' },
+  { value: 'cod', label: 'Thanh toán khi nhận hàng (COD)' },
+  { value: 'bank_transfer', label: 'Chuyển khoản ngân hàng' },
+  { value: 'credit_card', label: 'Thẻ tín dụng / Ghi nợ' },
+  { value: 'e_wallet', label: 'Ví điện tử' },
+  { value: 'vnpay', label: 'VNPay' },
 ];
 
 const CheckoutPage = () => {
@@ -97,7 +103,7 @@ const CheckoutPage = () => {
   const [detail, setDetail] = React.useState('');
   const [note, setNote] = React.useState('');
   const [paymentMethod, setPaymentMethod] =
-    React.useState<PaymentMethod>('COD');
+    React.useState<PaymentMethod>('cod');
   const [agreedTerms, setAgreedTerms] = React.useState(false);
 
   // ─── Voucher & Points ───
@@ -213,8 +219,8 @@ const CheckoutPage = () => {
     });
     setIsSubmitting(false);
 
-    if (order) {
-      setCreatedOrderId(order.orderId);
+    if (order?.order?.orderId) {
+      setCreatedOrderId(order.order.orderId);
       setConfirmOpen(true);
       await clearAllItems();
     } else {
@@ -457,20 +463,40 @@ const CheckoutPage = () => {
                   setPaymentMethod(value as PaymentMethod)
                 }
               >
-                {PAYMENT_METHODS.map((pm) => (
-                  <label
-                    key={pm.value}
-                    className='flex cursor-pointer items-center rounded-md border p-4 hover:bg-gray-50'
-                  >
-                    <RadioGroupItem
-                      value={pm.value}
-                      id={`payment-${pm.value}`}
-                    />
-                    <span className='ml-2 text-sm font-medium text-gray-600'>
-                      {pm.label}
-                    </span>
-                  </label>
-                ))}
+                {PAYMENT_METHODS.map((pm) => {
+                  const paymentMethodId = `payment-${pm.value}`;
+
+                  return (
+                    <div
+                      key={pm.value}
+                      role='button'
+                      tabIndex={0}
+                      onClick={() => setPaymentMethod(pm.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          setPaymentMethod(pm.value);
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center rounded-md border p-4 hover:bg-gray-50 ${
+                        paymentMethod === pm.value
+                          ? 'border-primary bg-primary/5'
+                          : ''
+                      }`}
+                    >
+                      <RadioGroupItem
+                        value={pm.value}
+                        id={paymentMethodId}
+                      />
+                      <Label
+                        htmlFor={paymentMethodId}
+                        className='ml-2 cursor-pointer text-sm font-medium text-gray-600'
+                      >
+                        {pm.label}
+                      </Label>
+                    </div>
+                  );
+                })}
               </RadioGroup>
             </div>
 
@@ -580,3 +606,4 @@ const CheckoutPage = () => {
 };
 
 export default CheckoutPage;
+

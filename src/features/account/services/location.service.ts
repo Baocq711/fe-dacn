@@ -1,52 +1,55 @@
-import { clientApi } from '@/lib/api/client';
+import { apiRequest } from '@/lib/api/http';
 import type {
   Address,
   AddressListResponse,
   District,
   Province,
   Ward,
-} from '../types/address.types';
-
-interface ProvincesResponse {
-  provinces: Province[];
-}
-
-interface DistrictsResponse {
-  districts: District[];
-}
-
-interface WardsResponse {
-  wards: Ward[];
-}
+} from '@/features/account/types/address.types';
 
 export async function fetchProvinces(): Promise<Province[]> {
-  const response = await clientApi<ProvincesResponse>(
-    '/api/v1/addresses/provinces',
-  );
-  return response.data?.provinces ?? [];
+  const res = await apiRequest<{ provinces: Province[] }>('/locations/provinces');
+  return res.provinces ?? [];
 }
 
-export async function fetchDistricts(
-  provinceCode: string,
-): Promise<District[]> {
-  const response = await clientApi<DistrictsResponse>(
-    `/api/v1/addresses/provinces/${provinceCode}/districts`,
+export async function fetchDistricts(provinceCode: string): Promise<District[]> {
+  const res = await apiRequest<{ districts: District[] }>(
+    `/locations/provinces/${provinceCode}/districts`,
   );
-  return response.data?.districts ?? [];
+  return res.districts ?? [];
 }
 
 export async function fetchWards(districtCode: string): Promise<Ward[]> {
-  const response = await clientApi<WardsResponse>(
-    `/api/v1/addresses/districts/${districtCode}/wards`,
+  const res = await apiRequest<{ wards: Ward[] }>(
+    `/locations/districts/${districtCode}/wards`,
   );
-  return response.data?.wards ?? [];
+  return res.wards ?? [];
 }
 
 export async function fetchAddresses(): Promise<Address[]> {
-  try {
-    const response = await clientApi<AddressListResponse>('/api/v1/addresses');
-    return response.data?.addresses ?? [];
-  } catch {
-    return [];
-  }
+  const res = await apiRequest<AddressListResponse>('/addresses');
+  return res.addresses ?? [];
+}
+
+export async function createAddress(payload: Omit<Address, 'addressId'>): Promise<Address> {
+  const res = await apiRequest<{ address: Address }>('/addresses', {
+    method: 'POST',
+    body: payload,
+  });
+  return res.address;
+}
+
+export async function updateAddress(
+  addressId: string,
+  payload: Partial<Omit<Address, 'addressId' | 'userId'>>,
+): Promise<Address> {
+  const res = await apiRequest<{ address: Address }>(`/addresses/${addressId}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+  return res.address;
+}
+
+export async function deleteAddress(addressId: string): Promise<void> {
+  await apiRequest<void>(`/addresses/${addressId}`, { method: 'DELETE' });
 }

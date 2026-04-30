@@ -46,7 +46,7 @@ const ProductListPage = () => {
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
   const order = (searchParams.get('order') as 'asc' | 'desc') || undefined;
-  const orderBy = searchParams.get('order_by') || undefined;
+  const orderBy = searchParams.get('orderBy') || undefined;
   const categorySlug = searchParams.get('category') || undefined;
   const maxPrice = Number(searchParams.get('maxPrice')) || undefined;
 
@@ -70,7 +70,6 @@ const ProductListPage = () => {
         order: order === 'asc' ? 1 : order === 'desc' ? 0 : undefined,
         categorySlug,
       });
-      console.log(data);
       const filtered = maxPrice
         ? data.products.filter((p) => p.basePrice <= maxPrice)
         : data.products;
@@ -119,7 +118,7 @@ const ProductListPage = () => {
   const handleSortChange = (value: string) => {
     const [sortBy, sortOrder] = value.split('-');
     updateParams({
-      order_by: sortBy,
+      orderBy: sortBy,
       order: sortOrder,
       page: '1',
     });

@@ -1,12 +1,23 @@
 'use client';
 
-import { use } from 'react';
+import { use, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Package } from 'lucide-react';
+import { ArrowLeft, Loader2, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ProgressBar from '@/components/order/ProgressBar';
+import {
+  cancelOrder,
+  getOrder,
+  getPaymentByOrderId,
+  getShipmentByOrderId,
+} from '@/features/order/services/order.service';
+import type {
+  OrderDetail,
+  Payment,
+  Shipment,
+} from '@/features/order/types/order.types';
 
 const ORDER_STEPS = [
   { key: 'ordered', title: 'Đã đặt' },
@@ -16,88 +27,88 @@ const ORDER_STEPS = [
 ];
 
 const STATUS_TO_STEP: Record<string, number> = {
-  PENDING: 0,
-  CONFIRMED: 1,
-  PACKING: 1,
-  HANDED_TO_CARRIER: 2,
-  SHIPPING: 2,
-  COMPLETED: 3,
+  pending: 0,
+  confirmed: 1,
+  packing: 1,
+  handed_to_carrier: 2,
+  delivering: 2,
+  completed: 3,
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  CONFIRMED: 'bg-blue-100 text-blue-800',
-  PACKING: 'bg-indigo-100 text-indigo-800',
-  HANDED_TO_CARRIER: 'bg-purple-100 text-purple-800',
-  SHIPPING: 'bg-cyan-100 text-cyan-800',
-  COMPLETED: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
-  RETURNED: 'bg-orange-100 text-orange-800',
-  REFUNDED: 'bg-gray-100 text-gray-800',
+  pending: 'bg-yellow-100 text-yellow-800',
+  confirmed: 'bg-blue-100 text-blue-800',
+  packing: 'bg-indigo-100 text-indigo-800',
+  handed_to_carrier: 'bg-purple-100 text-purple-800',
+  delivering: 'bg-cyan-100 text-cyan-800',
+  completed: 'bg-green-100 text-green-800',
+  cancelled: 'bg-red-100 text-red-800',
+  returned: 'bg-orange-100 text-orange-800',
+  refunded: 'bg-gray-100 text-gray-800',
 };
 
-const mockOrder = {
-  id: 'ORD-001',
-  status: 'SHIPPING',
-  created_at: '2024-06-01T10:00:00Z',
-  payment_method: 'COD',
-  note: '',
-  shipping_address: {
-    name: 'Nguyễn Văn A',
-    phone: '0901234567',
-    detail: '123 Đường ABC, Quận 1, TP.HCM',
-  },
-  total_products_price: 1350000,
-  shipping_fee: 30000,
-  voucher_discount: 0,
-  point_discount: 0,
-  final_amount: 1380000,
-};
-
-const mockItems = [
-  {
-    id: '1',
-    product_name: 'Áo thun nam basic',
-    sku: 'SKU-001',
-    quantity: 2,
-    images: ['/placeholder-product.png'],
-    original_price: 350000,
-    applied_discount: 0,
-    final_price: 350000,
-  },
-  {
-    id: '2',
-    product_name: 'Quần jeans slim fit',
-    sku: 'SKU-002',
-    quantity: 1,
-    images: ['/placeholder-product.png'],
-    original_price: 650000,
-    applied_discount: 0,
-    final_price: 650000,
-  },
-];
-
-const mockPayment = {
-  method: 'COD',
-  status: 'PENDING',
-  amount: 1380000,
-  paid_at: null as string | null,
-};
-
-const mockShipping = {
-  carrier: 'GHN',
-  tracking_number: 'GHN123456789',
-  status: 'Đang vận chuyển',
-};
+const formatMoney = (value?: number) => (value ?? 0).toLocaleString('vi-VN');
 
 const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
-  const _params = use(params);
+  const { id } = use(params);
   const router = useRouter();
+  const [orderDetail, setOrderDetail] = useState<OrderDetail | null>(null);
+  const [payment, setPayment] = useState<Payment | null>(null);
+  const [shipment, setShipment] = useState<Shipment | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
 
-  const order = mockOrder;
-  const items = mockItems;
-  const payment = mockPayment;
-  const shipping = mockShipping;
+  useEffect(() => {
+    let mounted = true;
+
+    const loadOrder = async () => {
+      setLoading(true);
+      const [orderData, paymentData, shipmentData] = await Promise.all([
+        getOrder(id),
+        getPaymentByOrderId(id),
+        getShipmentByOrderId(id),
+      ]);
+
+      if (!mounted) return;
+      setOrderDetail(orderData);
+      setPayment(paymentData);
+      setShipment(shipmentData);
+      setLoading(false);
+    };
+
+    void loadOrder();
+
+    return () => {
+      mounted = false;
+    };
+  }, [id]);
+
+  const order = orderDetail?.order ?? null;
+  const items = useMemo(
+    () => orderDetail?.orderItems ?? orderDetail?.items ?? [],
+    [orderDetail?.items, orderDetail?.orderItems],
+  );
+  const shipmentAddress = orderDetail?.shipmentAddress;
+
+  const handleCancelOrder = async () => {
+    if (!order?.orderId) return;
+    setCancelling(true);
+    try {
+      await cancelOrder(order.orderId, 'Khách hàng hủy đơn');
+      const refreshed = await getOrder(order.orderId);
+      setOrderDetail(refreshed);
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className='flex min-h-[50vh] items-center justify-center'>
+        <Loader2 className='text-primary h-8 w-8 animate-spin' />
+      </div>
+    );
+  }
 
   if (!order) {
     return (
@@ -118,7 +129,6 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
 
   return (
     <div className='space-y-6'>
-      {/* Back button + header */}
       <div className='flex items-center justify-between'>
         <button
           className='flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700'
@@ -134,39 +144,33 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
         </span>
       </div>
 
-      {/* Progress bar for non-cancelled orders */}
-      {order.status !== 'CANCELLED' &&
-        order.status !== 'RETURNED' &&
-        order.status !== 'REFUNDED' && (
+      {order.status !== 'cancelled' &&
+        order.status !== 'returned' &&
+        order.status !== 'refunded' && (
           <ProgressBar
             steps={ORDER_STEPS}
             current={STATUS_TO_STEP[order.status] ?? 0}
           />
         )}
 
-      {/* Order info */}
       <div className='rounded-lg bg-white p-4 shadow'>
         <h2 className='mb-3 text-lg font-semibold'>Thông tin đơn hàng</h2>
         <div className='grid grid-cols-2 gap-3 text-sm'>
           <div>
             <span className='text-gray-500'>Mã đơn:</span>
-            <p className='font-mono text-gray-700'>{order.id}</p>
+            <p className='font-mono text-gray-700'>{order.orderId}</p>
           </div>
           <div>
             <span className='text-gray-500'>Ngày đặt:</span>
             <p>
-              {new Date(order.created_at).toLocaleDateString('vi-VN', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+              {order.createdAt
+                ? new Date(order.createdAt).toLocaleString('vi-VN')
+                : 'N/A'}
             </p>
           </div>
           <div>
             <span className='text-gray-500'>Phương thức thanh toán:</span>
-            <p>{order.payment_method}</p>
+            <p>{order.paymentMethod ?? payment?.paymentMethod ?? 'N/A'}</p>
           </div>
           <div>
             <span className='text-gray-500'>Ghi chú:</span>
@@ -175,71 +179,65 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
         </div>
       </div>
 
-      {/* Shipping address */}
-      <div className='rounded-lg bg-white p-4 shadow'>
-        <h2 className='mb-3 text-lg font-semibold'>Địa chỉ giao hàng</h2>
-        <div className='text-sm text-gray-700'>
-          <p className='font-medium'>{order.shipping_address.name}</p>
-          <p>{order.shipping_address.phone}</p>
-          <p>{order.shipping_address.detail}</p>
+      {shipmentAddress && (
+        <div className='rounded-lg bg-white p-4 shadow'>
+          <h2 className='mb-3 text-lg font-semibold'>Địa chỉ giao hàng</h2>
+          <div className='text-sm text-gray-700'>
+            <p className='font-medium'>{shipmentAddress.name}</p>
+            <p>{shipmentAddress.phone}</p>
+            <p>{shipmentAddress.detail}</p>
+            <p>
+              {shipmentAddress.wardCode}, {shipmentAddress.districtCode},{' '}
+              {shipmentAddress.provinceCode}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Shipping info */}
-      {shipping && (
+      {shipment && (
         <div className='rounded-lg bg-white p-4 shadow'>
           <h2 className='mb-3 text-lg font-semibold'>Thông tin vận chuyển</h2>
           <div className='grid grid-cols-2 gap-3 text-sm'>
-            {shipping.carrier && (
-              <div>
-                <span className='text-gray-500'>Đơn vị vận chuyển:</span>
-                <p>{shipping.carrier}</p>
-              </div>
-            )}
-            {shipping.tracking_number && (
-              <div>
-                <span className='text-gray-500'>Mã vận đơn:</span>
-                <p className='font-mono'>{shipping.tracking_number}</p>
-              </div>
-            )}
+            <div>
+              <span className='text-gray-500'>Đơn vị vận chuyển:</span>
+              <p>{shipment.carrier ?? 'N/A'}</p>
+            </div>
+            <div>
+              <span className='text-gray-500'>Mã vận đơn:</span>
+              <p className='font-mono'>{shipment.trackingNumber ?? 'N/A'}</p>
+            </div>
             <div>
               <span className='text-gray-500'>Trạng thái:</span>
-              <p>{shipping.status}</p>
+              <p>{shipment.status}</p>
             </div>
           </div>
         </div>
       )}
 
-      {/* Items */}
       <div className='rounded-lg bg-white p-4 shadow'>
         <h2 className='mb-3 text-lg font-semibold'>Sản phẩm</h2>
         <div className='space-y-3'>
-          {items.map((item: any) => (
+          {items.map((item) => (
             <div
-              key={item.id}
+              key={item.orderItemId ?? `${item.productId}-${item.variantId}`}
               className='flex items-center gap-4 rounded-lg border p-3'
             >
               <Image
                 src={item.images?.[0] || '/placeholder-product.png'}
-                alt={item.product_name}
+                alt={item.productName ?? item.variantName ?? 'Sản phẩm'}
                 width={64}
                 height={64}
                 className='h-16 w-16 rounded-md object-cover'
                 unoptimized
               />
               <div className='flex-1'>
-                <p className='font-medium'>{item.product_name}</p>
-                <p className='text-sm text-gray-500'>SKU: {item.sku}</p>
+                <p className='font-medium'>{item.productName ?? 'Sản phẩm'}</p>
+                <p className='text-sm text-gray-500'>SKU: {item.sku ?? 'N/A'}</p>
                 <p className='text-sm text-gray-500'>SL: {item.quantity}</p>
               </div>
               <div className='text-right'>
-                {item.applied_discount > 0 && (
-                  <p className='text-xs text-gray-400 line-through'>
-                    {item.original_price.toLocaleString('vi-VN')}₫
-                  </p>
-                )}
                 <p className='font-semibold'>
-                  {item.final_price.toLocaleString('vi-VN')}₫
+                  {formatMoney(item.finalPrice)}₫
                 </p>
               </div>
             </div>
@@ -247,51 +245,43 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
         </div>
       </div>
 
-      {/* Price summary */}
       <div className='rounded-lg bg-white p-4 shadow'>
         <h2 className='mb-3 text-lg font-semibold'>Tóm tắt</h2>
         <div className='space-y-2 text-sm'>
           <div className='flex justify-between'>
             <span className='text-gray-500'>Tổng sản phẩm:</span>
-            <span>{order.total_products_price.toLocaleString('vi-VN')}₫</span>
+            <span>{formatMoney(order.totalProductsPrice)}₫</span>
           </div>
           <div className='flex justify-between'>
             <span className='text-gray-500'>Phí vận chuyển:</span>
-            <span>{order.shipping_fee.toLocaleString('vi-VN')}₫</span>
+            <span>{formatMoney(order.shippingFee)}₫</span>
           </div>
-          {order.voucher_discount > 0 && (
+          {(order.voucherDiscount ?? 0) > 0 && (
             <div className='flex justify-between'>
               <span className='text-gray-500'>Giảm voucher:</span>
-              <span className='text-green-600'>
-                -{order.voucher_discount.toLocaleString('vi-VN')}₫
-              </span>
+              <span className='text-green-600'>-{formatMoney(order.voucherDiscount)}₫</span>
             </div>
           )}
-          {order.point_discount > 0 && (
+          {(order.pointDiscount ?? 0) > 0 && (
             <div className='flex justify-between'>
               <span className='text-gray-500'>Giảm điểm:</span>
-              <span className='text-green-600'>
-                -{order.point_discount.toLocaleString('vi-VN')}₫
-              </span>
+              <span className='text-green-600'>-{formatMoney(order.pointDiscount)}₫</span>
             </div>
           )}
           <div className='flex justify-between border-t pt-2 font-semibold'>
             <span>Tổng thanh toán:</span>
-            <span className='text-lg text-red-500'>
-              {order.final_amount.toLocaleString('vi-VN')}₫
-            </span>
+            <span className='text-lg text-red-500'>{formatMoney(order.finalAmount)}₫</span>
           </div>
         </div>
       </div>
 
-      {/* Payment info */}
       {payment && (
         <div className='rounded-lg bg-white p-4 shadow'>
           <h2 className='mb-3 text-lg font-semibold'>Thanh toán</h2>
           <div className='grid grid-cols-2 gap-3 text-sm'>
             <div>
               <span className='text-gray-500'>Phương thức:</span>
-              <p>{payment.method}</p>
+              <p>{payment.paymentMethod}</p>
             </div>
             <div>
               <span className='text-gray-500'>Trạng thái:</span>
@@ -299,30 +289,27 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
             </div>
             <div>
               <span className='text-gray-500'>Số tiền:</span>
-              <p>{payment.amount.toLocaleString('vi-VN')}₫</p>
+              <p>{formatMoney(payment.amount)}₫</p>
             </div>
-            {payment.paid_at && (
+            {payment.paidAt && (
               <div>
                 <span className='text-gray-500'>Thời gian thanh toán:</span>
-                <p>{new Date(payment.paid_at).toLocaleDateString('vi-VN')}</p>
+                <p>{new Date(payment.paidAt).toLocaleString('vi-VN')}</p>
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Actions */}
-      {order.status === 'PENDING' && (
+      {order.status === 'pending' && (
         <div className='flex justify-end'>
           <Button
             variant='outline'
             className='text-red-600 hover:text-red-700'
-            onClick={() => {
-              alert('Đã hủy đơn hàng: ' + order.id);
-              router.push('/account/orders');
-            }}
+            onClick={handleCancelOrder}
+            disabled={cancelling}
           >
-            Hủy đơn hàng
+            {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
           </Button>
         </div>
       )}

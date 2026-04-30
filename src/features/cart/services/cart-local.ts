@@ -1,70 +1,170 @@
 import type { LocalCartItem } from '../types/cart.types';
 
-const STORAGE_KEY = 'guest_cart';
+const CART_STORAGE_KEY = 'cart';
 
-function read(): LocalCartItem[] {
-  if (typeof window === 'undefined') return [];
+type LocalCartItemWithIdentity = LocalCartItem & {
+  productId: string;
+  variantId: string;
+};
+
+function canUseLocalStorage(): boolean {
+  return (
+    typeof window !== 'undefined' && typeof window.localStorage !== 'undefined'
+  );
+}
+
+function getItemProductId(item: LocalCartItem): string | undefined {
+  return item.productId || item.product?.productId;
+}
+
+function getItemVariantId(item: LocalCartItem): string | undefined {
+  return item.variantId || item.variant?.variantId;
+}
+
+function getItemKey(item: LocalCartItem): string | null {
+  const productId = getItemProductId(item);
+  const variantId = getItemVariantId(item);
+
+  if (!productId || !variantId) {
+    return null;
+  }
+
+  return `${productId}:${variantId}`;
+}
+
+function normalizeLocalCartItem(
+  item: LocalCartItem,
+): LocalCartItemWithIdentity | null {
+  const productId = getItemProductId(item);
+  const variantId = getItemVariantId(item);
+
+  if (!productId || !variantId) {
+    return null;
+  }
+
+  return {
+    ...item,
+    productId,
+    variantId,
+    quantity: Math.max(1, Number(item.quantity) || 1),
+  };
+}
+
+function normalizeLocalCartItems(
+  items: LocalCartItem[],
+): LocalCartItemWithIdentity[] {
+  return items.flatMap((item) => {
+    const normalized = normalizeLocalCartItem(item);
+    return normalized ? [normalized] : [];
+  });
+}
+
+export function getLocalCart(): LocalCartItemWithIdentity[] {
+  if (!canUseLocalStorage()) {
+    return [];
+  }
+
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed as LocalCartItem[];
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) {
+      return [];
+    }
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return normalizeLocalCartItems(parsed as LocalCartItem[]);
   } catch {
     return [];
   }
 }
 
-function write(items: LocalCartItem[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-}
+export function setLocalCart(
+  items: LocalCartItem[],
+): LocalCartItemWithIdentity[] {
+  const normalizedItems = normalizeLocalCartItems(items);
 
-export function getLocalCart(): LocalCartItem[] {
-  return read();
-}
-
-export function addLocalCartItem(item: LocalCartItem): void {
-  const items = read();
-  const idx = items.findIndex(
-    (i) =>
-      i.product.productId === item.product.productId &&
-      i.variant.variantId === item.variant.variantId,
-  );
-  if (idx >= 0) {
-    items[idx].quantity += item.quantity;
-  } else {
-    items.push(item);
+  if (canUseLocalStorage()) {
+    window.localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(normalizedItems),
+    );
   }
-  write(items);
+
+  return normalizedItems;
+}
+
+export function addLocalCartItem(
+  item: LocalCartItem,
+): LocalCartItemWithIdentity[] {
+  const normalizedItem = normalizeLocalCartItem(item);
+  if (!normalizedItem) {
+    return getLocalCart();
+  }
+
+  const items = getLocalCart();
+  const targetKey = getItemKey(normalizedItem);
+
+  const existingIndex = items.findIndex(
+    (cartItem) => getItemKey(cartItem) === targetKey,
+  );
+
+  if (existingIndex >= 0) {
+    items[existingIndex] = {
+      ...items[existingIndex],
+      quantity: items[existingIndex].quantity + normalizedItem.quantity,
+      product: normalizedItem.product ?? items[existingIndex].product,
+      variant: normalizedItem.variant ?? items[existingIndex].variant,
+    };
+  } else {
+    items.push(normalizedItem);
+  }
+
+  return setLocalCart(items);
 }
 
 export function updateLocalCartItem(
   productId: string,
   variantId: string,
   quantity: number,
-): void {
-  const items = read();
-  const idx = items.findIndex(
-    (i) =>
-      i.product.productId === productId && i.variant.variantId === variantId,
-  );
-  if (idx >= 0) {
-    items[idx].quantity = quantity;
-    write(items);
+): LocalCartItemWithIdentity[] {
+  if (quantity <= 0) {
+    return removeLocalCartItem(productId, variantId);
   }
+
+  const items = getLocalCart().map((item) => {
+    if (item.productId === productId && item.variantId === variantId) {
+      return {
+        ...item,
+        quantity,
+      };
+    }
+
+    return item;
+  });
+
+  return setLocalCart(items);
 }
 
 export function removeLocalCartItem(
   productId: string,
   variantId: string,
-): void {
-  const items = read().filter(
-    (i) =>
-      !(i.product.productId === productId && i.variant.variantId === variantId),
+): LocalCartItemWithIdentity[] {
+  const items = getLocalCart().filter(
+    (item) => !(item.productId === productId && item.variantId === variantId),
   );
-  write(items);
+
+  return setLocalCart(items);
 }
 
 export function clearLocalCart(): void {
-  localStorage.removeItem(STORAGE_KEY);
+  if (canUseLocalStorage()) {
+    window.localStorage.removeItem(CART_STORAGE_KEY);
+  }
+}
+
+export function getLocalCartCount(): number {
+  return getLocalCart().reduce((total, item) => total + item.quantity, 0);
 }

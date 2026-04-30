@@ -203,7 +203,12 @@ const AddressBookSection = ({ addresses }: AddressBookSectionProps) => {
         open={dialogOpen}
         onOpenChange={handleDialogOpenChange}
       >
-        <DialogContent className='z-52 max-h-[80vh] w-full max-w-2xl overflow-auto'>
+        <DialogContent
+          className='z-52 max-h-[80vh] w-full max-w-2xl overflow-auto'
+          style={{
+            maxWidth: '42rem',
+          }}
+        >
           <DialogHeader>
             <DialogTitle>
               {dialogMode === 'list' && 'Quản lý địa chỉ'}

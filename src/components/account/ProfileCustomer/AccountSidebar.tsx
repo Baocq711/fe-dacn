@@ -13,7 +13,7 @@ const AccountSidebar = ({ user }: AccountSidebarProps) => {
     : '-';
 
   return (
-    <div className='mr-0 h-full w-full rounded-lg bg-white p-6 shadow-md lg:mr-4 lg:w-1/4'>
+    <div className='mr-0 h-full w-full rounded-lg bg-white p-6 shadow-md lg:mr-4'>
       <div className='rounded-md bg-white'>
         <h3 className='mb-2 text-lg font-medium text-gray-700'>
           Thông tin tài khoản

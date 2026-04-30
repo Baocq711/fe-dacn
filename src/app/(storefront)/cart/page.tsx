@@ -174,14 +174,10 @@ const CartPage = () => {
                   selected={selected.has(key)}
                   onToggle={() => toggleItem(key)}
                   onUpdateQuantity={(qty) =>
-                    updateQuantity(
-                      item.product.productId,
-                      item.variant.variantId,
-                      qty,
-                    )
+                    updateQuantity(item.cartItemId, qty)
                   }
                   onRemove={() => {
-                    removeItem(item.product.productId, item.variant.variantId);
+                    removeItem(item.cartItemId);
                     setSelected((prev) => {
                       const next = new Set(prev);
                       next.delete(key);

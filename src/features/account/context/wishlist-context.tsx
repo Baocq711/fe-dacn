@@ -1,139 +1,114 @@
 'use client';
 
-import {
+import React, {
   createContext,
   useCallback,
   useContext,
   useEffect,
-  useRef,
+  useMemo,
   useState,
 } from 'react';
-import {
-  addToWishlist as apiAdd,
-  removeFromWishlist as apiRemove,
-  fetchWishlistIds,
-  addBulkToWishlist,
-} from '../services/wishlist.service';
-import {
-  getLocalWishlist,
-  addLocalWishlist,
-  removeLocalWishlist,
-  clearLocalWishlist,
-} from '../services/wishlist-local';
 
-interface WishlistContextValue {
-  /** Set chứa các productId đang có trong wishlist */
+import {
+  addWishlist,
+  fetchWishlist,
+  removeWishlist,
+} from '@/features/account/services/wishlist.service';
+
+type WishlistContextValue = {
   ids: Set<string>;
-  /** Tổng số item */
-  count: number;
-  /** Toggle (thêm/xoá) sản phẩm – optimistic */
-  toggle: (productId: string) => void;
-  /** Kiểm tra sản phẩm có trong wishlist không */
+  loading: boolean;
   has: (productId: string) => boolean;
-}
+  isInWishlist: (productId: string) => boolean;
+  toggle: (productId: string) => Promise<void>;
+  reload: () => Promise<void>;
+};
 
-const WishlistContext = createContext<WishlistContextValue | null>(null);
+const WishlistContext = createContext<WishlistContextValue | undefined>(
+  undefined,
+);
 
-export function WishlistProvider({ children }: { children: React.ReactNode }) {
+export const WishlistProvider = ({ children }: { children: React.ReactNode }) => {
   const [ids, setIds] = useState<Set<string>>(new Set());
-  /** Lưu trạng thái auth – detect từ API response, không cần server truyền */
-  const isAuthRef = useRef(false);
+  const [loading, setLoading] = useState(true);
 
-  // --- Khởi tạo wishlist khi mount ---
-  useEffect(() => {
-    let cancelled = false;
-
-    async function init() {
-      const guest = getLocalWishlist();
-
-      // Thử fetch từ server → nếu null thì chưa login (401)
-      const serverIds = await fetchWishlistIds();
-
-      if (serverIds !== null) {
-        // Đã đăng nhập
-        isAuthRef.current = true;
-
-        // Merge guest wishlist lên server nếu có
-        if (guest.length > 0) {
-          await addBulkToWishlist(guest);
-          clearLocalWishlist();
-          // Re-fetch để lấy danh sách đã merge
-          const merged = await fetchWishlistIds();
-          if (!cancelled) setIds(merged ?? serverIds);
-        } else {
-          if (!cancelled) setIds(serverIds);
-        }
-      } else {
-        // Guest → đọc từ localStorage
-        isAuthRef.current = false;
-        if (!cancelled) setIds(new Set(guest));
-      }
+  const reload = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetchWishlist(1, 100);
+      setIds(new Set((res.items ?? []).map((item) => item.productId)));
+    } catch {
+      setIds(new Set());
+    } finally {
+      setLoading(false);
     }
-
-    init();
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
-  // --- Toggle thêm / xoá ---
-  const toggle = useCallback((productId: string) => {
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const toggle = useCallback(async (productId: string) => {
+    let shouldAdd = false;
+
     setIds((prev) => {
       const next = new Set(prev);
-      const removing = next.has(productId);
+      shouldAdd = !next.has(productId);
 
-      if (removing) {
-        next.delete(productId);
-      } else {
+      if (shouldAdd) {
         next.add(productId);
-      }
-
-      // Gọi API / localStorage bất đồng bộ (optimistic UI)
-      if (isAuthRef.current) {
-        const action = removing ? apiRemove(productId) : apiAdd(productId);
-        action.then((ok) => {
-          // Nếu thất bại → revert
-          if (!ok) {
-            setIds((cur) => {
-              const rev = new Set(cur);
-              if (removing) rev.add(productId);
-              else rev.delete(productId);
-              return rev;
-            });
-          }
-        });
       } else {
-        if (removing) removeLocalWishlist(productId);
-        else addLocalWishlist(productId);
+        next.delete(productId);
       }
 
       return next;
     });
+
+    try {
+      if (shouldAdd) {
+        await addWishlist([productId]);
+      } else {
+        await removeWishlist([productId]);
+      }
+    } catch (error) {
+      setIds((prev) => {
+        const next = new Set(prev);
+        if (shouldAdd) {
+          next.delete(productId);
+        } else {
+          next.add(productId);
+        }
+        return next;
+      });
+      throw error;
+    }
   }, []);
 
   const has = useCallback((productId: string) => ids.has(productId), [ids]);
 
-  const value: WishlistContextValue = {
-    ids,
-    count: ids.size,
-    toggle,
-    has,
-  };
+  const value = useMemo<WishlistContextValue>(
+    () => ({
+      ids,
+      loading,
+      has,
+      isInWishlist: has,
+      toggle,
+      reload,
+    }),
+    [ids, loading, has, reload, toggle],
+  );
 
   return (
-    <WishlistContext.Provider value={value}>
-      {children}
-    </WishlistContext.Provider>
+    <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>
   );
-}
+};
 
 export function useWishlist(): WishlistContextValue {
-  const ctx = useContext(WishlistContext);
-  if (!ctx) {
-    throw new Error(
-      'useWishlist phải được sử dụng bên trong <WishlistProvider>',
-    );
+  const context = useContext(WishlistContext);
+
+  if (!context) {
+    throw new Error('useWishlist must be used within WishlistProvider');
   }
-  return ctx;
+
+  return context;
 }
