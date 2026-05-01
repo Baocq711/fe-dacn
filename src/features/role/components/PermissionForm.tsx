@@ -1,133 +1,146 @@
-import { useState } from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
+import { listPermissions } from '@/features/role/services/permission.service';
+import type { Permission } from '@/features/role/types/role.types';
 
+interface PermissionFormProps {
+  value: string[];
+  onChange: (ids: string[]) => void;
+}
 
-const moduleTabs = [
-    { label: 'User Management', value: 'user-management' },
-    { label: 'Product Management', value: 'product-management' },
-    { label: 'Order Management', value: 'order-management' },
-    { label: 'Inventory Management', value: 'inventory-management' },
-    { label: 'Reporting & Analytics', value: 'reporting-analytics' },
-];
+const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeResource, setActiveResource] = useState('');
 
-const customPermissions = [
-    { label: 'View Users', value: 'view_users' },
-    { label: 'Edit Users', value: 'edit_users' },
-    { label: 'Delete Users', value: 'delete_users' },
-    { label: 'View Products', value: 'view_products' },
-    { label: 'Edit Products', value: 'edit_products' },
-    { label: 'Delete Products', value: 'delete_products' },
-    { label: 'View Orders', value: 'view_orders' },
-    { label: 'Edit Orders', value: 'edit_orders' },
-    { label: 'Delete Orders', value: 'delete_orders' },
-];
+  useEffect(() => {
+    listPermissions({ limit: 200 })
+      .then((res) => {
+        const perms = res.permissions ?? [];
+        setPermissions(perms);
+        const first = [...new Set(perms.map((p) => p.resource))].sort()[0];
+        if (first) setActiveResource(first);
+      })
+      .catch((err) =>
+        toast.error(err instanceof Error ? err.message : 'Failed to load permissions'),
+      )
+      .finally(() => setLoading(false));
+  }, []);
 
-const PermissionForm = () => {
-    const [activeTab, setActiveTab] = useState('user-management');
-    const [permissionsState, setPermissionsState] = useState<Record<string, boolean>>((): Record<string, boolean> => {
-        return customPermissions.reduce((acc, p) => {
-            acc[p.value] = false;
-            return acc;
-        }, {} as Record<string, boolean>);
-    });
+  const resources = [...new Set(permissions.map((p) => p.resource))].sort();
 
-    const togglePermission = (value: string, next: boolean) => {
-        setPermissionsState((prev) => ({ ...prev, [value]: next }));
-    };
+  const displayed = permissions.filter((p) => {
+    const matchesResource = activeResource ? p.resource === activeResource : true;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = q
+      ? p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)
+      : true;
+    return matchesResource && matchesSearch;
+  });
 
-    const selectAll = (next: boolean) => {
-        const updated = { ...permissionsState };
-        for (const p of customPermissions) updated[p.value] = next;
-        setPermissionsState(updated);
-    };
+  const toggle = (id: string, checked: boolean) => {
+    if (checked) {
+      onChange([...value, id]);
+    } else {
+      onChange(value.filter((v) => v !== id));
+    }
+  };
 
-    return (
-        <form>
+  const toggleAll = (checked: boolean) => {
+    if (checked) {
+      const newIds = displayed.map((p) => p.id).filter((id) => !value.includes(id));
+      onChange([...value, ...newIds]);
+    } else {
+      const displayedIds = new Set(displayed.map((p) => p.id));
+      onChange(value.filter((id) => !displayedIds.has(id)));
+    }
+  };
 
-            <div className='flex flex-col lg:flex-row gap-4 w-full'>
-                <div className="lg:w-1/3 w-full rounded-lg bg-white p-6">
-                    <h3 className='text-lg font-medium mb-4 border-b pb-2'>Module</h3>
-                    <div className='lg:hidden'>
-                        <Select
-                            value={activeTab}
-                            onValueChange={setActiveTab}
-                        >
-                            <SelectTrigger className='w-full'>
-                                <SelectValue placeholder='Select module' />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {moduleTabs.map((tab) => (
-                                    <SelectItem
-                                        key={tab.value}
-                                        value={tab.value}
-                                    >
-                                        {tab.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    {/* vertical module list */}
-                    <div className='hidden lg:flex lg:flex-col lg:space-y-2'>
-                        {moduleTabs.map((tab) => (
-                            <button
-                                key={tab.value}
-                                type='button'
-                                onClick={() => setActiveTab(tab.value)}
-                                className={`text-left w-full px-4 py-2 rounded ${activeTab === tab.value ? 'bg-[#ff786cff] text-white' : 'bg-white text-gray-600 hover:bg-gray-300'}`}
-                            >
-                                {tab.label}
-                            </button>
-                        ))}
-                    </div>
+  const allSelected =
+    displayed.length > 0 && displayed.every((p) => value.includes(p.id));
 
+  if (loading) {
+    return <div className='p-6 text-gray-500'>Loading permissions...</div>;
+  }
+
+  return (
+    <div className='flex flex-col lg:flex-row gap-4 w-full'>
+      {/* Resource sidebar */}
+      <div className='lg:w-1/3 w-full rounded-lg bg-white p-6'>
+        <h3 className='text-lg font-medium mb-4 border-b pb-2'>Resource</h3>
+        <div className='flex flex-col space-y-2'>
+          {resources.map((resource) => {
+            const count = permissions.filter((p) => p.resource === resource && value.includes(p.id)).length;
+            const total = permissions.filter((p) => p.resource === resource).length;
+            return (
+              <button
+                key={resource}
+                type='button'
+                onClick={() => setActiveResource(resource)}
+                className={`text-left w-full px-4 py-2 rounded flex items-center justify-between ${
+                  activeResource === resource
+                    ? 'bg-[#ff786cff] text-white'
+                    : 'bg-white text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <span className='capitalize'>{resource}</span>
+                <span className='text-xs opacity-75'>{count}/{total}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Permissions panel */}
+      <div className='lg:w-2/3 w-full rounded-lg bg-white p-6'>
+        <div className='flex items-center justify-between mb-4 border-b pb-2'>
+          <h3 className='text-lg font-medium capitalize'>{activeResource || 'All'} Permissions</h3>
+          <div className='flex items-center gap-2 text-sm'>
+            <span>Select All</span>
+            <Switch checked={allSelected} onCheckedChange={toggleAll} />
+          </div>
+        </div>
+
+        <div className='relative mb-3'>
+          <Search className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4' />
+          <Input
+            className='pl-9'
+            placeholder='Search permissions...'
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <div className='flex flex-col space-y-2'>
+          {displayed.length === 0 ? (
+            <p className='text-sm text-gray-500'>No permissions found.</p>
+          ) : (
+            displayed.map((perm) => (
+              <div
+                key={perm.id}
+                className='flex items-center justify-between px-4 py-2 rounded hover:bg-gray-50'
+              >
+                <div>
+                  <p className='text-sm font-medium'>{perm.name}</p>
+                  <p className='text-xs text-gray-400 font-mono'>{perm.code}</p>
                 </div>
-
-                <div className="lg:w-2/3 w-full rounded-lg bg-white p-6 lg:sticky lg:top-24 self-start">
-                    <h3 className='text-lg font-medium mb-4 border-b pb-2'>Custom Permissions</h3>
-                    <div className='w-full rounded-lg bg-white p-6'>
-                        {/* toggle switches  */}
-                        {(() => {
-                            const vals = Object.values(permissionsState);
-                            const allSelected = vals.length > 0 && vals.every(Boolean);
-                            return (
-                                <div className='flex items-center justify-between mb-2'>
-                                    <span className='text-sm font-medium'>Select All</span>
-                                    <Switch
-                                        checked={allSelected}
-                                        onCheckedChange={(checked) => selectAll(Boolean(checked))}
-                                    />
-                                </div>
-                            );
-                        })()}
-                        
-
-                        <div className='flex flex-col space-y-2'>
-                            {customPermissions.map((perm) => (
-                                <div key={perm.value} className='flex items-center justify-between px-4 py-2 rounded'>
-                                    <span>{perm.label}</span>
-                                    <Switch
-                                        checked={!!permissionsState[perm.value]}
-                                        onCheckedChange={(checked) => togglePermission(perm.value, Boolean(checked))}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        
-        </form>
-    );
-
+                <Switch
+                  checked={value.includes(perm.id)}
+                  onCheckedChange={(checked) => toggle(perm.id, checked)}
+                />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default PermissionForm;

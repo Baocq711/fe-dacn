@@ -14,6 +14,10 @@ export interface Tag {
   tagId: string;
   name: string;
   slug: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -114,3 +118,4 @@ export interface CreateProductPayload {
 export type UpdateProductPayload = Partial<CreateProductPayload> & {
   isActive?: boolean;
 };
+

@@ -4,9 +4,9 @@ import NavigatePanel from '@/features/product/components/navigate-panel';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import GeneralInfoForm from '@/features/role/components/GeneralInfoForm';
+import type { GeneralInfoValue } from '@/features/role/components/GeneralInfoForm';
 import PermissionForm from '@/features/role/components/PermissionForm';
 import ReviewDetails from '@/features/role/components/ReviewDetails';
-// import AddRolePage from '../add/page';
 
 const steps = [
   { id: 'general', label: 'General Information', completed: true },
@@ -14,12 +14,24 @@ const steps = [
   { id: 'review', label: 'Review Details', completed: true },
 ];
 
+const EMPTY_GENERAL: GeneralInfoValue = {
+  code: '',
+  name: '',
+  description: '',
+  isActive: true,
+};
+
 const EditRolePage = () => {
   const searchParams = useSearchParams();
   const [currentStep, setCurrentStep] = useState(() => {
     const initial = searchParams?.get('step');
     return initial ?? 'general';
   });
+  const [generalInfo, setGeneralInfo] =
+    useState<GeneralInfoValue>(EMPTY_GENERAL);
+  const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(
+    [],
+  );
 
   useEffect(() => {
     const sp = searchParams?.get('step');
@@ -65,7 +77,10 @@ const EditRolePage = () => {
               <h2 className='mb-2 text-xl font-semibold'>
                 General Information
               </h2>
-              <GeneralInfoForm />
+              <GeneralInfoForm
+                value={generalInfo}
+                onChange={setGeneralInfo}
+              />
             </div>
           </div>
         )}
@@ -76,7 +91,10 @@ const EditRolePage = () => {
               Define granular permissions for each module.
             </p>
             {/* Form fields for selecting permissions */}
-            <PermissionForm />
+            <PermissionForm
+              value={selectedPermissionIds}
+              onChange={setSelectedPermissionIds}
+            />
           </div>
         )}
         {currentStep === 'review' && (
@@ -86,7 +104,10 @@ const EditRolePage = () => {
               Review the role details before saving the changes.
             </p>
             {/* Form fields for assigning users to the role */}
-            <ReviewDetails />
+            <ReviewDetails
+              general={generalInfo}
+              permissionIds={selectedPermissionIds}
+            />
           </div>
         )}
         <div className='mt-6 flex items-center'>
@@ -128,3 +149,4 @@ const EditRolePage = () => {
 };
 
 export default EditRolePage;
+

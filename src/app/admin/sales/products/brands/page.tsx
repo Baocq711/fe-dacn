@@ -1,599 +1,432 @@
-'use client';
+﻿'use client';
 
-import Image from 'next/image';
 import {
-    Breadcrumb,
-    BreadcrumbList,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbPage,
-} from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ArrowUpDown, Check, CircleHelp, X, MoreVertical, Eye, Star, FilterIcon, Search, Plus, Edit2Icon } from "lucide-react";
-import { useMemo, useState } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useRouter } from "next/navigation";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+} from '@/components/ui/breadcrumb';
+import { Button } from '@/components/ui/button';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import brandList from "@/lib/mockData/mockBrand";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  ChevronLeft,
+  ChevronRight,
+  MoreVertical,
+  Plus,
+  Search,
+} from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
+import {
+  listTags,
+  createTag,
+  updateTag,
+  deleteTag,
+} from '@/features/product/services/tag.service';
+import type { Tag } from '@/features/product/types/product.types';
+import type { PaginationResponse } from '@/features/common/types/api.types';
 
+interface TagFormState {
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  isActive: boolean;
+}
 
-const BrandManagementPage = () => {
-    const columns = [
-        { key: 'id', label: 'ID' },
-        { key: 'name', label: 'Name' },
-        { key: 'logo', label: 'Logo' },
-        { key: 'contactEmail', label: 'Contact Email' },
-        { key: 'productsCount', label: 'Products Count' },
-        { key: 'slug', label: 'Slug' },
-        { key: 'status', label: 'Status' },
-        { key: 'dateModified', label: 'Date Modified' },
-    ]
-    const [sortBy, setSortBy] = useState('id_asc');
-
-    const [filters, setFilters] = useState({
-        query: '',
-        status: null as string | null,
-    });
-    const router = useRouter();
-    const [showBrandInfo, setShowBrandInfo] = useState(false);
-    const filteredBrands = useMemo(() => {
-        return brandList.filter(brand => {
-            const matchesQuery = brand.name.toLowerCase().includes(filters.query.toLowerCase());
-            const matchesStatus = filters.status ? brand.status === filters.status : true;
-            return matchesQuery && matchesStatus;
-        });
-    }, [filters]);
-    const sortedBrands = [...filteredBrands].sort((a, b) => {
-        const [key, dir] = sortBy.split('_');
-        const av = (a as any)[key];
-        const bv = (b as any)[key];
-
-        if (av == null && bv == null) return 0;
-        if (av == null) return 1;
-        if (bv == null) return -1;
-
-        if (typeof av === 'string' && typeof bv === 'string') {
-            return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
-        }
-
-        if (typeof av === 'number' && typeof bv === 'number') {
-            return dir === 'asc' ? av - bv : bv - av;
-        }
-        if (av instanceof Date && bv instanceof Date) {
-            return dir === 'asc' ? av.getTime() - bv.getTime() : bv.getTime() - av.getTime();
-        }
-        if (typeof av === 'boolean' && typeof bv === 'boolean') {
-            return dir === 'asc' ? (av === bv ? 0 : av ? -1 : 1) : (av === bv ? 0 : av ? 1 : -1);
-        }
-        if (typeof av === 'string' && typeof bv === 'number') {
-            return dir === 'asc' ? av.localeCompare(String(bv)) : String(bv).localeCompare(av);
-        }
-        if (typeof av === 'number' && typeof bv === 'string') {
-            return dir === 'asc' ? String(av).localeCompare(bv) : bv.localeCompare(String(av));
-        }
-        if (typeof av === 'string' && bv instanceof Date) {
-            return dir === 'asc' ? av.localeCompare(bv.toISOString()) : bv.toISOString().localeCompare(av);
-        }
-
-        // Fallback to string compare
-        const aStr = String(av);
-        const bStr = String(bv);
-        return dir === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
-    });
-    const [selectedIds, setSelectedIds] = useState<number[]>([]);
-    const [isAddEditDialogOpen, setIsAddEditDialogOpen] = useState(false);
-    const [autoGenerate, setAutoGenerate] = useState(true);
-    const [name, setName] = useState('');
-    const [slug, setSlug] = useState('');
-    const generatedSlug = useMemo(() => {
-    return name
-        .toLowerCase()
-        .trim()
-        .replace(/\s+/g, '-')
-    }, [name])
-    const [selectedBrand, setSelectedBrand] = useState<number | null>(null);
-    const [brandState, setBrandState] = useState(() => brandList.map(b => ({ ...b })));
-    const selectedBrandObj = selectedBrand != null ? brandState.find(c => c.id === selectedBrand) ?? null : null;
-
-    return (
-        <div className='bg-white mt-6 flex flex-col gap-6 px-2 py-4 rounded-lg shadow'>
-            <div className='w-full'>
-                <div className='flex items-center justify-between w-full pr-4'>
-                    <div className='whitespace-nowrap'>
-                        <h1 className='text-2xl font-bold p-4'>
-                            Brands Management
-                        </h1>
-                        <p className='text-gray-600 ml-4'>
-                            This is where you can manage product brands.
-                        </p>
-                    </div>
-
-                    <Breadcrumb>
-                    <BreadcrumbList>
-                        <BreadcrumbItem>
-                        <BreadcrumbLink href="/">Home &gt;</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                        <BreadcrumbLink href="/admin">Sales &gt;</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                        <BreadcrumbLink href="/admin/sales/products">
-                            Products &gt;
-                        </BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbItem>
-                        <BreadcrumbPage className='text-primary font-semibold'>
-                            Brands Management
-                        </BreadcrumbPage>
-                        </BreadcrumbItem>
-                    </BreadcrumbList>
-                    </Breadcrumb>
-                </div>
-                <div className='w-full mt-4 p-4'>
-                    <div className='flex justify-start items-center'>
-                        <div className='relative w-full max-w-md'>
-                            <Search className='absolute left-3 top-3 h-4 w-4 text-gray-400' />
-                            <Input
-                                type='text'
-                                placeholder='Search brands...'
-                                value={filters.query}
-                                onChange={(e) =>
-                                    setFilters(f => ({ ...f, query: e.target.value }))
-                                }
-                                className='w-full py-2 px-3 pl-10'
-                            />
-                        </div>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant='ghost' size='icon' aria-label='Filter brands' className='py-2 px-2 rounded-md ml-2 hover:ring-[#ff786cff] hover:text-white transition-colors'>
-                                    <FilterIcon className='h-4 w-4 text-gray-600 ' />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align='end' className='w-48' onClick={(e) => e.stopPropagation()}>
-                                <DropdownMenuItem onClick={() => setFilters(f => ({ ...f, status: 'active' }))} className='cursor-pointer'>
-                                    Applied Brands
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setFilters(f => ({ ...f, status: 'inactive' }))} className='cursor-pointer'>
-                                    Inactive Brands
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setFilters(f => ({ ...f, status: null }))} className='cursor-pointer'>
-                                    Clear Filter
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                        <div className='ml-auto'>
-                            <Button variant='outline' className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80 hover:text-white'
-                                    onClick={() => {
-                                        setIsAddEditDialogOpen(true);
-                                    }}
-                            >
-                                <Plus className='h-4 w-4 mr-1' />
-                                Add Brand
-                            </Button>
-                            <Dialog open={isAddEditDialogOpen} onOpenChange={setIsAddEditDialogOpen}>
-                                <DialogContent className="w-[50vw] max-w-[1400px] max-h-[90vh]">
-                                    <DialogHeader>
-                                        <DialogTitle>Add New Brand</DialogTitle>
-                                        <DialogDescription>
-                                            Fill in the details to add a new brand.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <div className='grid gap-4 py-4'>
-                                        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                                            <div className='flex flex-col gap-2'>
-                                                <label htmlFor='brand-name' className='text-sm font-medium'>Brand Name</label>
-                                                <Input id='brand-name' placeholder='Enter brand name' onChange={(e) => setName(e.target.value)} />
-                                            </div>
-                                            <div className='flex flex-col gap-2'>
-                                                <label htmlFor='brand-email' className='text-sm font-medium'>Contact Email</label>
-                                                <Input id='brand-email' placeholder='Enter contact email' />
-                                            </div>
-                                        </div>
-                                        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                                            <div className='flex flex-col gap-2'>
-                                                <label htmlFor='brand-logo' className='text-sm font-medium'>Logo URL</label>
-                                                <Input id='brand-logo' placeholder='Enter logo URL' />
-                                            </div>
-                                            <div className='flex flex-col gap-2'>
-                                                <label htmlFor='brand-slug' className='flex items-center gap-2 text-sm font-medium'>Slug
-                                                    <button
-                                                        type='button'
-                                                        onClick={() => setShowBrandInfo(prev => !prev)}
-                                                        >
-                                                        <CircleHelp className='ml-1 h-[13px] w-[13px] text-[#ff786cff]' />
-                                                </button>
-                                                </label>
-                                                <div className='flex items-center gap-3'>
-                                                    <Input
-                                                        type='text'
-                                                        value={autoGenerate ? generatedSlug : slug}
-                                                        onChange={(e) => setSlug(e.target.value)}
-                                                        disabled={autoGenerate}
-                                                        className={`flex-1 py-2 px-3 focus-visible:ring-[#ff786cff] ${autoGenerate ? 'bg-gray-100 cursor-not-allowed' : ''}`}
-                                                    />
-                                                        
-                                                    {showBrandInfo && (
-                                                        <div className="mt-2 rounded-md bg-[#ff786cff]/20 px-3 py-2 text-xs text-orange-700">
-                                                            <strong>Auto-generate</strong> is enabled, the slug will be automatically created based on the brand name and cannot be edited manually.
-                                                        </div>
-                                                    )}
-                                                    <div className='ml-auto flex items-center gap-2'>
-                                                            <p className='text-sm text-gray-600'>Auto generate</p>
-                                                            <button
-                                                                type='button'
-                                                                onClick={() => {
-                                                                    setAutoGenerate(prev => {
-                                                                        const next = !prev;
-                                                                        if (!next) {
-                                                                            // turning auto-generate OFF: seed editable slug with generated value
-                                                                            setSlug(generatedSlug);
-                                                                        }
-                                                                        return next;
-                                                                    })
-                                                                }}
-                                                                className={`w-12 h-6 flex items-center rounded-full p-1 ${autoGenerate ? 'bg-primary' : 'bg-gray-300'}`}
-                                                            >
-                                                                <div className={`bg-white w-4 h-4 rounded-full shadow-md transition-transform ${autoGenerate ? 'translate-x-5' : 'translate-x-0'}`} />
-                                                                    
-                                                            </button>
-                                                    </div>
-
-                                                </div>
-                                                
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label htmlFor='brand-description' className='text-sm font-medium'>
-                                                Description
-                                            </label>
-                                            <textarea
-                                                className='w-full border rounded-md py-2 px-3'
-                                                rows={4}
-                                            />
-                                        </div>
-                                        <div className='flex flex-col gap-2'>
-                                            <label htmlFor='brand-status' className='text-sm font-medium'>Status</label>
-                                            <Select defaultValue='active'>
-                                                <SelectTrigger id='brand-status'>
-                                                    <SelectValue placeholder='Select status' />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value='active'>Active</SelectItem>
-                                                    <SelectItem value='inactive'>Inactive</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                    </div>
-                                    <DialogFooter>
-                                        <Button variant='outline' onClick={() => setIsAddEditDialogOpen(false)}>
-                                            Cancel
-                                        </Button>
-                                        <Button className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80 hover:text-white'>
-                                            Add Brand
-                                        </Button>
-                                    </DialogFooter>
-                                </DialogContent>
-                            </Dialog>
-
-                        </div>
-                        
-                    </div>
-
-                </div>
-            </div>
-            <div>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead className='w-10'>
-                                <Checkbox
-                                    checked={
-                                        filteredBrands.length > 0 &&
-                                        filteredBrands.every(b => selectedIds.includes(b.id))
-                                    }
-                                    onCheckedChange={(checked) =>
-                                        setSelectedIds(
-                                            checked === true
-                                                ? filteredBrands.map(b => b.id)
-                                                : []
-                                        )
-                                    }
-                                />
-                            </TableHead>
-                            {columns.map((col) => (
-                                <TableHead
-                                    key={col.key}
-                                    className="cursor-pointer text-wrap"
-                                    onClick={() =>
-                                    setSortBy((prev) =>
-                                        prev === `${col.key}_asc`
-                                        ? `${col.key}_desc`
-                                        : `${col.key}_asc`
-                                    )
-                                    }
-                                >
-                                    <div className="flex items-center gap-1">
-                                    {col.label}
-                                    <ArrowUpDown className='h-[10px] w-[10px]' />
-                                    </div>
-                                </TableHead>
-                            ))}
-                            <TableHead>Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {sortedBrands.map(brand => (
-                            <TableRow key={brand.id} className={selectedIds.includes(brand.id) ? 'bg-gray-100' : ''}>
-                                <TableCell className='w-10'>
-                                    <Checkbox
-                                        checked={selectedIds.includes(brand.id)}
-                                        onCheckedChange={(checked) =>
-                                            setSelectedIds(ids =>
-                                                checked === true
-                                                    ? [...ids, brand.id]
-                                                    : ids.filter(id => id !== brand.id)
-                                            )
-                                        }
-                                    />
-                                </TableCell>
-                                <TableCell>{brand.id}</TableCell>
-                                <TableCell>
-                                    <Image
-                                        src={brand.logo || 'https://placehold.co/24x24'}
-                                        alt={`${brand.name} logo`}
-                                        width={24}
-                                        height={24}
-                                        className='h-6 w-6 object-contain'
-                                        unoptimized
-                                    />
-                                </TableCell>
-                                <TableCell>{brand.name}</TableCell>
-                                <TableCell>{brand.contactEmail}</TableCell>
-                                <TableCell>{brand.productsCount}</TableCell>
-                                <TableCell>{brand.slug}</TableCell>
-                                <TableCell>
-                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${brand.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
-                                        {brand.status}
-                                    </span>
-                                </TableCell>
-                                <TableCell>{brand.dateModified}</TableCell>
-                                <TableCell>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant='ghost' size='icon' aria-label='Actions'>
-                                                <MoreVertical className='h-4 w-4 text-gray-600' />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align='end' className='w-40'>
-                                            <DropdownMenuItem onClick={
-                                                (e) => {
-                                                    e.stopPropagation();
-                                                    setSelectedIds([brand.id]);
-                                                    setShowBrandInfo(true);
-                                                    
-                                                }
-                                            } className='cursor-pointer'>
-                                                <Eye className='h-4 w-4 mr-2' />
-                                                View Details
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => {
-                                                setIsAddEditDialogOpen(true);
-                                            }} className='cursor-pointer'>
-                                                <Edit2Icon className='h-4 w-4 mr-2' />
-                                                Edit
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </div>
-        <Dialog open={isAddEditDialogOpen} onOpenChange={setIsAddEditDialogOpen}>
-            <DialogContent className="w-[50vw] max-w-[1400px] max-h-[90vh]">
-                <DialogHeader>
-                    <DialogTitle>{selectedIds.length === 1 ? 'Edit Brand' : 'Add New Brand'}</DialogTitle>
-                    <DialogDescription>
-                        {selectedIds.length === 1 ? 'Modify the details of the brand.' : 'Fill in the details to add a new brand.'}
-                    </DialogDescription>
-                </DialogHeader>
-                <div className='grid gap-4 py-4'>
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                        <div className='flex flex-col gap-2'>
-                            <label htmlFor='brand-name' className='text-sm font-medium'>Brand Name</label>
-                            <Input id='brand-name' placeholder='Enter brand name' onChange={(e) => setName(e.target.value)} />
-                        </div>
-                        <div className='flex flex-col gap-2'>
-                            <label htmlFor='brand-email' className='text-sm font-medium'>Contact Email</label>
-                            <Input id='brand-email' placeholder='Enter contact email' />
-                        </div>
-                    </div>
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                        <div className='flex flex-col gap-2'>
-                            <label htmlFor='brand-logo' className='text-sm font-medium'>Logo URL</label>
-                            <Input id='brand-logo' placeholder='Enter logo URL' />
-                        </div>
-                        <div className='flex flex-col gap-2'>
-                            <label htmlFor='brand-slug' className='flex items-center gap-2 text-sm font-medium'>Slug
-                                <button
-                                    type='button'
-                                    onClick={() => setShowBrandInfo(prev => !prev)}
-                                    >
-                                    <CircleHelp className='ml-1 h-[13px] w-[13px] text-[#ff786cff]' />
-                            </button>
-                            </label>
-                            <div className='flex items-center gap-3'>
-                                <Input
-                                    type='text'
-                                    value={autoGenerate ? generatedSlug : slug}
-                                    onChange={(e) => setSlug(e.target.value)}
-                                    disabled={autoGenerate}
-                                    className={`flex-1 py-2 px-3 focus-visible:ring-[#ff786cff] ${autoGenerate ? 'bg-gray-100 cursor-not-allowed' : ''}`}
-                                />
-                                    
-                                {showBrandInfo && (
-                                    <div className="mt-2 rounded-md bg-[#ff786cff]/20 px-3 py-2 text-xs text-orange-700">
-                                        <strong>Auto-generate</strong> is enabled, the slug will be automatically created based on the brand name and cannot be edited manually.
-                                    </div>
-                                )}
-                                <div className='ml-auto flex items-center gap-2'>
-                                        <p className='text-sm text-gray-600'>Auto generate</p>
-                                        <button
-                                            type='button'
-                                            onClick={() => {
-                                                setAutoGenerate(prev => {
-                                                    const next = !prev;
-                                                    if (!next) {
-                                                        // turning auto-generate OFF: seed editable slug with generated value
-                                                        setSlug(generatedSlug);
-                                                    }
-                                                    return next;
-                                                })
-                                            }}
-                                            className={`w-12 h-6 flex items-center rounded-full p-1 ${autoGenerate ? 'bg-primary' : 'bg-gray-300'}`}
-                                        >
-                                            <div className={`bg-white w-4 h-4 rounded-full shadow-md transition-transform ${autoGenerate ? 'translate-x-5' : 'translate-x-0'}`} />
-                                                
-                                        </button>
-                                </div>
-
-                            </div>
-                        
-                        </div>
-                    </div>
-                    <div>
-                        <label htmlFor='brand-description' className='text-sm font-medium'>
-                            Description
-                        </label>
-                        <textarea
-                            className='w-full border rounded-md py-2 px-3'
-                            rows={4}
-                        />
-                    </div>
-                    <div className='flex flex-col gap-2'>
-                        <label htmlFor='brand-status' className='text-sm font-medium'>Status</label>
-                        <Select defaultValue='active'>
-                            <SelectTrigger id='brand-status'>
-                                <SelectValue placeholder='Select status' />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value='active'>Active</SelectItem>
-                                <SelectItem value='inactive'>Inactive</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button variant='outline' onClick={() => setIsAddEditDialogOpen(false)}>
-                        Cancel
-                    </Button>
-                    <Button className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80 hover:text-white'>
-                        {selectedIds.length === 1 ? 'Save Changes' : 'Add Brand'}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-        <Dialog open={showBrandInfo} onOpenChange={setShowBrandInfo}>
-            <DialogContent className="w-[50vw] max-w-[1400px] max-h-[90vh]">
-                <DialogHeader>
-                    <DialogTitle>{selectedBrandObj?.name || 'Brand Information'}</DialogTitle>
-                    <DialogDescription>
-                        View detail of {selectedBrandObj?.name || 'the brand'}, including its logo, description, and other relevant information.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className='mt-2'>
-                            <div className='grid grid-cols-12 gap-y-3 gap-x-4 items-start'>
-                                <div className='col-span-3 text-sm text-semibold text-gray-600 font-medium'>Brand Logo:</div>
-                                <div className='col-span-9 text-sm text-gray-800'>
-                                    {selectedBrandObj ? (
-                                        <Image
-                                            src={selectedBrandObj.logo || 'https://placehold.co/64x64'}
-                                            alt={selectedBrandObj.name}
-                                            width={64}
-                                            height={64}
-                                            className='h-16 w-16 object-contain'
-                                            unoptimized
-                                        />
-                                    ) : (
-                                        <div className='w-16 h-16 bg-gray-200 border border-gray-300 rounded-md flex items-center justify-center'>
-                                            <span className='text-gray-500 text-xs'>No Logo</span>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className='col-span-3 text-sm text-gray-600 font-medium'>Name:</div>
-                                <div className='col-span-9 text-sm text-gray-800'>
-                                    {selectedBrandObj ? selectedBrandObj.name : 'Unknown Brand'}
-                                </div>
-
-                                <div className='col-span-3 text-sm text-gray-600 font-medium'>Slug:</div>
-                                <div className='col-span-9 text-sm text-gray-800'>
-                                    {selectedBrandObj ? selectedBrandObj.slug : 'unknown-brand'}
-                                </div>
-
-                                
-                                
-
-
-                                <div className='col-span-3 text-sm text-gray-600 font-medium'>Products:</div>
-                                <div className='col-span-9 text-sm text-gray-800'>
-                                    <span className={`inline-block px-2 py-1 text-xs rounded-full ${selectedBrandObj && selectedBrandObj.productsCount > 0 ? 'bg-[#ff786cff]/20 text-[#ff786cff] text-semibold' : 'bg-[#ff786cff]/20 text-[#ff786cff] text-semibold'}`}>
-                                        <strong>
-                                            {selectedBrandObj ? selectedBrandObj.productsCount : '—'}
-                                        </strong>
-                                    </span>
-                                </div>
-
-                                <div className='col-span-3 text-sm text-gray-600 font-medium'>Description:</div>
-                                <div className='col-span-9 text-sm text-gray-800'>
-                                    <div className='max-w-[60ch]'>
-                                        {selectedBrandObj ? selectedBrandObj.description : 'A wide range of electronic devices, from consumer gadgets to industrial equipment.'}
-                                    </div>
-                                </div>
-
-                                <div className='col-span-3 text-sm text-gray-600 font-medium'>Status:</div>
-                                <div className='col-span-9 text-sm'>
-                                    {selectedBrandObj ? (
-                                        <span className={`inline-block px-2 py-1 text-xs rounded-full ${selectedBrandObj?.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                                            {selectedBrandObj?.status}
-                                        </span>
-                                    ) : (
-                                        <span className='inline-block px-2 py-1 text-xs rounded-full bg-green-100 text-green-700'>Active</span>
-                                    )}
-                                </div>
-                                <div className='col-span-3 text-sm text-gray-600 font-medium'>Created Date:</div>
-                                <div className='col-span-9 text-sm text-gray-800'>
-                                    {selectedBrandObj ? selectedBrandObj.createdDate : '2023-01-01'}
-                                </div>
-                                <div className='col-span-3 text-sm text-gray-600 font-medium'>Last Modified:</div>
-                                <div className='col-span-9 text-sm text-gray-800'>
-                                    {selectedBrandObj ? selectedBrandObj.dateModified : '2023-01-01'}
-                                </div>
-                            </div>
-                        </div>
-                <DialogFooter>
-                    <Button variant='outline' onClick={() => setShowBrandInfo(false)}>
-                        Close
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-            
-
-        </div>
-    );
-
+const EMPTY_FORM: TagFormState = {
+  name: '',
+  description: '',
+  icon: '',
+  color: '',
+  isActive: true,
 };
 
-export default BrandManagementPage;
+const TagManagementPage = () => {
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [pagination, setPagination] = useState<PaginationResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Dialog state
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingTag, setEditingTag] = useState<Tag | null>(null);
+  const [form, setForm] = useState<TagFormState>(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+
+  // Delete state
+  const [deleteTarget, setDeleteTarget] = useState<Tag | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await listTags({
+        page,
+        limit: 20,
+        search: searchQuery.trim() || undefined,
+      });
+      setTags(res.tags ?? []);
+      setPagination(res.pagination);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load tags');
+    } finally {
+      setLoading(false);
+    }
+  }, [page, searchQuery]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const openCreate = () => {
+    setEditingTag(null);
+    setForm(EMPTY_FORM);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (tag: Tag) => {
+    setEditingTag(tag);
+    setForm({
+      name: tag.name,
+      description: tag.description ?? '',
+      icon: tag.icon ?? '',
+      color: tag.color ?? '',
+      isActive: tag.isActive ?? true,
+    });
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.name.trim()) {
+      toast.error('Tag name is required');
+      return;
+    }
+    setSaving(true);
+    try {
+      if (editingTag) {
+        await updateTag(editingTag.tagId, {
+          name: form.name.trim(),
+          description: form.description.trim() || undefined,
+          icon: form.icon.trim() || undefined,
+          color: form.color.trim() || undefined,
+          isActive: form.isActive,
+        });
+        toast.success('Tag updated');
+      } else {
+        await createTag({
+          name: form.name.trim(),
+          description: form.description.trim() || undefined,
+          icon: form.icon.trim() || undefined,
+          color: form.color.trim() || undefined,
+        });
+        toast.success('Tag created');
+      }
+      setDialogOpen(false);
+      setPage(1);
+      fetchData();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save tag');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteTag(deleteTarget.tagId);
+      toast.success('Tag deleted');
+      setDeleteTarget(null);
+      fetchData();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete tag');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className='container mx-auto px-4 py-6'>
+      <div className='bg-white rounded-lg shadow-md p-6'>
+        {/* Header */}
+        <div className='flex flex-row items-center justify-between mb-4'>
+          <div>
+            <h1 className='text-2xl font-bold'>Tags Management</h1>
+            <p className='text-gray-600 text-sm'>Manage product tags and categories.</p>
+          </div>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href='/' className='text-gray-500 hover:text-[#ff786cff]'>Home</BreadcrumbLink>
+                &gt;
+              </BreadcrumbItem>
+              <BreadcrumbItem>
+                <BreadcrumbLink href='/admin' className='text-gray-500 hover:text-[#ff786cff]'>Admin</BreadcrumbLink>
+                &gt;
+              </BreadcrumbItem>
+              <BreadcrumbItem>
+                <BreadcrumbLink href='/admin/sales/products' className='text-gray-500 hover:text-[#ff786cff]'>Products</BreadcrumbLink>
+                &gt;
+              </BreadcrumbItem>
+              <BreadcrumbItem className='text-primary font-semibold'>Tags</BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
+
+        {/* Toolbar */}
+        <div className='flex items-center gap-3 mb-4'>
+          <div className='relative flex-1'>
+            <Search className='absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400' />
+            <Input
+              placeholder='Search tags...'
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+              className='pl-10'
+            />
+          </div>
+          <Button
+            className='bg-[#ff786cff] text-white hover:bg-orange-600'
+            onClick={openCreate}
+          >
+            <Plus className='mr-1 h-4 w-4' />
+            Add Tag
+          </Button>
+        </div>
+
+        {/* Table */}
+        {loading ? (
+          <div className='py-10 text-center text-gray-500'>Loading...</div>
+        ) : tags.length === 0 ? (
+          <div className='py-10 text-center text-gray-400'>No tags found.</div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Slug</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Color</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tags.map((tag) => (
+                <TableRow key={tag.tagId}>
+                  <TableCell className='font-medium'>{tag.name}</TableCell>
+                  <TableCell className='font-mono text-xs text-gray-500'>{tag.slug}</TableCell>
+                  <TableCell className='max-w-xs truncate text-sm text-gray-600'>
+                    {tag.description ?? '—'}
+                  </TableCell>
+                  <TableCell>
+                    {tag.color ? (
+                      <span className='flex items-center gap-2'>
+                        <span
+                          className='inline-block h-4 w-4 rounded-full border border-gray-200'
+                          style={{ backgroundColor: tag.color }}
+                        />
+                        <span className='text-xs font-mono'>{tag.color}</span>
+                      </span>
+                    ) : (
+                      '—'
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <span
+                      className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        tag.isActive !== false
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-gray-100 text-gray-500'
+                      }`}
+                    >
+                      {tag.isActive !== false ? 'Active' : 'Inactive'}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant='ghost' size='icon' aria-label={`Actions for ${tag.name}`}>
+                          <MoreVertical className='h-4 w-4 text-gray-600' />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align='end'>
+                        <DropdownMenuItem onSelect={() => openEdit(tag)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem
+                          className='text-red-500'
+                          onSelect={() => setDeleteTarget(tag)}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+
+        {/* Pagination */}
+        {pagination && pagination.totalPages > 1 && (
+          <div className='flex items-center justify-between mt-4 text-sm text-gray-600'>
+            <span>
+              Page {pagination.currentPage} of {pagination.totalPages} ({pagination.totalItems} total)
+            </span>
+            <div className='flex items-center gap-2'>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+              >
+                <ChevronLeft className='h-4 w-4' />
+              </Button>
+              <Button
+                variant='outline'
+                size='sm'
+                onClick={() => setPage((p) => p + 1)}
+                disabled={page >= pagination.totalPages}
+              >
+                <ChevronRight className='h-4 w-4' />
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Create/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className='sm:max-w-md'>
+          <DialogHeader>
+            <DialogTitle>{editingTag ? 'Edit Tag' : 'Create Tag'}</DialogTitle>
+          </DialogHeader>
+          <div className='flex flex-col gap-4'>
+            <div className='space-y-1'>
+              <Label>Name *</Label>
+              <Input
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder='Tag name'
+              />
+            </div>
+            <div className='space-y-1'>
+              <Label>Description</Label>
+              <Input
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                placeholder='Optional description'
+              />
+            </div>
+            <div className='space-y-1'>
+              <Label>Icon</Label>
+              <Input
+                value={form.icon}
+                onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))}
+                placeholder='Icon URL or emoji'
+              />
+            </div>
+            <div className='space-y-1'>
+              <Label>Color</Label>
+              <div className='flex items-center gap-2'>
+                <Input
+                  value={form.color}
+                  onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
+                  placeholder='#hex or color name'
+                  className='flex-1'
+                />
+                {form.color && (
+                  <span
+                    className='h-8 w-8 rounded-full border border-gray-200 shrink-0'
+                    style={{ backgroundColor: form.color }}
+                  />
+                )}
+              </div>
+            </div>
+            {editingTag && (
+              <div className='flex items-center gap-3'>
+                <Label>Active</Label>
+                <Switch
+                  checked={form.isActive}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, isActive: v }))}
+                />
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant='outline' onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              className='bg-[#ff786cff] text-white hover:bg-orange-600'
+              onClick={handleSave}
+              disabled={saving}
+            >
+              {saving ? 'Saving...' : editingTag ? 'Save Changes' : 'Create Tag'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Tag</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{deleteTarget?.name}</strong>? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className='bg-red-500 text-white hover:bg-red-600'
+              onClick={handleDelete}
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};
+
+export default TagManagementPage;

@@ -1,10 +1,30 @@
 import { clientApi } from '@/lib/api/client';
-import type { TagListResponse } from '../types/product.types';
+import { apiRequest } from '@/lib/api/http';
+import type {
+  Tag,
+  TagDetailResponse,
+  TagListResponse,
+} from '../types/product.types';
 
 export interface FetchTagsParams {
   page?: number;
   limit?: number;
   search?: string;
+}
+
+export interface CreateTagPayload {
+  name: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+}
+
+export interface UpdateTagPayload {
+  name?: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  isActive?: boolean;
 }
 
 export async function fetchTags(
@@ -31,4 +51,44 @@ export async function fetchTags(
       },
     }
   );
+}
+
+export async function listTags(
+  params: FetchTagsParams = {},
+): Promise<TagListResponse> {
+  return apiRequest<TagListResponse>('/tags', { query: params });
+}
+
+export async function getTag(tagId: string): Promise<Tag | null> {
+  try {
+    const res = await apiRequest<TagDetailResponse>(`/tags/id/${tagId}`);
+    return res.tag ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createTag(
+  payload: CreateTagPayload,
+): Promise<Tag | null> {
+  const res = await apiRequest<TagDetailResponse>('/tags', {
+    method: 'POST',
+    body: payload,
+  });
+  return res.tag ?? null;
+}
+
+export async function updateTag(
+  tagId: string,
+  payload: UpdateTagPayload,
+): Promise<Tag | null> {
+  const res = await apiRequest<TagDetailResponse>(`/tags/id/${tagId}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+  return res.tag ?? null;
+}
+
+export async function deleteTag(tagId: string): Promise<void> {
+  return apiRequest<void>(`/tags/id/${tagId}`, { method: 'DELETE' });
 }

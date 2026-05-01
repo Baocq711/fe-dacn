@@ -44,22 +44,20 @@ export interface CategoryPayload {
 export async function createCategory(
   payload: CategoryPayload,
 ): Promise<Category> {
-  const response = await apiRequest<Category>('/categories', {
+  return apiRequest<Category>('/categories', {
     method: 'POST',
     body: payload,
   });
-  return response.data!;
 }
 
 export async function updateCategory(
   id: string,
   payload: Partial<CategoryPayload>,
 ): Promise<Category> {
-  const response = await apiRequest<Category>(`/categories/id/${id}`, {
+  return apiRequest<Category>(`/categories/id/${id}`, {
     method: 'PATCH',
     body: payload,
   });
-  return response.data!;
 }
 
 export async function deleteCategory(id: string): Promise<void> {
