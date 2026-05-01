@@ -36,6 +36,8 @@ const AccountPage = () => {
   const [saving, setSaving] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [openChangePassword, setOpenChangePassword] = useState(false);
+  const [lastPassword, setLastPassword] = useState('');
+  const [passwordMask, setPasswordMask] = useState('••••••••');
 
   useEffect(() => {
     getMyProfile()
@@ -118,7 +120,8 @@ const AccountPage = () => {
   }
 
   return (
-    <div className='mt-6 rounded-lg bg-white px-6 py-6 shadow'>
+    <div className='mt-8 rounded-lg bg-white px-6 py-6 shadow'>
+      <h2 className='mb-4 text-2xl font-semibold text-gray-800'>My Account</h2>
       <div className='mb-6 flex items-center gap-4'>
         <Image
           src={avatarPreview}
@@ -200,21 +203,21 @@ const AccountPage = () => {
             <div className='relative flex-1'>
               <Input
                 type={showPassword ? 'text' : 'password'}
-                value='••••••••'
+                value={showPassword ? (lastPassword || passwordMask) : passwordMask}
                 readOnly
                 className='pr-10'
               />
-              <button
+              <Button
                 type='button'
                 onClick={() => setShowPassword((prev) => !prev)}
-                className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-400 hover:text-gray-600'
+                className='absolute top-1/2 right-3 bg-transparent -translate-y-1/2 text-gray-400 hover:bg-transparent hover:text-gray-600'
               >
                 {showPassword ? (
                   <EyeOff className='h-5 w-5' />
                 ) : (
                   <Eye className='h-5 w-5' />
                 )}
-              </button>
+              </Button>
             </div>
 
             <Button
@@ -248,7 +251,15 @@ const AccountPage = () => {
           <DialogHeader>
             <DialogTitle>Change Password</DialogTitle>
           </DialogHeader>
-          <ChangePasswordForm onSuccess={() => setOpenChangePassword(false)} />
+          <ChangePasswordForm
+            onSuccess={(newPwd) => {
+              setOpenChangePassword(false);
+              if (newPwd) {
+                setLastPassword(newPwd);
+                setPasswordMask('•'.repeat(newPwd.length || 8));
+              }
+            }}
+          />
         </DialogContent>
       </Dialog>
     </div>

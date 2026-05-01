@@ -91,7 +91,7 @@ const sidebarContent: SidebarSections[] = [
             icon: <Tags className='h-4 w-4' />,
           },
           {
-            name: 'Brand Management',
+            name: 'Tag Management',
             href: '/admin/sales/products/brands',
             icon: <Award className='h-4 w-4' />,
           },

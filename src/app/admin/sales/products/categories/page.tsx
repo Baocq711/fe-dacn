@@ -64,6 +64,8 @@ import type { Category } from '@/features/product/types/product.types';
 import { toast } from 'sonner';
 
 const CategoriesManagementPage = () => {
+  const TOP_LEVEL_CATEGORY_VALUE = '__top-level__';
+
   const columns = [
     { key: 'categoryId', label: 'ID' },
     { key: 'name', label: 'Name' },
@@ -382,14 +384,20 @@ const CategoriesManagementPage = () => {
                         </button>
                       </div>
                       <Select
-                        value={parentId}
-                        onValueChange={setParentId}
+                        value={parentId || TOP_LEVEL_CATEGORY_VALUE}
+                        onValueChange={(value) =>
+                          setParentId(
+                            value === TOP_LEVEL_CATEGORY_VALUE ? '' : value,
+                          )
+                        }
                       >
                         <SelectTrigger className='w-full'>
                           <SelectValue placeholder='None (top-level)' />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value=''>None (top-level)</SelectItem>
+                          <SelectItem value={TOP_LEVEL_CATEGORY_VALUE}>
+                            None (top-level)
+                          </SelectItem>
                           {categories
                             .filter((c) => c.categoryId !== selectedCategory)
                             .map((category) => (
@@ -652,14 +660,20 @@ const CategoriesManagementPage = () => {
                     Reassign child categories to:
                   </Label>
                   <Select
-                    value={reassignTo}
-                    onValueChange={setReassignTo}
+                    value={reassignTo || TOP_LEVEL_CATEGORY_VALUE}
+                    onValueChange={(value) =>
+                      setReassignTo(
+                        value === TOP_LEVEL_CATEGORY_VALUE ? '' : value,
+                      )
+                    }
                   >
                     <SelectTrigger className='ml-2 h-8 w-52'>
                       <SelectValue placeholder='None (top-level)' />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value=''>None (top-level)</SelectItem>
+                      <SelectItem value={TOP_LEVEL_CATEGORY_VALUE}>
+                        None (top-level)
+                      </SelectItem>
                       {categories
                         .filter((c) => c.categoryId !== selectedCategory)
                         .map((category) => (

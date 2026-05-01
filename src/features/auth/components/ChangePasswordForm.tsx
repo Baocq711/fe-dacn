@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import StrengthLevel from '@/components/ui/strength-level';
 
 interface ChangePasswordFormProps {
-  onSuccess?: () => void;
+  onSuccess?: (newPassword?: string) => void;
 }
 
 const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
@@ -16,6 +16,8 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,17 +28,17 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
     setSuccess(null);
 
     if (!currentPassword.trim()) {
-      setError('Vui long nhap mat khau hien tai.');
+      setError('Vui lòng nhập mật khẩu hiện tại.');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Mat khau xac nhan khong khop.');
+      setError('Mật khẩu xác nhận không khớp.');
       return;
     }
 
     if (newPassword === currentPassword) {
-      setError('Mat khau moi phai khac mat khau hien tai.');
+      setError('Mật khẩu mới phải khác mật khẩu hiện tại.');
       return;
     }
 
@@ -45,8 +47,8 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
     // Mock: gia lap doi mat khau
     setTimeout(() => {
       setIsSubmitting(false);
-      setSuccess('Mat khau da duoc thay doi thanh cong.');
-      onSuccess?.();
+      setSuccess('Mật khẩu đã được thay đổi thành công.');
+      onSuccess?.(newPassword);
     }, 500);
   };
 
@@ -70,46 +72,57 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
       >
         <div className='space-y-2'>
           <label className='text-sm font-medium text-gray-400'>
-            Mat khau hien tai
+            Mật khẩu hiện tại
           </label>
           <div className='relative'>
             <Lock className='absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-300' />
             <Input
-              type={showPassword ? 'text' : 'password'}
-              placeholder='Nhap mat khau hien tai'
+              type={showCurrentPassword ? 'text' : 'password'}
+              placeholder='Nhập mật khẩu hiện tại'
               className='pl-10'
               disabled={isSubmitting}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
             />
+            <Button
+              type='button'
+              onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+              className='absolute top-1/2 right-3 -translate-y-1/2 bg-transparent text-gray-400 hover:bg-transparent hover:text-gray-600'
+            >
+              {showCurrentPassword ? (
+                <EyeOff className='h-5 w-5' />
+              ) : (
+                <Eye className='h-5 w-5' />
+              )}
+            </Button>
           </div>
         </div>
 
         <div className='space-y-2'>
           <label className='text-sm font-medium text-gray-400'>
-            Mat khau moi
+            Mật khẩu mới
           </label>
           <div className='relative'>
             <Lock className='absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-300' />
             <Input
               type={showPassword ? 'text' : 'password'}
-              placeholder='Nhap mat khau moi'
+              placeholder='Nhập mật khẩu mới'
               className='pl-10 pr-10'
               disabled={isSubmitting}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />
-            <button
+            <Button
               type='button'
               onClick={() => setShowPassword(!showPassword)}
-              className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-400 hover:text-gray-600'
+              className='absolute top-1/2 right-3 -translate-y-1/2 bg-transparent text-gray-400 hover:bg-transparent hover:text-gray-600'
             >
               {showPassword ? (
                 <EyeOff className='h-5 w-5' />
               ) : (
                 <Eye className='h-5 w-5' />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -122,44 +135,55 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
           <li
             className={`flex items-center ${newPassword.length >= 8 ? 'text-green-500' : ''}`}
           >
-            {newPassword.length >= 8 ? '✓' : '•'} It nhat 8 ky tu
+            {newPassword.length >= 8 ? '✓' : '•'} Ít nhất 8 ký tự
           </li>
           <li
             className={`flex items-center ${/[A-Z]/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/[A-Z]/.test(newPassword) ? '✓' : '•'} Chua chu in hoa
+            {/[A-Z]/.test(newPassword) ? '✓' : '•'} Chứa chữ in hoa
           </li>
           <li
             className={`flex items-center ${/[a-z]/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/[a-z]/.test(newPassword) ? '✓' : '•'} Chua chu thuong
+            {/[a-z]/.test(newPassword) ? '✓' : '•'} Chứa chữ thường
           </li>
           <li
             className={`flex items-center ${/\d/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/\d/.test(newPassword) ? '✓' : '•'} Chua so
+            {/\d/.test(newPassword) ? '✓' : '•'} Chứa số
           </li>
           <li
             className={`flex items-center ${/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? '✓' : '•'} Chua ky tu dac biet
+            {/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? '✓' : '•'} Chứa ký tự đặc biệt
           </li>
         </ul>
 
         <div className='space-y-2'>
           <label className='text-sm font-medium text-gray-400'>
-            Xac nhan mat khau moi
+            Xác nhận mật khẩu mới
           </label>
           <div className='relative'>
             <Lock className='absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-300' />
             <Input
-              type={showPassword ? 'text' : 'password'}
-              placeholder='Nhap lai mat khau moi'
+              type={showConfirmPassword ? 'text' : 'password'}
+              placeholder='Nhập lại mật khẩu mới'
               className='pl-10'
               disabled={isSubmitting}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
+            <Button
+              type='button'
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className='absolute top-1/2 right-3 -translate-y-1/2 bg-transparent text-gray-400 hover:bg-transparent hover:text-gray-600'
+            >
+              {showConfirmPassword ? (
+                <EyeOff className='h-5 w-5' />
+              ) : (
+                <Eye className='h-5 w-5' />
+              )}
+            </Button>
           </div>
         </div>
 
@@ -168,7 +192,7 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
           type='submit'
           disabled={isSubmitting}
         >
-          {isSubmitting ? 'Dang xu ly...' : 'Change Password'}
+          {isSubmitting ? 'Đang xử lý...' : 'Thay đổi mật khẩu'}
         </Button>
       </form>
     </div>

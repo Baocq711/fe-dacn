@@ -302,38 +302,40 @@ export default function ProductTable() {
       ) : (
         <Table>
           <TableHeader>
-            <TableHead className='w-10'>
-              <Checkbox
-                checked={
-                  filteredProducts.length > 0 &&
-                  filteredProducts.every((p) => selectedIds.includes(p.id))
-                }
-                onCheckedChange={(checked) =>
-                  setSelectedIds(
-                    checked === true ? filteredProducts.map((p) => p.id) : [],
-                  )
-                }
-              />
-            </TableHead>
-            {columns.map((col) => (
-              <TableHead
-                key={col.key}
-                className='cursor-pointer text-wrap'
-                onClick={() =>
-                  setSortBy((prev) =>
-                    prev === `${col.key}_asc`
-                      ? `${col.key}_desc`
-                      : `${col.key}_asc`,
-                  )
-                }
-              >
-                <div className='flex items-center gap-1'>
-                  {col.label}
-                  <ArrowUpDown className='h-3 w-3' />
-                </div>
+            <TableRow>
+              <TableHead className='w-10'>
+                <Checkbox
+                  checked={
+                    filteredProducts.length > 0 &&
+                    filteredProducts.every((p) => selectedIds.includes(p.id))
+                  }
+                  onCheckedChange={(checked) =>
+                    setSelectedIds(
+                      checked === true ? filteredProducts.map((p) => p.id) : [],
+                    )
+                  }
+                />
               </TableHead>
-            ))}
-            <TableHead>Actions</TableHead>
+              {columns.map((col) => (
+                <TableHead
+                  key={col.key}
+                  className='cursor-pointer text-wrap'
+                  onClick={() =>
+                    setSortBy((prev) =>
+                      prev === `${col.key}_asc`
+                        ? `${col.key}_desc`
+                        : `${col.key}_asc`,
+                    )
+                  }
+                >
+                  <div className='flex items-center gap-1'>
+                    {col.label}
+                    <ArrowUpDown className='h-3 w-3' />
+                  </div>
+                </TableHead>
+              ))}
+              <TableHead>Actions</TableHead>
+            </TableRow>
           </TableHeader>
 
           <TableBody>

@@ -1,5 +1,6 @@
 import HeroBanner from '@/components/home/HeroBanner';
 import CategoryCards from '@/components/home/CategoryCards';
+import ExploreProducts from '@/components/home/ExploreProducts';
 
 export const metadata = {
   title: 'OmniShop - Your One-Stop Online Shopping Destination',
@@ -12,6 +13,7 @@ export default function Home() {
     <main>
       <HeroBanner />
       <CategoryCards />
+      <ExploreProducts />
     </main>
   );
 }

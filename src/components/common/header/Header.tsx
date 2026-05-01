@@ -12,7 +12,7 @@ const navItems = [
   { label: 'Best sellers', href: '/best-sellers' },
   { label: 'New releases', href: '/new-releases' },
   { label: 'Our Products', href: '/products' },
-  { label: 'Promotions', href: '/promotions' },
+  { label: 'Promotions', href: 'account/vouchers' },
   { label: 'Contact Us', href: '/contact' },
 ];
 
