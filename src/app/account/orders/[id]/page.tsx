@@ -112,7 +112,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
 
   if (!order) {
     return (
-      <div className='py-20 text-center'>
+      <div className=' py-20 text-center'>
         <Package className='mx-auto mb-3 h-12 w-12 text-gray-300' />
         <p className='text-gray-500'>Không tìm thấy đơn hàng.</p>
         <Link href='/account/orders'>
@@ -128,15 +128,16 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
   }
 
   return (
-    <div className='space-y-6'>
+    <div className='ml-4 bg-white p-4 space-y-6'>
       <div className='flex items-center justify-between'>
-        <button
+        <Button
+          variant='ghost'
           className='flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700'
           onClick={() => router.push('/account/orders')}
         >
           <ArrowLeft className='h-4 w-4' />
           Quay lại
-        </button>
+        </Button>
         <span
           className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-800'}`}
         >
@@ -153,7 +154,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
           />
         )}
 
-      <div className='rounded-lg bg-white p-4 shadow'>
+      <div className='rounded-lg border-l-4 border-[#ff786cff] p-4 shadow'>
         <h2 className='mb-3 text-lg font-semibold'>Thông tin đơn hàng</h2>
         <div className='grid grid-cols-2 gap-3 text-sm'>
           <div>
@@ -180,7 +181,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
       </div>
 
       {shipmentAddress && (
-        <div className='rounded-lg bg-white p-4 shadow'>
+        <div className='rounded-lg border-l-4 border-[#ff786cff] p-4 shadow'>
           <h2 className='mb-3 text-lg font-semibold'>Địa chỉ giao hàng</h2>
           <div className='text-sm text-gray-700'>
             <p className='font-medium'>{shipmentAddress.name}</p>
@@ -195,7 +196,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
       )}
 
       {shipment && (
-        <div className='rounded-lg bg-white p-4 shadow'>
+        <div className='rounded-lg border-l-4 border-[#ff786cff] p-4 shadow'>
           <h2 className='mb-3 text-lg font-semibold'>Thông tin vận chuyển</h2>
           <div className='grid grid-cols-2 gap-3 text-sm'>
             <div>
@@ -214,13 +215,13 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
         </div>
       )}
 
-      <div className='rounded-lg bg-white p-4 shadow'>
+      <div className='rounded-lg border-l-4 border-[#ff786cff] p-4 shadow'>
         <h2 className='mb-3 text-lg font-semibold'>Sản phẩm</h2>
         <div className='space-y-3'>
           {items.map((item) => (
             <div
               key={item.orderItemId ?? `${item.productId}-${item.variantId}`}
-              className='flex items-center gap-4 rounded-lg border p-3'
+              className='flex items-center gap-4 p-3'
             >
               <Image
                 src={item.images?.[0] || '/placeholder-product.png'}
@@ -245,7 +246,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
         </div>
       </div>
 
-      <div className='rounded-lg bg-white p-4 shadow'>
+      <div className='rounded-lg border-l-4 border-[#ff786cff] p-4 shadow'>
         <h2 className='mb-3 text-lg font-semibold'>Tóm tắt</h2>
         <div className='space-y-2 text-sm'>
           <div className='flex justify-between'>
@@ -276,7 +277,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
       </div>
 
       {payment && (
-        <div className='rounded-lg bg-white p-4 shadow'>
+        <div className='rounded-lg border-l-4 border-[#ff786cff] p-4 shadow'>
           <h2 className='mb-3 text-lg font-semibold'>Thanh toán</h2>
           <div className='grid grid-cols-2 gap-3 text-sm'>
             <div>

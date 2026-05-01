@@ -1,0 +1,637 @@
+'use client';
+
+import Image from 'next/image';
+import React from 'react';
+import { CircleCheckBig } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { PhoneInput } from '@/components/ui/phone-input';
+import type { Value } from 'react-phone-number-input';
+import { useRouter } from 'next/navigation';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { toast } from 'sonner';
+
+import { useCart } from '@/features/cart/context/cart-context';
+import type { CartUIItem } from '@/features/cart/types/cart.types';
+import type {
+  Address,
+  Province,
+  District,
+  Ward,
+} from '@/features/account/types/address.types';
+import {
+  fetchProvinces,
+  fetchDistricts,
+  fetchWards,
+  fetchAddresses,
+} from '@/features/account/services/location.service';
+import { createOrder } from '@/features/order/services/order.service';
+
+type PaymentMethod =
+  | 'cod'
+  | 'bank_transfer'
+  | 'credit_card'
+  | 'e_wallet'
+  | 'vnpay';
+
+// ─── Item row ───
+const CheckoutItemRow = ({ item }: { item: CartUIItem }) => {
+  const image = item.variant.images[0] || item.product.images[0] || '';
+  return (
+    <div className='mb-4 flex items-center'>
+      <Image
+        src={image}
+        alt={item.product.name}
+        width={64}
+        height={64}
+        className='h-16 w-16 rounded-md object-cover'
+        unoptimized
+      />
+      <div className='ml-4 flex-1'>
+        <h3 className='text-sm font-medium text-gray-700'>
+          {item.product.name}
+        </h3>
+        {item.variant.name && (
+          <p className='text-xs text-gray-400'>{item.variant.name}</p>
+        )}
+        <p className='text-sm text-gray-500'>SL: {item.quantity}</p>
+      </div>
+      <p className='text-sm font-medium text-gray-900'>
+        {(item.variant.price * item.quantity).toLocaleString('vi-VN')}₫
+      </p>
+    </div>
+  );
+};
+
+const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
+  { value: 'cod', label: 'Thanh toán khi nhận hàng (COD)' },
+  { value: 'bank_transfer', label: 'Chuyển khoản ngân hàng' },
+  { value: 'credit_card', label: 'Thẻ tín dụng / Ghi nợ' },
+  { value: 'e_wallet', label: 'Ví điện tử' },
+  { value: 'vnpay', label: 'VNPay' },
+];
+
+const CheckoutPage = () => {
+  const router = useRouter();
+  const {
+    items: cartItems,
+    cartId,
+    loading: cartLoading,
+    clearAllItems,
+  } = useCart();
+
+  // ─── Saved addresses ───
+  const [savedAddresses, setSavedAddresses] = React.useState<Address[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = React.useState('');
+
+  // ─── Address form state ───
+  const [name, setName] = React.useState('');
+  const [phone, setPhone] = React.useState<Value | undefined>(undefined);
+  const [provinceCode, setProvinceCode] = React.useState('');
+  const [districtCode, setDistrictCode] = React.useState('');
+  const [wardCode, setWardCode] = React.useState('');
+  const [detail, setDetail] = React.useState('');
+  const [note, setNote] = React.useState('');
+  const [paymentMethod, setPaymentMethod] =
+    React.useState<PaymentMethod>('cod');
+  const [agreedTerms, setAgreedTerms] = React.useState(false);
+
+  // ─── Voucher & Points ───
+  const [voucherCode, setVoucherCode] = React.useState('');
+  const [usedPoint, setUsedPoint] = React.useState(0);
+
+  // ─── Location data ───
+  const [provinces, setProvinces] = React.useState<Province[]>([]);
+  const [districts, setDistricts] = React.useState<District[]>([]);
+  const [wards, setWards] = React.useState<Ward[]>([]);
+
+  // ─── Loading states ───
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  // ─── Fetch saved addresses + provinces on mount ───
+  React.useEffect(() => {
+    fetchAddresses().then(setSavedAddresses);
+    fetchProvinces().then(setProvinces);
+  }, []);
+
+  // ─── Cascade: fetch districts when province changes ───
+  React.useEffect(() => {
+    if (!provinceCode) {
+      setDistricts([]);
+      setDistrictCode('');
+      return;
+    }
+    setDistrictCode('');
+    setWardCode('');
+    fetchDistricts(provinceCode).then(setDistricts);
+  }, [provinceCode]);
+
+  // ─── Cascade: fetch wards when district changes ───
+  React.useEffect(() => {
+    if (!districtCode) {
+      setWards([]);
+      setWardCode('');
+      return;
+    }
+    setWardCode('');
+    fetchWards(districtCode).then(setWards);
+  }, [districtCode]);
+
+  // ─── Fill form from saved address ───
+  const handleSelectAddress = (addressId: string) => {
+    setSelectedAddressId(addressId);
+    if (!addressId) return;
+    const addr = savedAddresses.find((a) => a.addressId === addressId);
+    if (!addr) return;
+    setName(addr.name);
+    setPhone(addr.phone as Value);
+    setDetail(addr.detail);
+    // Set province first, then district/ward will cascade
+    setProvinceCode(addr.provinceCode);
+    // We need to wait for districts to load before setting districtCode
+    fetchDistricts(addr.provinceCode).then((d) => {
+      setDistricts(d);
+      setDistrictCode(addr.districtCode);
+      fetchWards(addr.districtCode).then((w) => {
+        setWards(w);
+        setWardCode(addr.wardCode);
+      });
+    });
+  };
+
+  // ─── Shipping fee ───
+  const shippingFee = districtCode && wardCode ? 30000 : 0;
+
+  // ─── Subtotal ───
+  const subtotal = cartItems.reduce(
+    (sum, i) => sum + i.variant.price * i.quantity,
+    0,
+  );
+
+  // ─── Order success dialog ───
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
+  const [createdOrderId, setCreatedOrderId] = React.useState('');
+  const [redirectCountdown, setRedirectCountdown] = React.useState(60);
+  const redirectTimer = React.useRef<number | null>(null);
+  const NEW_ADDRESS_VALUE = '__new__';
+
+  const canPlaceOrder =
+    name.trim() &&
+    phone &&
+    provinceCode &&
+    districtCode &&
+    wardCode &&
+    detail.trim() &&
+    agreedTerms &&
+    cartItems.length > 0 &&
+    !isSubmitting;
+
+  const handlePlaceOrder = async () => {
+    if (!canPlaceOrder || !cartId) return;
+
+    setIsSubmitting(true);
+    const order = await createOrder({
+      cartId,
+      orderItems: cartItems.map((i) => ({
+        variantId: i.variant.variantId,
+        quantity: i.quantity,
+      })),
+      shipmentAddress: {
+        name: name.trim(),
+        phone: phone as string,
+        provinceCode,
+        districtCode,
+        wardCode,
+        detail: detail.trim(),
+      },
+      paymentMethod,
+      voucherCode: voucherCode.trim() || undefined,
+      usedPoint: usedPoint > 0 ? usedPoint : undefined,
+      note: note.trim() || undefined,
+    });
+    setIsSubmitting(false);
+
+    if (order?.order?.orderId) {
+      setCreatedOrderId(order.order.orderId);
+      setRedirectCountdown(60);
+      setConfirmOpen(true);
+      await clearAllItems();
+    } else {
+      toast.error('Đặt hàng thất bại. Vui lòng thử lại.');
+    }
+  };
+
+  // ─── Auto-redirect after 1 minute ───
+  React.useEffect(() => {
+    if (!confirmOpen || !createdOrderId) return;
+
+    // Set countdown timer
+    const countdownInterval = window.setInterval(() => {
+      setRedirectCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(countdownInterval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    // Set redirect timer for 60 seconds
+    if (redirectTimer.current) clearTimeout(redirectTimer.current);
+    redirectTimer.current = window.setTimeout(() => {
+      setConfirmOpen(false);
+      router.push(`/account/orders/${createdOrderId}`);
+    }, 60000);
+
+    // Cleanup when dialog closes
+    return () => {
+      if (redirectTimer.current) clearTimeout(redirectTimer.current);
+      clearInterval(countdownInterval);
+    };
+  }, [confirmOpen, createdOrderId, router]);
+
+  if (cartLoading) {
+    return (
+      <main className='container mx-auto px-4 py-8'>
+        <div className='py-20 text-center'>
+          <p className='text-gray-600'>Đang tải giỏ hàng...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (cartItems.length === 0) {
+    return (
+      <main className='container mx-auto px-4 py-8'>
+        <div className='py-20 text-center'>
+          <p className='text-gray-600'>Không có sản phẩm để thanh toán.</p>
+          <Button
+            className='mt-4'
+            onClick={() => router.push('/products')}
+          >
+            Tiếp tục mua sắm
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <>
+      <main className='container mx-auto px-4 py-8'>
+        <h1 className='mb-6 text-2xl font-bold'>Thanh toán</h1>
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-4'>
+          <div className='lg:col-span-3'>
+            {/* Shipping Address */}
+            <div className='mb-6 rounded-lg bg-white p-4 shadow'>
+              <h2 className='mb-4 text-lg font-semibold'>Địa chỉ giao hàng</h2>
+
+              {/* Saved addresses selector */}
+              {savedAddresses.length > 0 && (
+                <div className='mb-4 space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    Chọn địa chỉ đã lưu
+                  </Label>
+                  <Select
+                    value={selectedAddressId}
+                    onValueChange={(value) =>
+                      handleSelectAddress(
+                        value === NEW_ADDRESS_VALUE ? '' : value,
+                      )
+                    }
+                  >
+                    <SelectTrigger className='focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2'>
+                      <SelectValue placeholder='-- Nhập địa chỉ mới --' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NEW_ADDRESS_VALUE}>
+                        -- Nhập địa chỉ mới --
+                      </SelectItem>
+                      {savedAddresses.map((addr) => (
+                        <SelectItem
+                          key={addr.addressId}
+                          value={addr.addressId}
+                        >
+                          {addr.label || addr.name} — {addr.detail}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <div className='grid grid-cols-2 gap-4'>
+                <div className='space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    <span className='text-red-500'>*</span> Họ tên
+                  </Label>
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder='Nguyễn Văn A'
+                  />
+                </div>
+                <div className='space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    <span className='text-red-500'>*</span> Số điện thoại
+                  </Label>
+                  <PhoneInput
+                    value={phone}
+                    onChange={setPhone}
+                    defaultCountry='VN'
+                    listClassName='h-[300px] overflow-y-auto'
+                  />
+                </div>
+              </div>
+
+              {/* Province / District / Ward cascade */}
+              <div className='mt-4 grid grid-cols-3 gap-4'>
+                <div className='space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    <span className='text-red-500'>*</span> Tỉnh / Thành phố
+                  </Label>
+                  <Select
+                    value={provinceCode}
+                    onValueChange={setProvinceCode}
+                  >
+                    <SelectTrigger className='focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2'>
+                      <SelectValue placeholder='Chọn tỉnh / thành' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {provinces.map((p) => (
+                        <SelectItem
+                          key={p.code}
+                          value={p.code}
+                        >
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    <span className='text-red-500'>*</span> Quận / Huyện
+                  </Label>
+                  <Select
+                    value={districtCode}
+                    onValueChange={setDistrictCode}
+                    disabled={!provinceCode}
+                  >
+                    <SelectTrigger className='focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2'>
+                      <SelectValue placeholder='Chọn quận / huyện' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {districts.map((d) => (
+                        <SelectItem
+                          key={d.code}
+                          value={d.code}
+                        >
+                          {d.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    <span className='text-red-500'>*</span> Phường / Xã
+                  </Label>
+                  <Select
+                    value={wardCode}
+                    onValueChange={setWardCode}
+                    disabled={!districtCode}
+                  >
+                    <SelectTrigger className='focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2'>
+                      <SelectValue placeholder='Chọn phường / xã' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {wards.map((w) => (
+                        <SelectItem
+                          key={w.code}
+                          value={w.code}
+                        >
+                          {w.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className='mt-4 space-y-1'>
+                <Label className='text-sm font-medium text-gray-500'>
+                  <span className='text-red-500'>*</span> Địa chỉ chi tiết
+                </Label>
+                <Input
+                  value={detail}
+                  onChange={(e) => setDetail(e.target.value)}
+                  placeholder='Số nhà, tên đường, tòa nhà...'
+                />
+              </div>
+
+              <div className='mt-4 space-y-1'>
+                <Label className='text-sm font-medium text-gray-500'>
+                  Ghi chú đơn hàng
+                </Label>
+                <textarea
+                  className='focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2'
+                  rows={3}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder='Giao giờ hành chính, gọi trước khi giao...'
+                />
+              </div>
+            </div>
+
+            {/* Voucher & Points */}
+            <div className='mb-6 rounded-lg bg-white p-4 shadow'>
+              <h2 className='mb-4 text-lg font-semibold'>Mã giảm giá & Điểm</h2>
+              <div className='grid grid-cols-2 gap-4'>
+                <div className='space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    Mã giảm giá
+                  </Label>
+                  <Input
+                    value={voucherCode}
+                    onChange={(e) => setVoucherCode(e.target.value)}
+                    placeholder='Nhập mã voucher'
+                  />
+                </div>
+                <div className='space-y-1'>
+                  <Label className='text-sm font-medium text-gray-500'>
+                    Điểm tích lũy muốn dùng
+                  </Label>
+                  <Input
+                    type='number'
+                    min={0}
+                    value={usedPoint}
+                    onChange={(e) => setUsedPoint(Number(e.target.value))}
+                    placeholder='0'
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Payment Method */}
+            <div className='mb-6 rounded-lg bg-white p-4 shadow'>
+              <h2 className='mb-4 text-lg font-semibold'>
+                Phương thức thanh toán
+              </h2>
+              <RadioGroup
+                value={paymentMethod}
+                onValueChange={(value) =>
+                  setPaymentMethod(value as PaymentMethod)
+                }
+              >
+                <div className='flex flex-col gap-3'>
+                  {PAYMENT_METHODS.map((pm) => {
+                    const paymentMethodId = `payment-${pm.value}`;
+
+                    return (
+                      <Label
+                        key={pm.value}
+                        htmlFor={paymentMethodId}
+                        className={`flex cursor-pointer items-center rounded-md border p-4 hover:bg-gray-50 transition-colors ${
+                          paymentMethod === pm.value
+                            ? 'border-primary bg-primary/5'
+                            : 'border-gray-200'
+                        }`}
+                      >
+                        <RadioGroupItem
+                          value={pm.value}
+                          id={paymentMethodId}
+                          className='h-4 w-4'
+                        />
+                        <span className='ml-3 text-sm font-medium text-gray-700'>
+                          {pm.label}
+                        </span>
+                      </Label>
+                    );
+                  })}
+                </div>
+              </RadioGroup>
+            </div>
+
+            {/* Terms */}
+            <div className='mb-6 rounded-lg bg-white p-4 shadow'>
+              <div className='flex items-center'>
+                <Checkbox
+                  checked={agreedTerms}
+                  onCheckedChange={(checked) =>
+                    setAgreedTerms(Boolean(checked))
+                  }
+                />
+                <Label className='ml-2 text-sm font-medium text-gray-500'>
+                  Tôi đã đọc và đồng ý với{' '}
+                  <span className='text-primary'>Điều khoản và điều kiện</span>
+                </Label>
+              </div>
+            </div>
+
+            {/* Place Order */}
+            <Button
+              className='bg-primary text-primary-foreground hover:bg-primary/90 w-full'
+              disabled={!canPlaceOrder}
+              onClick={handlePlaceOrder}
+            >
+              {isSubmitting ? 'Đang xử lý...' : 'Đặt hàng'}
+            </Button>
+          </div>
+
+          {/* Order Summary Sidebar */}
+          <aside className='sticky top-20 h-fit rounded-lg bg-white p-6 shadow lg:col-span-1'>
+            <h2 className='mb-4 text-xl font-semibold'>Tóm tắt đơn hàng</h2>
+            <div className='space-y-2 border-b pb-4'>
+              {cartItems.map((item) => (
+                <CheckoutItemRow
+                  key={item.variant.variantId}
+                  item={item}
+                />
+              ))}
+            </div>
+            <div className='mt-3 flex flex-col gap-2 text-sm text-gray-600'>
+              <div className='flex justify-between'>
+                <span>Tạm tính</span>
+                <span>{subtotal.toLocaleString('vi-VN')}₫</span>
+              </div>
+              <div className='flex justify-between'>
+                <span>Phí vận chuyển</span>
+                <span>
+                  {shippingFee > 0
+                    ? `${shippingFee.toLocaleString('vi-VN')}₫`
+                    : 'Chọn địa chỉ'}
+                </span>
+              </div>
+            </div>
+            <div className='mt-3 border-t pt-3'>
+              <div className='flex justify-between font-semibold text-gray-900'>
+                <span>Tổng cộng</span>
+                <span className='text-red-500'>
+                  {(subtotal + shippingFee).toLocaleString('vi-VN')}₫
+                </span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      {/* Success Dialog */}
+      <Dialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+      >
+        <DialogContent className='max-h-[80vh] overflow-auto sm:max-w-md'>
+          <div className='py-6 text-center'>
+            <div className='mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
+              <CircleCheckBig className='h-8 w-8 text-green-600' />
+            </div>
+            <h2 className='mt-4 text-2xl font-bold text-green-600'>
+              Đặt hàng thành công!
+            </h2>
+            <p className='mt-2 text-gray-600'>
+              Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.
+            </p>
+            <p className='mt-4 text-sm text-gray-500'>
+              Tự động chuyển hướng sau <span className='font-semibold text-primary'>{redirectCountdown}</span> giây
+            </p>
+            <div className='mt-6 flex flex-col gap-3'>
+              <Button
+                onClick={() => {
+                  if (redirectTimer.current) clearTimeout(redirectTimer.current);
+                  setConfirmOpen(false);
+                  router.push(`/account/orders/${createdOrderId}`);
+                }}
+              >
+                Xem đơn hàng ngay
+              </Button>
+              <Button
+                variant='outline'
+                onClick={() => {
+                  if (redirectTimer.current) clearTimeout(redirectTimer.current);
+                  setConfirmOpen(false);
+                  router.push('/products');
+                }}
+              >
+                Tiếp tục mua sắm
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+export default CheckoutPage;
+

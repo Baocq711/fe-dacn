@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import React from 'react';
-import { CircleCheckBig } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -18,7 +17,7 @@ import {
 import { PhoneInput } from '@/components/ui/phone-input';
 import type { Value } from 'react-phone-number-input';
 import { useRouter } from 'next/navigation';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
 import { useCart } from '@/features/cart/context/cart-context';
@@ -36,6 +35,7 @@ import {
   fetchAddresses,
 } from '@/features/account/services/location.service';
 import { createOrder } from '@/features/order/services/order.service';
+import ConfirmOrderModal from '@/components/order/ConfirmOrderModal';
 
 type PaymentMethod =
   | 'cod'
@@ -181,7 +181,29 @@ const CheckoutPage = () => {
   // ─── Order success dialog ───
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [createdOrderId, setCreatedOrderId] = React.useState('');
+  const [redirectCountdown, setRedirectCountdown] = React.useState(60);
+  const redirectTimer = React.useRef<number | null>(null);
+  const closeActionRef = React.useRef<
+    'view-order' | 'continue-shopping' | 'auto-redirect' | null
+  >(null);
   const NEW_ADDRESS_VALUE = '__new__';
+
+  const handleSuccessDialogOpenChange = (open: boolean) => {
+    setConfirmOpen(open);
+
+    if (open) return;
+
+    // Manual close (X / click outside / ESC) should still go to order details.
+    if (!closeActionRef.current && createdOrderId) {
+      if (redirectTimer.current) clearTimeout(redirectTimer.current);
+      clearAllItems().catch((err) =>
+        console.error('Error clearing cart on manual dialog close:', err),
+      );
+      router.push(`/account/orders/${createdOrderId}`);
+    }
+
+    closeActionRef.current = null;
+  };
 
   const canPlaceOrder =
     name.trim() &&
@@ -194,39 +216,87 @@ const CheckoutPage = () => {
     cartItems.length > 0 &&
     !isSubmitting;
 
+  const selectedPaymentMethodLabel =
+    PAYMENT_METHODS.find((pm) => pm.value === paymentMethod)?.label ||
+    paymentMethod;
+
   const handlePlaceOrder = async () => {
     if (!canPlaceOrder || !cartId) return;
 
     setIsSubmitting(true);
-    const order = await createOrder({
-      cartId,
-      orderItems: cartItems.map((i) => ({
-        variantId: i.variant.variantId,
-        quantity: i.quantity,
-      })),
-      shipmentAddress: {
-        name: name.trim(),
-        phone: phone as string,
-        provinceCode,
-        districtCode,
-        wardCode,
-        detail: detail.trim(),
-      },
-      paymentMethod,
-      voucherCode: voucherCode.trim() || undefined,
-      usedPoint: usedPoint > 0 ? usedPoint : undefined,
-      note: note.trim() || undefined,
-    });
-    setIsSubmitting(false);
+    try {
+      const response = await createOrder({
+        cartId,
+        orderItems: cartItems.map((i) => ({
+          variantId: i.variant.variantId,
+          quantity: i.quantity,
+        })),
+        shipmentAddress: {
+          name: name.trim(),
+          phone: phone as string,
+          provinceCode,
+          districtCode,
+          wardCode,
+          detail: detail.trim(),
+        },
+        paymentMethod,
+        voucherCode: voucherCode.trim() || undefined,
+        usedPoint: usedPoint > 0 ? usedPoint : undefined,
+        note: note.trim() || undefined,
+      });
 
-    if (order?.order?.orderId) {
-      setCreatedOrderId(order.order.orderId);
-      setConfirmOpen(true);
-      await clearAllItems();
-    } else {
+      // API returns: { order: { orderId }, orderItems, payment, shipment }
+      const orderId = response?.order?.orderId;
+
+      if (orderId) {
+        setCreatedOrderId(orderId);
+        setRedirectCountdown(60);
+        setConfirmOpen(true);
+      } else {
+        console.error('No orderId found in response:', response);
+        console.error('Full response JSON:', JSON.stringify(response, null, 2));
+        toast.error('Đặt hàng thất bại. Vui lòng thử lại.');
+      }
+    } catch (error) {
+      console.error('Order creation error:', error);
       toast.error('Đặt hàng thất bại. Vui lòng thử lại.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  // ─── Auto-redirect after 1 minute ───
+  React.useEffect(() => {
+    if (!confirmOpen || !createdOrderId) return;
+
+    // Set countdown timer
+    const countdownInterval = window.setInterval(() => {
+      setRedirectCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(countdownInterval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    // Set redirect timer for 60 seconds
+    if (redirectTimer.current) clearTimeout(redirectTimer.current);
+    redirectTimer.current = window.setTimeout(() => {
+      closeActionRef.current = 'auto-redirect';
+      setConfirmOpen(false);
+      clearAllItems().catch((err) =>
+        console.error('Error clearing cart during auto-redirect:', err),
+      );
+      router.push(`/account/orders/${createdOrderId}`);
+    }, 60000);
+
+    // Cleanup when dialog closes
+    return () => {
+      if (redirectTimer.current) clearTimeout(redirectTimer.current);
+      clearInterval(countdownInterval);
+    };
+  }, [confirmOpen, createdOrderId, router]);
 
   if (cartLoading) {
     return (
@@ -259,7 +329,7 @@ const CheckoutPage = () => {
       <main className='container mx-auto px-4 py-8'>
         <h1 className='mb-6 text-2xl font-bold'>Thanh toán</h1>
         <div className='grid grid-cols-1 gap-6 lg:grid-cols-4'>
-          <div className='lg:col-span-3'>
+          <div className='order-2 lg:order-1 lg:col-span-3'>
             {/* Shipping Address */}
             <div className='mb-6 rounded-lg bg-white p-4 shadow'>
               <h2 className='mb-4 text-lg font-semibold'>Địa chỉ giao hàng</h2>
@@ -457,46 +527,37 @@ const CheckoutPage = () => {
                 Phương thức thanh toán
               </h2>
               <RadioGroup
-                className='flex flex-col gap-3'
                 value={paymentMethod}
                 onValueChange={(value) =>
                   setPaymentMethod(value as PaymentMethod)
                 }
               >
-                {PAYMENT_METHODS.map((pm) => {
-                  const paymentMethodId = `payment-${pm.value}`;
+                <div className='flex flex-col gap-3'>
+                  {PAYMENT_METHODS.map((pm) => {
+                    const paymentMethodId = `payment-${pm.value}`;
 
-                  return (
-                    <div
-                      key={pm.value}
-                      role='button'
-                      tabIndex={0}
-                      onClick={() => setPaymentMethod(pm.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          setPaymentMethod(pm.value);
-                        }
-                      }}
-                      className={`flex cursor-pointer items-center rounded-md border p-4 hover:bg-gray-50 ${
-                        paymentMethod === pm.value
-                          ? 'border-primary bg-primary/5'
-                          : ''
-                      }`}
-                    >
-                      <RadioGroupItem
-                        value={pm.value}
-                        id={paymentMethodId}
-                      />
+                    return (
                       <Label
+                        key={pm.value}
                         htmlFor={paymentMethodId}
-                        className='ml-2 cursor-pointer text-sm font-medium text-gray-600'
+                        className={`flex cursor-pointer items-center rounded-md border p-4 hover:bg-gray-50 transition-colors ${
+                          paymentMethod === pm.value
+                            ? 'border-primary bg-primary/5'
+                            : 'border-gray-200'
+                        }`}
                       >
-                        {pm.label}
+                        <RadioGroupItem
+                          value={pm.value}
+                          id={paymentMethodId}
+                          className='h-4 w-4'
+                        />
+                        <span className='ml-3 text-sm font-medium text-gray-700'>
+                          {pm.label}
+                        </span>
                       </Label>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </RadioGroup>
             </div>
 
@@ -527,7 +588,7 @@ const CheckoutPage = () => {
           </div>
 
           {/* Order Summary Sidebar */}
-          <aside className='sticky top-20 h-fit rounded-lg bg-white p-6 shadow lg:col-span-1'>
+          <aside className='order-1 mb-6 h-fit rounded-lg bg-white p-6 shadow lg:order-2 lg:col-span-1 lg:mb-0 lg:sticky lg:top-20'>
             <h2 className='mb-4 text-xl font-semibold'>Tóm tắt đơn hàng</h2>
             <div className='space-y-2 border-b pb-4'>
               {cartItems.map((item) => (
@@ -566,39 +627,42 @@ const CheckoutPage = () => {
       {/* Success Dialog */}
       <Dialog
         open={confirmOpen}
-        onOpenChange={setConfirmOpen}
+        onOpenChange={handleSuccessDialogOpenChange}
       >
         <DialogContent className='max-h-[80vh] overflow-auto sm:max-w-md'>
-          <div className='py-6 text-center'>
-            <div className='mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100'>
-              <CircleCheckBig className='h-8 w-8 text-green-600' />
-            </div>
-            <h2 className='mt-4 text-2xl font-bold text-green-600'>
-              Đặt hàng thành công!
-            </h2>
-            <p className='mt-2 text-gray-600'>
-              Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.
-            </p>
-            <div className='mt-6 flex flex-col gap-3'>
-              <Button
-                onClick={() => {
-                  setConfirmOpen(false);
-                  router.push(`/account/orders/${createdOrderId}`);
-                }}
-              >
-                Xem đơn hàng
-              </Button>
-              <Button
-                variant='outline'
-                onClick={() => {
-                  setConfirmOpen(false);
-                  router.push('/products');
-                }}
-              >
-                Tiếp tục mua sắm
-              </Button>
-            </div>
-          </div>
+          <DialogTitle className='sr-only'>Dat hang thanh cong</DialogTitle>
+          <ConfirmOrderModal
+            orderId={createdOrderId}
+            customerName={name.trim()}
+            paymentMethodLabel={selectedPaymentMethodLabel}
+            orderDate={new Date().toLocaleString('vi-VN')}
+            items={cartItems.map((item) => ({
+              name: item.product.name,
+              quantity: item.quantity,
+              price: item.variant.price,
+              image: item.variant.images[0] || item.product.images[0] || '',
+            }))}
+            totalAmount={subtotal + shippingFee}
+            redirectCountdown={redirectCountdown}
+            onViewOrder={() => {
+              if (redirectTimer.current) clearTimeout(redirectTimer.current);
+              closeActionRef.current = 'view-order';
+              setConfirmOpen(false);
+              clearAllItems().catch((err) =>
+                console.error('Error clearing cart before order details:', err),
+              );
+              router.push(`/account/orders/${createdOrderId}`);
+            }}
+            onContinueShopping={() => {
+              if (redirectTimer.current) clearTimeout(redirectTimer.current);
+              closeActionRef.current = 'continue-shopping';
+              setConfirmOpen(false);
+              clearAllItems().catch((err) =>
+                console.error('Error clearing cart before continuing shopping:', err),
+              );
+              router.push('/products');
+            }}
+          />
         </DialogContent>
       </Dialog>
     </>
