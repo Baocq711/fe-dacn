@@ -7,67 +7,55 @@ import {
   CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { useState } from 'react';
-import { Filter } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Copy, Check, Loader2, Tag } from 'lucide-react';
+import { toast } from 'sonner';
+import { fetchActivePromotions } from '@/features/product/services/promotion.service';
+import type { Promotion } from '@/features/product/types/promotion.types';
 
-const vouchers = [
-  {
-    id: 1,
-    title: '10% Off',
-    description: 'Max discount: $50',
-    validUntil: '31/12/2024',
-    code: 'SAVE10',
-    status: 'active',
-  },
-  {
-    id: 2,
-    title: '20% Off',
-    description: 'Max discount: $100',
-    validUntil: '30/11/2024',
-    code: 'SAVE20',
-    status: 'active',
-  },
-  {
-    id: 3,
-    title: '15% Off',
-    description: 'Max discount: $75',
-    validUntil: '31/10/2024',
-    code: 'SAVE15',
-    status: 'expired',
-  },
-];
+type TabValue = 'ALL' | 'active' | 'expired';
 
-const STATUS_TABS = [
+const STATUS_TABS: { label: string; value: TabValue }[] = [
   { label: 'Tất cả', value: 'ALL' },
   { label: 'Đang hoạt động', value: 'active' },
   { label: 'Đã hết hạn', value: 'expired' },
 ];
+
+function isExpired(endDate: string): boolean {
+  return new Date(endDate) < new Date();
+}
+
+function formatDiscount(p: Promotion): string {
+  if (p.discountType === 'percentage') return `Giảm ${p.discountValue}%`;
+  return `Giảm ${p.discountValue.toLocaleString('vi-VN')}₫`;
+}
+
 const VouchersCustomer = () => {
-  const [activeTab, setActiveTab] = useState('ALL');
-  const [_page, setPage] = useState(1);
-  const [voucherStates, setVoucherStates] = useState<
-    Record<number, 'redeemed' | 'used'>
-  >({});
+  const [activeTab, setActiveTab] = useState<TabValue>('ALL');
+  const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
-  const handleVoucherAction = (voucher: (typeof vouchers)[number]) => {
-    // Do nothing for expired or already used
-    if (voucher.status === 'expired' || voucherStates[voucher.id] === 'used')
-      return;
+  useEffect(() => {
+    fetchActivePromotions()
+      .then(setPromotions)
+      .catch(() => toast.error('Không thể tải danh sách voucher'))
+      .finally(() => setLoading(false));
+  }, []);
 
-    if (voucherStates[voucher.id] === 'redeemed') {
-      // mark as used
-      setVoucherStates((prev) => ({ ...prev, [voucher.id]: 'used' }));
-    } else {
-      // mark as redeemed
-      setVoucherStates((prev) => ({ ...prev, [voucher.id]: 'redeemed' }));
-    }
+  const filtered = promotions.filter((p) => {
+    const expired = isExpired(p.endDate);
+    if (activeTab === 'active') return !expired;
+    if (activeTab === 'expired') return expired;
+    return true;
+  });
+
+  const handleCopy = (code: string) => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopiedCode(code);
+      toast.success(`Đã sao chép mã: ${code}`);
+      setTimeout(() => setCopiedCode(null), 2000);
+    });
   };
 
   return (
@@ -77,113 +65,127 @@ const VouchersCustomer = () => {
         <div className='flex flex-col gap-4'>
           <div className='space-y-1'>
             <h1 className='text-2xl font-bold'>My Vouchers</h1>
-            <p className='text-gray-600'>Here are your available vouchers.</p>
+            <p className='text-gray-600'>Các voucher đang có hiệu lực.</p>
           </div>
-          <div className='flex w-full flex-col gap-3'>
-            <div className='flex w-full items-center gap-2 md:w-auto'>
-              <Input
-                type='text'
-                placeholder='Search vouchers...'
-                className='mt-0 flex-1 md:w-[260px]'
-              />
-              <div className='hidden w-full gap-2 overflow-x-auto pb-1 md:flex md:w-auto md:flex-wrap md:justify-end md:pb-0'>
-              {STATUS_TABS.map((tab) => (
-                <button
-                  key={tab.value}
-                  className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                    activeTab === tab.value
-                      ? 'bg-primary text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
-                  onClick={() => {
-                    setActiveTab(tab.value);
-                    setPage(1);
-                  }}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-              
-            </div>
-            
+          {/* Tabs */}
+          <div className='flex flex-wrap gap-2'>
+            {STATUS_TABS.map((tab) => (
+              <button
+                key={tab.value}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  activeTab === tab.value
+                    ? 'bg-primary text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+                onClick={() => setActiveTab(tab.value)}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
-        <div className='mt-4 grid grid-cols-1 gap-8 md:grid-cols-3'>
-          {/* Voucher list - replace with actual data */}
-          {vouchers.map((voucher) => (
-            <Card
-              key={voucher.id}
-              className='w-4xs mt-4'
-            >
-              <CardHeader>
-                <div className='flex items-center gap-4'>
-                  <h2 className='text-3xl font-semibold'>{voucher.title}</h2>
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs ${voucher.status === 'active' ? 'border border-green-500 text-green-500' : 'border border-red-500 text-red-500'}`}
-                  >
-                    {voucher.status === 'active' ? 'Active' : 'Expired'}
-                  </span>
-                </div>
-                <p className='text-sm text-gray-500'>
-                  Max discount: {voucher.description.split(': ')[1]}
-                </p>
-              </CardHeader>
-              <CardContent>
-                <p>Valid until: {voucher.validUntil}</p>
-                <p>Use code: {voucher.code}</p>
-              </CardContent>
-              <CardFooter>
-                {(() => {
-                  const isExpired =
-                    voucher.status === 'expired' ||
-                    voucherStates[voucher.id] === 'used';
-                  const isRedeemed = voucherStates[voucher.id] === 'redeemed';
-                  const label = isExpired
-                    ? 'Expired'
-                    : isRedeemed
-                      ? 'Use Voucher'
-                      : 'Redeem';
-                  const btnClass = isExpired
-                    ? 'px-4 py-2 bg-gray-300 text-gray-600 rounded cursor-not-allowed'
-                    : isRedeemed
-                      ? 'px-4 py-2 bg-[#ff786cff] text-white rounded'
-                      : 'px-4 py-2 bg-orange-600 text-white rounded';
 
-                  return (
-                    <button
-                      className={btnClass}
-                      onClick={() => handleVoucherAction(voucher)}
-                      disabled={isExpired}
+        {loading ? (
+          <div className='flex justify-center py-10'>
+            <Loader2 className='h-6 w-6 animate-spin text-gray-400' />
+          </div>
+        ) : filtered.length === 0 ? (
+          <p className='py-10 text-center text-gray-500'>
+            Không có voucher nào.
+          </p>
+        ) : (
+          <div className='mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
+            {filtered.map((promo) => {
+              const expired = isExpired(promo.endDate);
+              return (
+                <Card
+                  key={promo.promotionId}
+                  className={`w-full ${expired ? 'opacity-60' : ''}`}
+                >
+                  <CardHeader className='pb-2'>
+                    <div className='flex items-center gap-2'>
+                      <Tag className='h-5 w-5 text-orange-500' />
+                      <h2 className='text-lg font-semibold'>{promo.name}</h2>
+                    </div>
+                    <span
+                      className={`w-fit rounded-full px-2 py-0.5 text-xs font-medium ${
+                        expired
+                          ? 'border border-red-400 text-red-500'
+                          : 'border border-green-500 text-green-600'
+                      }`}
                     >
-                      {label}
-                    </button>
-                  );
-                })()}
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-        <div></div>
+                      {expired ? 'Hết hạn' : 'Đang hoạt động'}
+                    </span>
+                  </CardHeader>
+                  <CardContent className='flex flex-col gap-1 pb-2 text-sm text-gray-700'>
+                    <p className='font-semibold text-orange-600'>
+                      {formatDiscount(promo)}
+                    </p>
+                    {promo.minOrderAmount != null &&
+                      promo.minOrderAmount > 0 && (
+                        <p>
+                          Đơn tối thiểu:{' '}
+                          {promo.minOrderAmount.toLocaleString('vi-VN')}₫
+                        </p>
+                      )}
+                    {promo.maxDiscountAmount != null && (
+                      <p>
+                        Giảm tối đa:{' '}
+                        {promo.maxDiscountAmount.toLocaleString('vi-VN')}₫
+                      </p>
+                    )}
+                    {promo.description && (
+                      <p className='text-gray-500'>{promo.description}</p>
+                    )}
+                    <p className='text-xs text-gray-400'>
+                      HSD: {new Date(promo.endDate).toLocaleDateString('vi-VN')}
+                    </p>
+                  </CardContent>
+                  {promo.couponCode && (
+                    <CardFooter className='pt-2'>
+                      <div className='flex w-full items-center justify-between rounded border border-dashed border-orange-300 bg-orange-50 px-3 py-1.5'>
+                        <span className='font-mono text-sm font-semibold tracking-wider text-orange-700'>
+                          {promo.couponCode}
+                        </span>
+                        <button
+                          onClick={() => handleCopy(promo.couponCode!)}
+                          className='ml-2 text-orange-500 hover:text-orange-700'
+                          aria-label='Sao chép mã'
+                        >
+                          {copiedCode === promo.couponCode ? (
+                            <Check className='h-4 w-4' />
+                          ) : (
+                            <Copy className='h-4 w-4' />
+                          )}
+                        </button>
+                      </div>
+                    </CardFooter>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </div>
-      {/* right side  */}
-      <div className='w-full md:w-1/5'>
-        <div className='ml-6 rounded-lg'>
+
+      {/* right side */}
+      <div className='mt-6 w-full md:mt-0 md:w-1/5 md:pl-6'>
+        <div className='rounded-lg'>
           <h3 className='mb-2 flex items-center gap-2 text-lg font-medium text-gray-800'>
-            Need Help?
+            Cần hỗ trợ?
           </h3>
           <p className='mb-4 text-sm text-gray-600'>
-            Visit our{' '}
+            Truy cập{' '}
             <a
               href='#'
               className='text-primary hover:underline'
             >
-              Help Center
+              Trung tâm Hỗ trợ
             </a>{' '}
-            or contact support for assistance.
+            hoặc liên hệ chúng tôi để được giúp đỡ.
           </p>
           <button className='text-primary hover:underline'>
-            Support Articles
+            Bài viết hỗ trợ
           </button>
         </div>
       </div>

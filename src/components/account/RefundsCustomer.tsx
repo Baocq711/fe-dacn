@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { MoreVertical, Plus } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Plus, Loader2, MoreVertical } from 'lucide-react';
 import {
   Table,
   TableHeader,
@@ -17,8 +16,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '../ui/dialog';
-import { Checkbox } from '../ui/checkbox';
 import { Input } from '../ui/input';
+import { Button } from '../ui/button';
 import {
   Select,
   SelectContent,
@@ -26,455 +25,307 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
+import { toast } from 'sonner';
+import {
+  listMyOrders,
+  getOrder,
+  createReturn,
+} from '@/features/order/services/order.service';
+import type { Order, OrderDetail, OrderItem } from '@/features/order/types/order.types';
 
-const statusRequest = {
-  PENDING: 'Pending',
-  APPROVED: 'Approved',
-  REJECTED: 'Rejected',
-  REFUNDED: 'Refunded',
+const STATUS_COLORS: Record<string, string> = {
+  PENDING: 'bg-yellow-100 text-yellow-800',
+  CONFIRMED: 'bg-blue-100 text-blue-800',
+  COMPLETED: 'bg-green-100 text-green-800',
+  REJECTED: 'bg-red-100 text-red-800',
+  REFUNDED: 'bg-orange-100 text-orange-800',
+  RETURNED: 'bg-purple-100 text-purple-800',
 };
-const orderList = [
-  {
-    id: 'ORD654321',
-    date: '2024-05-28',
-    total: '$200.00',
-    status: 'Paid',
-    items: [
-      { name: 'Product A', quantity: 1, color: 'Blue' },
-      { name: 'Product B', quantity: 2, color: 'Red' },
-    ],
-  },
-  {
-    id: 'ORD123456',
-    date: '2024-05-20',
-    total: '$150.00',
-    status: 'Refunded',
-    items: [{ name: 'Product C', quantity: 1, color: 'Green' }],
-  },
-];
-
-const refundRequest = [
-  {
-    id: 'RFD123456',
-    orderId: 'ORD654321',
-    submittedDate: '2024-06-01',
-    avatar: '/path/to/customer-avatar.jpg',
-    customerName: 'John Doe',
-    phone: '123-456-7890',
-    email: 'john.doe@example.com',
-    items: [
-      {
-        name: 'Product A',
-        img: '/path/to/product-a.jpg',
-        quantity: 1,
-        color: 'Blue',
-      },
-      {
-        name: 'Product B',
-        img: '/path/to/product-b.jpg',
-        quantity: 2,
-        color: 'Red',
-      },
-    ],
-    amount: '$150.00',
-    discount: '$0.00',
-    total: '$200.0',
-    method: 'Original Payment Method',
-    reason: 'Received damaged item',
-    status: 'Pending',
-    note: 'Customer reported that the item was damaged upon arrival and is requesting a refund.',
-  },
-];
 
 const RefundsCustomer = () => {
-  const [openRefundDetail, setOpenRefundDetail] = useState(false);
-  const [selectedRefund, setSelectedRefund] = useState<any>(null);
-  const [_newRequest, setNewRequest] = useState<any>(null);
-  const [openRefundRequest, setOpenRefundRequest] = useState(false);
-  const [selectedOrderId, setSelectedOrderId] = useState<string>(
-    orderList[0].id,
-  );
-  const selectedOrder =
-    orderList.find((o) => o.id === selectedOrderId) ?? orderList[0];
+  const [returnOrders, setReturnOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [openDetail, setOpenDetail] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [openNewRequest, setOpenNewRequest] = useState(false);
+
+  // New return form state
+  const [completedOrders, setCompletedOrders] = useState<Order[]>([]);
+  const [selectedOrderId, setSelectedOrderId] = useState<string>('');
+  const [orderDetail, setOrderDetail] = useState<OrderDetail | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [itemQuantities, setItemQuantities] = useState<Record<string, number>>({});
+  const [reason, setReason] = useState('');
+  const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    listMyOrders({ orderType: 'return' })
+      .then((res) => setReturnOrders(res.orders ?? []))
+      .catch(() => toast.error('Khong the tai danh sach yeu cau hoan tra'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    if (!openNewRequest) return;
+    listMyOrders({ status: 'COMPLETED' })
+      .then((res) => setCompletedOrders(res.orders ?? []))
+      .catch(() => toast.error('Khong the tai danh sach don hang'));
+  }, [openNewRequest]);
+
+  useEffect(() => {
+    if (!selectedOrderId) {
+      setOrderDetail(null);
+      setItemQuantities({});
+      return;
+    }
+    setLoadingDetail(true);
+    getOrder(selectedOrderId)
+      .then((detail) => {
+        setOrderDetail(detail);
+        const initial: Record<string, number> = {};
+        const items = detail?.orderItems ?? detail?.items ?? [];
+        items.forEach((item) => {
+          if (item.variantId) initial[item.variantId] = 0;
+        });
+        setItemQuantities(initial);
+      })
+      .catch(() => toast.error('Khong the tai chi tiet don hang'))
+      .finally(() => setLoadingDetail(false));
+  }, [selectedOrderId]);
+
+  const handleSubmitReturn = async () => {
+    if (!selectedOrderId) { toast.error('Vui long chon don hang'); return; }
+    if (!reason.trim()) { toast.error('Vui long nhap ly do hoan tra'); return; }
+    const items = Object.entries(itemQuantities)
+      .filter(([, qty]) => qty > 0)
+      .map(([variantId, quantity]) => ({ variantId, quantity }));
+    if (items.length === 0) { toast.error('Vui long chon it nhat 1 san pham'); return; }
+    const shipAddr = orderDetail?.shipmentAddress;
+    if (!shipAddr) { toast.error('Khong tim thay dia chi don hang'); return; }
+
+    setSubmitting(true);
+    try {
+      await createReturn(selectedOrderId, {
+        reason: reason.trim(),
+        returnOrderItems: items,
+        shipmentAddress: shipAddr,
+        note: note.trim() || undefined,
+      });
+      toast.success('Yeu cau hoan tra da duoc gui');
+      setOpenNewRequest(false);
+      setReason('');
+      setNote('');
+      setSelectedOrderId('');
+      const res = await listMyOrders({ orderType: 'return' });
+      setReturnOrders(res.orders ?? []);
+    } catch {
+      toast.error('Gui yeu cau hoan tra that bai');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const orderItems: OrderItem[] = orderDetail?.orderItems ?? orderDetail?.items ?? [];
 
   return (
-    <div className='flex flex-col lg:flex-row'>
-      <div className='lg:w-4.5/5 h-full w-full'>
-        <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
-          <div className='space-y-1'>
-            <h2 className='mb-4 text-2xl font-semibold'>Refunds Management</h2>
-            <p className='text-gray-600'>Manage your refund requests</p>
-          </div>
-          <div className='flex w-full items-center gap-2 md:w-auto md:gap-4'>
-            <Input
-              type='text'
-              placeholder='Search by Order ID, Refund ID, etc.'
-              className='focus:border-primary focus:ring-primary/50 h-8 min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 focus:ring md:w-80 md:flex-none md:px-4'
-            />
-            <button
-              className='bg-primary hover:bg-primary-dark inline-flex h-8 shrink-0 items-center gap-2 rounded px-2 py-1 text-white whitespace-nowrap'
-              onClick={() => {
-                setNewRequest(null);
-                setOpenRefundRequest(true);
-              }}
-            >
-              <Plus className='h-4 w-4' />
-              <p className='text-sm font-medium'>New Refund</p>
-            </button>
-          </div>
+    <div className='flex flex-col gap-6'>
+      <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
+        <div className='space-y-1'>
+          <h2 className='text-2xl font-semibold'>Yeu cau hoan tra</h2>
+          <p className='text-gray-600'>Quan ly cac yeu cau hoan tra cua ban</p>
         </div>
-
-        <div className='mt-8 mb-4'>
-          <h3 className='text-xl font-semibold'>All Refund Requests</h3>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Refund ID</TableHead>
-                <TableHead>Order ID</TableHead>
-                <TableHead>Submitted Date</TableHead>
-                <TableHead>Items</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead>Reason</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {refundRequest.map((request) => (
-                <TableRow
-                  key={request.id}
-                  onClick={() => {
-                    setSelectedRefund(request);
-                    setOpenRefundDetail(true);
-                  }}
-                  className='cursor-pointer'
-                >
-                  <TableCell>{request.id}</TableCell>
-                  <TableCell>{request.orderId}</TableCell>
-                  <TableCell>{request.submittedDate}</TableCell>
-                  <TableCell>
-                    {request.items.map((item, index) => (
-                      <div key={index}>
-                        {item.name} (Qty: {item.quantity})
-                      </div>
-                    ))}
-                  </TableCell>
-                  <TableCell>{request.amount}</TableCell>
-                  <TableCell>{request.method}</TableCell>
-                  <TableCell>{request.reason}</TableCell>
-                  <TableCell>
-                    <span
-                      className={`rounded-full px-2 py-1 text-xs font-medium ${
-                        request.status === statusRequest.PENDING
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : request.status === statusRequest.APPROVED
-                            ? 'bg-green-100 text-green-800'
-                            : request.status === statusRequest.REJECTED
-                              ? 'bg-red-100 text-red-800'
-                              : 'text-white-800 bg-orange-700'
-                      }`}
-                    >
-                      {request.status}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <button
-                      className='text-primary hover:underline'
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedRefund(request);
-                        setOpenRefundDetail(true);
-                      }}
-                    >
-                      <MoreVertical className='h-4 w-4' />
-                    </button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <button
+          className='bg-primary hover:bg-primary/90 inline-flex h-8 shrink-0 items-center gap-2 rounded px-3 py-1 text-sm text-white'
+          onClick={() => {
+            setReason('');
+            setNote('');
+            setSelectedOrderId('');
+            setOrderDetail(null);
+            setOpenNewRequest(true);
+          }}
+        >
+          <Plus className='h-4 w-4' />
+          Yeu cau hoan tra moi
+        </button>
       </div>
 
-      <Dialog
-        open={openRefundDetail}
-        onOpenChange={setOpenRefundDetail}
-      >
-        <DialogContent className='max-h-[80vh] w-full overflow-auto sm:max-w-3xl'>
-          <DialogTitle>Refund Details</DialogTitle>
-          {selectedRefund ? (
-            <div className='space-y-6'>
-              <div className='flex flex-col gap-6 lg:flex-row'>
-                {/* left - refund details content */}
-                <div className='mb-6 flex flex-col gap-4 rounded-lg bg-gray-100 p-4 lg:w-3/5'>
-                  <div className='flex flex-col gap-2'>
-                    <div className='flex items-center gap-4 space-y-2'>
-                      <h4 className='text-lg font-semibold'>
-                        Refund ID: {selectedRefund.id}
-                      </h4>
-                      <span className='inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800'>
-                        {selectedRefund.status}
-                      </span>
-                    </div>
-                    <div className='space-y-1'>
-                      <p className='text-gray-600'>
-                        Requested on: {selectedRefund.submittedDate}
-                      </p>
-                    </div>
-                  </div>
-                  <div className='flex flex-col gap-4 rounded-lg bg-gray-100'>
-                    <h5 className='text-md font-medium'>Product</h5>
-                    <div className='flex items-start gap-4'>
-                      <Image
-                        src={selectedRefund.items[0].img}
-                        alt={selectedRefund.items[0].name}
-                        width={96}
-                        height={96}
-                        className='h-24 w-24 rounded object-cover'
-                      />
-                      <div className='flex flex-col gap-1'>
-                        <p className='font-medium'>
-                          {selectedRefund.items[0].name}
-                        </p>
-                        <p className='text-sm text-gray-600'>
-                          {selectedRefund.items[0].color}
-                        </p>
-                        <p className='text-sm text-gray-500'>
-                          Qty: {selectedRefund.items[0].quantity}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className='flex flex-col rounded-lg bg-gray-100'>
-                    <h5 className='text-md font-medium'>Refund Reason</h5>
-                    <p className='mt-2 border-l-4 border-orange-200 pl-2 text-gray-600'>
-                      {selectedRefund.reason}
-                    </p>
-                  </div>
-                  <div className='mt-4 flex flex-col rounded-lg bg-gray-100'>
-                    <h5 className='text-md font-medium'>Refund Proof</h5>
-                    <div className='mt-2 flex items-start gap-4 rounded border-dashed bg-gray-100'>
-                      <Image
-                        src='/path/to/damaged-item.jpg'
-                        alt='Refund Proof'
-                        width={96}
-                        height={96}
-                        className='h-24 w-24 rounded object-cover'
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <h5 className='text-md font-medium'>Refund Amount</h5>
-                    <div className='mt-2 flex items-center justify-between rounded-lg'>
-                      <p className='text-gray-600'>Subtotal:</p>
-                      <p className='text-right text-lg font-semibold'>
-                        {selectedRefund.amount}
-                      </p>
-                    </div>
-                    <div className='mt-2 flex items-center justify-between rounded-lg'>
-                      <p className='text-gray-600'>Discount:</p>
-                      <p className='text-right text-lg font-semibold'>
-                        {selectedRefund.discount}
-                      </p>
-                    </div>
-                    <div className='mt-2 flex items-center justify-between border-t border-dashed border-gray-500 pt-2'>
-                      <p className='font-semibold text-gray-600'>Total:</p>
-                      <p className='text-right text-lg font-semibold'>
-                        {selectedRefund.total}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                {/* right - order summary */}
-                <div className='mb-6 flex flex-col gap-4 rounded-lg bg-gray-100 p-4 lg:w-2/5'>
-                  <div>
-                    <h4 className='text-lg font-semibold'>Order Summary</h4>
-                    <div className='mt-2 flex flex-col gap-1'>
-                      <div className='flex items-center justify-between gap-2'>
-                        <p className='text-gray-600'>Order ID </p>
-                        <p className='text-right text-lg font-semibold'>
-                          {selectedRefund.orderId}
-                        </p>
-                      </div>
-                      <div className='flex w-full items-center justify-between'>
-                        <p className='text-gray-600'>Status Order</p>
-                        <span className='inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800'>
-                          Paid
-                        </span>
-                      </div>
-                      {/* <div className="flex items-center justify-between w-full">
-                                                <p className="text-gray-600">Payment Method</p>
-                                                <p className="text-lg font-semibold text-right">
-                                                    {selectedRefund.method}
-                                                </p>
-                                            </div> */}
-                      <div className='flex w-full items-center justify-between'>
-                        <p className='text-gray-600'>Order Date</p>
-                        <p className='text-right text-lg font-semibold'>
-                          2024-05-28
-                        </p>
-                      </div>
-                      <div className='flex w-full items-center justify-between'>
-                        <p className='text-gray-600'>Total Amount</p>
-                        <p className='text-right text-lg font-semibold'>
-                          {selectedRefund.total}
-                        </p>
-                      </div>
-                      <button
-                        className='text-primary mt-2 self-start rounded underline hover:text-orange-800'
-                        onClick={() => {
-                          // Handle view order details action
-                        }}
-                      >
-                        View Order
-                      </button>
-                    </div>
-                  </div>
-                  <div className='border-t border-gray-300'>
-                    <h4 className='mt-4 text-lg font-semibold'>
-                      Customer Detail
-                    </h4>
-                  </div>
-                  <div className='flex items-start gap-4'>
-                    <Image
-                      src={selectedRefund.avatar}
-                      alt={selectedRefund.customerName}
-                      width={96}
-                      height={96}
-                      className='h-24 w-24 rounded object-cover'
-                    />
-                    <div className='flex flex-col gap-1'>
-                      <p className='font-medium'>
-                        {selectedRefund.customerName}
-                      </p>
-                      <p className='text-sm text-gray-600'>
-                        {selectedRefund.phone}
-                      </p>
-                      <p className='text-sm text-gray-500'>
-                        {selectedRefund.email}
-                      </p>
-                    </div>
-                  </div>
-                  <div className='border-t border-gray-300'>
-                    <h4 className='mt-4 text-lg font-semibold'>Activity</h4>
-                    <div className='mt-2 flex flex-col gap-4 border-l-2 border-gray-300 pl-4'>
-                      <div className='flex items-center gap-3'>
-                        <span className='h-2 w-2 rounded-full bg-green-500'></span>
-                        <p className='text-sm text-gray-600'>
-                          Refund request submitted
-                        </p>
-                        <p className='ml-auto text-xs text-gray-400'>
-                          2024-06-01 10:00 AM
-                        </p>
-                      </div>
-                      <div className='flex items-center gap-3'>
-                        <span className='h-2 w-2 rounded-full bg-yellow-500'></span>
-                        <p className='text-sm text-gray-600'>
-                          Refund request under review
-                        </p>
-                        <p className='ml-auto text-xs text-gray-400'>
-                          2024-06-02 02:30 PM
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+      {loading ? (
+        <div className='flex justify-center py-10'>
+          <Loader2 className='h-6 w-6 animate-spin text-gray-400' />
+        </div>
+      ) : returnOrders.length === 0 ? (
+        <p className='py-10 text-center text-gray-500'>Chua co yeu cau hoan tra nao.</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Order ID</TableHead>
+              <TableHead>Ngay tao</TableHead>
+              <TableHead>Tong tien</TableHead>
+              <TableHead>Trang thai</TableHead>
+              <TableHead>Thanh toan</TableHead>
+              <TableHead>Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {returnOrders.map((order) => (
+              <TableRow key={order.orderId} className='cursor-pointer' onClick={() => { setSelectedOrder(order); setOpenDetail(true); }}>
+                <TableCell className='font-mono text-sm'>{order.orderId.slice(0, 8)}...</TableCell>
+                <TableCell className='text-sm text-gray-600'>
+                  {order.createdAt ? new Date(order.createdAt).toLocaleDateString('vi-VN') : '-'}
+                </TableCell>
+                <TableCell>
+                  {order.finalAmount != null ? order.finalAmount.toLocaleString('vi-VN') + 'd' : '-'}
+                </TableCell>
+                <TableCell>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                    {order.status}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className='text-sm text-gray-600'>{order.paymentStatus ?? '-'}</span>
+                </TableCell>
+                <TableCell>
+                  <button onClick={(e) => { e.stopPropagation(); setSelectedOrder(order); setOpenDetail(true); }} className='text-gray-500 hover:text-gray-800'>
+                    <MoreVertical className='h-4 w-4' />
+                  </button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+
+      <Dialog open={openDetail} onOpenChange={setOpenDetail}>
+        <DialogContent className='max-h-[80vh] w-full overflow-auto sm:max-w-lg'>
+          <DialogTitle>Chi tiet yeu cau hoan tra</DialogTitle>
+          {selectedOrder ? (
+            <div className='space-y-4 text-sm'>
+              <div className='flex items-center justify-between'>
+                <span className='text-gray-500'>Order ID</span>
+                <span className='font-mono font-medium'>{selectedOrder.orderId}</span>
               </div>
-              <div className='mt-4 flex justify-end gap-2'>
-                <button
-                  className='rounded border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-200'
-                  onClick={() => setOpenRefundDetail(false)}
-                >
-                  Cancel
-                </button>
-                {/* <button 
-                                    className="rounded bg-[#ff786cff] px-4 py-2 text-white hover:bg-orange-600"
-                                >
-                                    Next
-                                </button> */}
+              <div className='flex items-center justify-between'>
+                <span className='text-gray-500'>Ngay tao</span>
+                <span>{selectedOrder.createdAt ? new Date(selectedOrder.createdAt).toLocaleDateString('vi-VN') : '-'}</span>
+              </div>
+              <div className='flex items-center justify-between'>
+                <span className='text-gray-500'>Trang thai</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[selectedOrder.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                  {selectedOrder.status}
+                </span>
+              </div>
+              <div className='flex items-center justify-between'>
+                <span className='text-gray-500'>Tong tien</span>
+                <span className='font-semibold'>{selectedOrder.finalAmount?.toLocaleString('vi-VN')}d</span>
+              </div>
+              <div className='flex items-center justify-between'>
+                <span className='text-gray-500'>Thanh toan</span>
+                <span>{selectedOrder.paymentStatus ?? '-'}</span>
+              </div>
+              <div className='mt-4 flex justify-end'>
+                <Button variant='outline' onClick={() => setOpenDetail(false)}>Dong</Button>
               </div>
             </div>
           ) : (
-            <DialogDescription className='text-gray-600'>
-              Select a refund request to view details
-            </DialogDescription>
+            <DialogDescription>Chon yeu cau de xem chi tiet</DialogDescription>
           )}
         </DialogContent>
       </Dialog>
 
-      {/* refund request */}
-      <Dialog
-        open={openRefundRequest}
-        onOpenChange={setOpenRefundRequest}
-      >
-        <DialogContent>
-          <DialogTitle>New Refund Request</DialogTitle>
+      <Dialog open={openNewRequest} onOpenChange={setOpenNewRequest}>
+        <DialogContent className='max-h-[80vh] w-full overflow-auto sm:max-w-lg'>
+          <DialogTitle>Yeu cau hoan tra moi</DialogTitle>
           <DialogDescription>
-            Fill out the form below to initiate a refund request.
+            Chon don hang da hoan thanh va dien ly do hoan tra.
           </DialogDescription>
-          {/* Refund request form content goes here */}
-
-          <div className='space-y-4'>
-            <p className='text-gray-500'>Order ID</p>
-            <Select
-              value={selectedOrderId}
-              onValueChange={setSelectedOrderId}
-            >
-              <SelectTrigger className='focus:border-primary focus:ring-primary/50 w-full rounded border border-gray-300 px-4 py-2 focus:ring'>
-                <SelectValue placeholder='Select order' />
-              </SelectTrigger>
-              <SelectContent>
-                {orderList.map((order) => (
-                  <SelectItem key={order.id} value={order.id}>
-                    {order.id} - {order.date}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {/* Additional form fields for refund reason, proof upload, etc. */}
+          <div className='flex flex-col gap-4'>
             <div>
-              <p className='text-gray-500'>Select Items to Refund</p>
-              <div className='mt-2 flex flex-col gap-2'>
-                {selectedOrder.items.map((item, index) => (
-                  <label
-                    key={index}
-                    className='flex items-center gap-2'
-                  >
-                    <Checkbox className='h-4 w-4' />
-                    <span>
-                      {item.name} (Qty: {item.quantity})
-                    </span>
-                  </label>
-                ))}
-              </div>
+              <label className='mb-1 block text-sm font-medium'>Don hang</label>
+              <Select value={selectedOrderId} onValueChange={setSelectedOrderId}>
+                <SelectTrigger className='w-full'>
+                  <SelectValue placeholder='Chon don hang...' />
+                </SelectTrigger>
+                <SelectContent>
+                  {completedOrders.map((o) => (
+                    <SelectItem key={o.orderId} value={o.orderId}>
+                      {o.orderId.slice(0, 8)}... - {o.createdAt ? new Date(o.createdAt).toLocaleDateString('vi-VN') : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-            <div className='flex flex-col gap-2'>
-              <p className='text-gray-500'>Refund Reason</p>
-              <textarea
-                className='focus:border-primary focus:ring-primary/50 w-full rounded border border-gray-300 px-4 py-2 focus:ring'
-                rows={4}
-                placeholder='Describe the reason for the refund request'
-              ></textarea>
-            </div>
-            <div className='flex flex-col gap-2'>
-              <p className='text-gray-500'>Upload Proof (optional)</p>
 
-              <Input
-                type='file'
-                className='file:text-primary w-full text-sm text-gray-500 file:mr-4 file:rounded file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold hover:file:underline'
+            {loadingDetail && (
+              <div className='flex justify-center py-4'>
+                <Loader2 className='h-5 w-5 animate-spin text-gray-400' />
+              </div>
+            )}
+
+            {orderItems.length > 0 && (
+              <div>
+                <label className='mb-1 block text-sm font-medium'>San pham can hoan tra</label>
+                <div className='flex flex-col gap-2'>
+                  {orderItems.map((item) => {
+                    const key = item.variantId ?? item.orderItemId ?? '';
+                    return (
+                      <div key={key} className='flex items-center justify-between rounded border p-2 text-sm'>
+                        <span>{item.productName ?? item.variantName ?? item.variantId}</span>
+                        <div className='flex items-center gap-2'>
+                          <span className='text-gray-500'>Max: {item.quantity}</span>
+                          <Input
+                            type='number'
+                            min={0}
+                            max={item.quantity}
+                            value={item.variantId ? (itemQuantities[item.variantId] ?? 0) : 0}
+                            className='h-7 w-16 text-center'
+                            onChange={(e) => {
+                              const val = Math.min(Number(e.target.value), item.quantity);
+                              if (item.variantId) {
+                                setItemQuantities((prev) => ({ ...prev, [item.variantId!]: val }));
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label className='mb-1 block text-sm font-medium'>Ly do hoan tra *</label>
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={3}
+                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+                placeholder='Nhap ly do hoan tra...'
               />
             </div>
+
+            <div>
+              <label className='mb-1 block text-sm font-medium'>Ghi chu (tuy chon)</label>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={2}
+                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+                placeholder='Them ghi chu...'
+              />
+            </div>
+
             <div className='flex justify-end gap-2'>
-              <button
-                className='rounded border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-200'
-                onClick={() => setOpenRefundRequest(false)}
-              >
-                Cancel
-              </button>
-              <button className='bg-primary hover:bg-primary-dark rounded px-4 py-2 text-white'>
-                Submit
-              </button>
+              <Button variant='outline' onClick={() => setOpenNewRequest(false)} disabled={submitting}>
+                Huy
+              </Button>
+              <Button onClick={handleSubmitReturn} disabled={submitting}>
+                {submitting && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+                Gui yeu cau
+              </Button>
             </div>
           </div>
         </DialogContent>

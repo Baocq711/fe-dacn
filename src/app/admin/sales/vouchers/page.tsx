@@ -16,7 +16,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import voucherList from "@/lib/mockData/mockVoucher";
+import { fetchPromotions, createPromotion, updatePromotion, deletePromotion } from '@/features/product/services/promotion.service';
+import type { Promotion } from '@/features/product/types/promotion.types';
+import { toast } from 'sonner';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -24,13 +26,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const VoucherManagementPage = () => {
     const columns = [
-        { key: 'code', label: 'Voucher Code' },
+        { key: 'couponCode', label: 'Voucher Code' },
         { key: 'description', label: 'Description' },
-        { key: 'type', label: 'Type' },
+        { key: 'discountType', label: 'Type' },
         { key: 'discountValue', label: 'Discount Value' },
-        { key: 'validFrom', label: 'Valid From' },
-        { key: 'validTo', label: 'Valid To' },
-        { key: 'status', label: 'Status' },
+        { key: 'startDate', label: 'Valid From' },
+        { key: 'endDate', label: 'Valid To' },
+        { key: 'isActive', label: 'Status' },
     ]
     const [sortBy, setSortBy] = useState('id_asc');
     const [code, setCode] = useState('');
@@ -45,15 +47,23 @@ const VoucherManagementPage = () => {
         query: '',
         status: null as string | null,
     });
+    const [promotions, setPromotions] = useState<Promotion[]>([]);
+    const [loadingData, setLoadingData] = useState(true);
     const router = useRouter();
     const [showVoucherInfo, setShowVoucherInfo] = useState(false);
     const filteredVouchers = useMemo(() => {
-        return voucherList.filter(voucher => {
-            const matchesQuery = voucher.code.toLowerCase().includes(filters.query.toLowerCase());
-            const matchesStatus = filters.status ? voucher.status === filters.status : true;
-            return matchesQuery && matchesStatus;
+        return promotions.filter(promo => {
+            const matchesQuery = (promo.couponCode ?? '').toLowerCase().includes(filters.query.toLowerCase())
+                || promo.name.toLowerCase().includes(filters.query.toLowerCase());
+            if (!filters.status) return matchesQuery;
+            const now = new Date();
+            const end = new Date(promo.endDate);
+            if (filters.status === 'active') return matchesQuery && promo.isActive === true && end > now;
+            if (filters.status === 'inactive') return matchesQuery && promo.isActive === false;
+            if (filters.status === 'expired') return matchesQuery && end < now;
+            return matchesQuery;
         });
-    }, [filters]);
+    }, [filters, promotions]);
     const sortedVouchers = [...filteredVouchers].sort((a, b) => {
         const [key, dir] = sortBy.split('_');
         const av = (a as any)[key];
@@ -91,7 +101,7 @@ const VoucherManagementPage = () => {
         const bStr = String(bv);
         return dir === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
     });
-    const [selectedIds, setSelectedIds] = useState<number[]>([]);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [isAddEditDialogOpen, setIsAddEditDialogOpen] = useState(false);
     const [status, setStatus] = useState('active');
     const [autoGenerate, setAutoGenerate] = useState(true);
@@ -106,9 +116,8 @@ const VoucherManagementPage = () => {
     const generatedCode = useMemo(() => {
         return `VC${Date.now().toString().slice(-6)}`
     }, []);
-    const [selectedVoucher, setSelectedVoucher] = useState<number | null>(null);
-    const [voucherState, setVoucherState] = useState(() => voucherList.map(v => ({ ...v })));
-    const selectedVoucherObj = selectedVoucher != null ? voucherState.find(v => v.id === selectedVoucher) ?? null : null;
+    const [selectedVoucher, setSelectedVoucher] = useState<string | null>(null);
+    const selectedVoucherObj = selectedVoucher != null ? promotions.find(v => v.promotionId === selectedVoucher) ?? null : null;
     const [userSlide, setUserSlide] = useState(0);
     const [usageSlide, setUsageSlide] = useState(0);
     const [minOrder, setMinOrder] = useState(0);
@@ -117,6 +126,58 @@ const VoucherManagementPage = () => {
         setUserSlide(0);
         setUsageSlide(0);
     }, [selectedVoucher]);
+
+    useEffect(() => {
+        setLoadingData(true);
+        fetchPromotions({ page: 1, limit: 100 })
+            .then((res) => setPromotions(res.promotions ?? []))
+            .catch(() => toast.error('Failed to load promotions'))
+            .finally(() => setLoadingData(false));
+    }, []);
+
+    const loadPromotions = () => {
+        fetchPromotions({ page: 1, limit: 100 })
+            .then((res) => setPromotions(res.promotions ?? []))
+            .catch(() => toast.error('Failed to reload promotions'));
+    };
+
+    const handleSaveVoucher = async () => {
+        const payload: Partial<Promotion> = {
+            name: name || (autoGenerate ? generatedCode : code),
+            couponCode: autoGenerate ? generatedCode : code,
+            description,
+            discountType: type === 'fixed' ? 'fixed_amount' : type,
+            discountValue: amount,
+            minOrderAmount: minOrder,
+            startDate: validFrom,
+            endDate: validTo,
+            isActive: status === 'active',
+            targetType: 'order',
+        };
+        try {
+            if (selectedVoucher) {
+                await updatePromotion(selectedVoucher, payload);
+                toast.success('Voucher updated');
+            } else {
+                await createPromotion(payload);
+                toast.success('Voucher created');
+            }
+            setIsAddEditDialogOpen(false);
+            loadPromotions();
+        } catch {
+            toast.error('Failed to save voucher');
+        }
+    };
+
+    const handleDeleteVoucher = async (promotionId: string) => {
+        try {
+            await deletePromotion(promotionId);
+            toast.success('Voucher deleted');
+            loadPromotions();
+        } catch {
+            toast.error('Failed to delete voucher');
+        }
+    };
 
     return (
         <div className='bg-white mt-6 flex flex-col gap-6 px-2 py-4 rounded-lg shadow'>
@@ -211,11 +272,11 @@ const VoucherManagementPage = () => {
                                 <Checkbox
                                     checked={
                                         filteredVouchers.length > 0 &&
-                                        filteredVouchers.every(v => selectedIds.includes(v.id))
+                                        filteredVouchers.every(v => selectedIds.includes(v.promotionId))
                                     }
                                     onCheckedChange={(checked) =>
                                         setSelectedIds(
-                                            checked ? filteredVouchers.map(v => v.id) : []
+                                            checked ? filteredVouchers.map(v => v.promotionId) : []
                                         )
                                     }
                                     className='cursor-pointer'
@@ -246,34 +307,41 @@ const VoucherManagementPage = () => {
                     </TableHeader>
                     <TableBody>
                         {sortedVouchers.map(voucher => (
-                            <TableRow key={voucher.id} className={selectedIds.includes(voucher.id) ? 'bg-gray-100' : ''}>
+                            <TableRow key={voucher.promotionId} className={selectedIds.includes(voucher.promotionId) ? 'bg-gray-100' : ''}>
                                 <TableCell className='w-10'>
                                     <Checkbox
-                                        checked={selectedIds.includes(voucher.id)}
+                                        checked={selectedIds.includes(voucher.promotionId)}
                                         onCheckedChange={(checked) =>
                                             setSelectedIds(ids =>
                                                 checked
-                                                    ? [...ids, voucher.id]
-                                                    : ids.filter(id => id !== voucher.id)
+                                                    ? [...ids, voucher.promotionId]
+                                                    : ids.filter(id => id !== voucher.promotionId)
                                             )
                                         }
                                         className='cursor-pointer'
                                     />
                                 </TableCell>
-                                <TableCell>{voucher.code}</TableCell>
-                                <TableCell>{voucher.description}</TableCell>
-                                <TableCell>{voucher.type === 'percentage' ? 'Percentage (%)' : 'Fixed Amount (₫)'}</TableCell>
-                                <TableCell>{voucher.type === 'percentage' ? `${voucher.discountValue}%` : `${voucher.discountValue}₫`}</TableCell>
-                                <TableCell>{new Date(voucher.validFrom).toLocaleString()}</TableCell>
-                                <TableCell>{new Date(voucher.validTo).toLocaleString()}</TableCell>
+                                <TableCell>{voucher.couponCode ?? '—'}</TableCell>
+                                <TableCell>{voucher.description ?? '—'}</TableCell>
+                                <TableCell>{voucher.discountType === 'percentage' ? 'Percentage (%)' : 'Fixed Amount (₫)'}</TableCell>
+                                <TableCell>{voucher.discountType === 'percentage' ? `${voucher.discountValue}%` : `${voucher.discountValue.toLocaleString('vi-VN')}₫`}</TableCell>
+                                <TableCell>{voucher.startDate ? new Date(voucher.startDate).toLocaleDateString() : '—'}</TableCell>
+                                <TableCell>{voucher.endDate ? new Date(voucher.endDate).toLocaleDateString() : '—'}</TableCell>
                                 <TableCell>
-                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                        voucher.status === 'active' ? 'bg-green-100 text-green-800' :
-                                        voucher.status === 'inactive' ? 'bg-gray-100 text-gray-800' :
-                                        voucher.status === 'expired' ? 'bg-red-100 text-red-800' : ''
-                                    }`}>
-                                        {voucher.status.charAt(0).toUpperCase() + voucher.status.slice(1)}
-                                    </span>
+                                    {(() => {
+                                        const now = new Date();
+                                        const end = new Date(voucher.endDate);
+                                        const statusLabel = !voucher.isActive ? 'inactive' : end < now ? 'expired' : 'active';
+                                        return (
+                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                                statusLabel === 'active' ? 'bg-green-100 text-green-800' :
+                                                statusLabel === 'inactive' ? 'bg-gray-100 text-gray-800' :
+                                                'bg-red-100 text-red-800'
+                                            }`}>
+                                                {statusLabel.charAt(0).toUpperCase() + statusLabel.slice(1)}
+                                            </span>
+                                        );
+                                    })()}
                                 </TableCell>
                                 <TableCell>
                                     <DropdownMenu>
@@ -286,8 +354,8 @@ const VoucherManagementPage = () => {
                                             <DropdownMenuItem onClick={
                                                 (e) => {
                                                     e.stopPropagation();
-                                                    setSelectedIds([voucher.id]);
-                                                    setSelectedVoucher(voucher.id);
+                                                    setSelectedIds([voucher.promotionId]);
+                                                    setSelectedVoucher(voucher.promotionId);
                                                     setShowVoucherInfo(true);
                                                 }
                                             } className='cursor-pointer'>
@@ -296,12 +364,23 @@ const VoucherManagementPage = () => {
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={(e) => {
                                                 e.stopPropagation();
-                                                setSelectedIds([voucher.id]);
-                                                setSelectedVoucher(voucher.id);
+                                                setSelectedVoucher(voucher.promotionId);
+                                                setCode(voucher.couponCode ?? '');
+                                                setDescription(voucher.description ?? '');
+                                                setType(voucher.discountType === 'fixed_amount' ? 'fixed' : voucher.discountType);
+                                                setAmount(voucher.discountValue);
+                                                setMinOrder(voucher.minOrderAmount ?? 0);
+                                                setValidFrom(voucher.startDate?.slice(0, 10) ?? '');
+                                                setValidTo(voucher.endDate?.slice(0, 10) ?? '');
+                                                setStatus(voucher.isActive ? 'active' : 'inactive');
+                                                setAutoGenerate(false);
                                                 setIsAddEditDialogOpen(true);
                                             }} className='cursor-pointer'>
                                                 <Edit2Icon className='h-4 w-4 mr-2' />
                                                 Edit
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleDeleteVoucher(voucher.promotionId); }} className='cursor-pointer text-red-600'>
+                                                Delete
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
@@ -456,8 +535,8 @@ const VoucherManagementPage = () => {
                 >
                     Cancel
                 </Button>
-                <Button className="bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80">
-                    {selectedIds.length === 1 ? 'Save Changes' : 'Add Voucher'}
+                <Button className="bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80" onClick={handleSaveVoucher}>
+                    {selectedVoucher ? 'Save Changes' : 'Add Voucher'}
                 </Button>
                 </DialogFooter>
             </DialogContent>
@@ -474,7 +553,7 @@ const VoucherManagementPage = () => {
             <DialogContent className="w-[50vw] max-w-[900px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                 <DialogTitle>
-                    {selectedVoucherObj?.code || 'Voucher Information'}
+                    {selectedVoucherObj?.couponCode || selectedVoucherObj?.name || 'Voucher Information'}
                 </DialogTitle>
                 <DialogDescription>
                     View voucher details, discount type, validity period, and status.
@@ -483,10 +562,84 @@ const VoucherManagementPage = () => {
 
                 <div className="mt-4 grid grid-cols-12 gap-y-4 gap-x-4 border-b pb-4 mb-4">
                     <div className="col-span-3 font-medium text-gray-600">Voucher Code:</div>
-                    <div className="col-span-9">{selectedVoucherObj?.code || 'N/A'}</div>
+                    <div className="col-span-9">{selectedVoucherObj?.couponCode || 'N/A'}</div>
+
+                    <div className="col-span-3 font-medium text-gray-600">Name:</div>
+                    <div className="col-span-9">{selectedVoucherObj?.name || 'N/A'}</div>
 
                     <div className="col-span-3 font-medium text-gray-600">Description:</div>
                     <div className="col-span-9">{selectedVoucherObj?.description || 'No description'}</div>
+
+                    <div className="col-span-3 font-medium text-gray-600">Type:</div>
+                    <div className="col-span-9 capitalize">
+                        {selectedVoucherObj?.discountType === 'percentage' ? 'Percentage (%)' : 'Fixed Amount (₫)'}
+                    </div>
+
+                    <div className="col-span-3 font-medium text-gray-600">Discount:</div>
+                    <div className="col-span-9">
+                        {selectedVoucherObj?.discountType === 'percentage'
+                        ? `${selectedVoucherObj?.discountValue}%`
+                        : `${selectedVoucherObj?.discountValue?.toLocaleString('vi-VN')}₫`}
+                    </div>
+
+                    <div className="col-span-3 font-medium text-gray-600">Validity:</div>
+                    <div className="col-span-9">
+                        {selectedVoucherObj?.startDate ? new Date(selectedVoucherObj.startDate).toLocaleDateString() : '—'}
+                        {' to '}
+                        {selectedVoucherObj?.endDate ? new Date(selectedVoucherObj.endDate).toLocaleDateString() : '—'}
+                    </div>
+
+                    <div className="col-span-3 font-medium text-gray-600">Status:</div>
+                    <div className="col-span-9">
+                        {(() => {
+                            if (!selectedVoucherObj) return null;
+                            const now = new Date();
+                            const end = new Date(selectedVoucherObj.endDate);
+                            const statusLabel = !selectedVoucherObj.isActive ? 'inactive' : end < now ? 'expired' : 'active';
+                            return (
+                                <span className={`px-2 py-1 rounded-full text-xs ${
+                                    statusLabel === 'active' ? 'bg-green-100 text-green-700' :
+                                    statusLabel === 'expired' ? 'bg-red-100 text-red-700' :
+                                    'bg-gray-100 text-gray-700'
+                                }`}>{statusLabel}</span>
+                            );
+                        })()}
+                    </div>
+                    <div className="col-span-3 font-medium text-gray-600">Minimum Order:</div>
+                    <div className="col-span-9">
+                        {selectedVoucherObj?.minOrderAmount != null
+                            ? `${selectedVoucherObj.minOrderAmount.toLocaleString('vi-VN')}₫`
+                            : 'N/A'}
+                    </div>
+                    {selectedVoucherObj?.maxDiscountAmount != null && (
+                        <>
+                            <div className="col-span-3 font-medium text-gray-600">Max Discount:</div>
+                            <div className="col-span-9">{selectedVoucherObj.maxDiscountAmount.toLocaleString('vi-VN')}₫</div>
+                        </>
+                    )}
+                    {selectedVoucherObj?.usageLimit != null && (
+                        <>
+                            <div className="col-span-3 font-medium text-gray-600">Usage Limit:</div>
+                            <div className="col-span-9">{selectedVoucherObj.usageLimit}</div>
+                        </>
+                    )}
+                </div>
+
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setShowVoucherInfo(false)}>
+                        Close
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+            
+
+        </div>
+    );
+
+};
+
+export default VoucherManagementPage;
 
                     <div className="col-span-3 font-medium text-gray-600">Type:</div>
                     <div className="col-span-9 capitalize">{selectedVoucherObj?.type}</div>

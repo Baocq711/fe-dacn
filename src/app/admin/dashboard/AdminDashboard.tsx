@@ -1,34 +1,16 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import {
   BadgeCheck,
-  CircleCheckBig,
   KeyRound,
-  ShieldCheck,
-  TrendingUp,
-  UserPlus,
-  Users,
+  ShoppingCart,
+  Clock,
+  Loader2,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
 import {
   Table,
   TableBody,
@@ -37,103 +19,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { fetchAdminDashboardStats, type AdminDashboardStats } from '@/features/admin/services/dashboard.service';
 
-const userGrowthSeries = [
-  { month: 'Jan', activeUsers: 2890, newUsers: 120 },
-  { month: 'Feb', activeUsers: 2960, newUsers: 138 },
-  { month: 'Mar', activeUsers: 3040, newUsers: 154 },
-  { month: 'Apr', activeUsers: 3150, newUsers: 171 },
-  { month: 'May', activeUsers: 3230, newUsers: 165 },
-  { month: 'Jun', activeUsers: 3348, newUsers: 182 },
-];
-
-const roleCoverage = [
-  { role: 'Admin', users: 12 },
-  { role: 'Manager', users: 38 },
-  { role: 'Sales', users: 54 },
-  { role: 'Support', users: 21 },
-  { role: 'Accountant', users: 17 },
-];
-
-const accessRequests = [
-  {
-    id: 'AR-1007',
-    request: 'Enable export_reports permission',
-    requester: 'Le Minh Hai',
-    role: 'Manager',
-    priority: 'High',
-  },
-  {
-    id: 'AR-1013',
-    request: 'Grant user_create and user_edit',
-    requester: 'Pham Thanh Truc',
-    role: 'Support',
-    priority: 'Medium',
-  },
-  {
-    id: 'AR-1022',
-    request: 'Revoke voucher_delete permission',
-    requester: 'Tran Quoc Bao',
-    role: 'Sales',
-    priority: 'Low',
-  },
-  {
-    id: 'AR-1026',
-    request: 'Temporary admin access (24h)',
-    requester: 'Nguyen Thu Huong',
-    role: 'Accountant',
-    priority: 'High',
-  },
-];
-
-const userGrowthConfig = {
-  activeUsers: {
-    label: 'Active users',
-    color: '#22c55e',
-  },
-  newUsers: {
-    label: 'New users',
-    color: '#38bdf8',
-  },
-} satisfies ChartConfig;
-
-const roleConfig = {
-  users: {
-    label: 'Assigned users',
-    color: '#a855f7',
-  },
-} satisfies ChartConfig;
-
-const dashboardStats = [
-  {
-    title: 'Total Users',
-    value: '3,348',
-    trend: '+5.8% this month',
-    icon: Users,
-    trendColor: 'text-emerald-600',
-  },
-  {
-    title: 'New Users',
-    value: '182',
-    trend: '+10.3% this month',
-    icon: UserPlus,
-    trendColor: 'text-emerald-600',
-  },
-  {
-    title: 'Active Roles',
-    value: '8',
-    trend: '2 roles updated this week',
-    icon: BadgeCheck,
-    trendColor: 'text-emerald-600',
-  },
-  {
-    title: 'Pending Access Requests',
-    value: '14',
-    trend: 'Need approval',
-    icon: KeyRound,
-    trendColor: 'text-amber-600',
-  },
-];
+const ComingSoon = ({ title, subtitle }: { title: string; subtitle: string }) => (
+  <div className="flex flex-col items-center justify-center h-60 gap-2 text-center">
+    <div className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500">Phase 2</div>
+    <p className="text-sm font-semibold text-gray-700">{title}</p>
+    <p className="text-xs text-gray-400">{subtitle}</p>
+  </div>
+);
 
 const quickActions = [
   { label: 'User Management', href: '/admin/users' },
@@ -143,6 +37,46 @@ const quickActions = [
 ];
 
 const AdminDashboard = () => {
+  const [stats, setStats] = useState<AdminDashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchAdminDashboardStats()
+      .then(setStats)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const dashboardStats = [
+    {
+      title: 'Total Orders',
+      value: loading ? '—' : (stats?.totalOrders ?? 0).toLocaleString(),
+      trend: loading ? '...' : `${stats?.completedOrders ?? 0} completed`,
+      icon: ShoppingCart,
+      trendColor: 'text-emerald-600',
+    },
+    {
+      title: 'Pending Orders',
+      value: loading ? '—' : (stats?.pendingOrders ?? 0).toLocaleString(),
+      trend: loading ? '...' : `${stats?.returnedOrders ?? 0} returned`,
+      icon: Clock,
+      trendColor: 'text-amber-600',
+    },
+    {
+      title: 'Active Roles',
+      value: '—',
+      trend: 'Phase 2 — role management endpoint required',
+      icon: BadgeCheck,
+      trendColor: 'text-gray-400',
+    },
+    {
+      title: 'Pending Access Requests',
+      value: '—',
+      trend: 'Phase 2 — access request endpoint required',
+      icon: KeyRound,
+      trendColor: 'text-gray-400',
+    },
+  ];
+
   return (
     <div className='mt-6 rounded-lg bg-white px-4 py-6 shadow sm:px-6'>
       <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
@@ -155,36 +89,28 @@ const AdminDashboard = () => {
 
         <div className='flex flex-wrap gap-2'>
           {quickActions.map((action) => (
-            <Button
-              key={action.href}
-              asChild
-              size='sm'
-              variant='outline'
-            >
+            <Button key={action.href} asChild size='sm' variant='outline'>
               <Link href={action.href}>{action.label}</Link>
             </Button>
           ))}
         </div>
       </div>
 
+      {/* Stat cards */}
       <section className='mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
         {dashboardStats.map((item) => {
           const Icon = item.icon;
-
           return (
-            <div
-              key={item.title}
-              className='rounded-xl border border-gray-200 bg-linear-to-br from-white to-sky-50/40 p-4'
-            >
+            <div key={item.title} className='rounded-xl border border-gray-200 bg-linear-to-br from-white to-sky-50/40 p-4'>
               <div className='flex items-center justify-between'>
-                <p className='text-sm font-medium text-gray-500'>
-                  {item.title}
-                </p>
+                <p className='text-sm font-medium text-gray-500'>{item.title}</p>
                 <Icon className='h-5 w-5 text-sky-600' />
               </div>
-              <p className='mt-3 text-2xl font-bold text-gray-900'>
-                {item.value}
-              </p>
+              {loading && (item.title === 'Total Orders' || item.title === 'Pending Orders') ? (
+                <Loader2 className='mt-3 h-6 w-6 animate-spin text-gray-400' />
+              ) : (
+                <p className='mt-3 text-2xl font-bold text-gray-900'>{item.value}</p>
+              )}
               <p className={`mt-1 text-xs ${item.trendColor}`}>{item.trend}</p>
             </div>
           );
@@ -192,109 +118,33 @@ const AdminDashboard = () => {
       </section>
 
       <section className='mt-6 grid grid-cols-1 gap-4 xl:grid-cols-12'>
+        {/* User Growth Trend — Phase 2 */}
         <div className='rounded-xl border border-gray-200 p-4 xl:col-span-8'>
-          <div className='mb-4 flex items-center justify-between'>
-            <div>
-              <h2 className='text-base font-semibold text-gray-900'>
-                User Growth Trend
-              </h2>
-              <p className='text-xs text-gray-500'>
-                Active and new users in the last 6 months
-              </p>
-            </div>
-            <div className='flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-600'>
-              <TrendingUp className='h-3.5 w-3.5' />
-              Healthy onboarding
-            </div>
+          <div className='mb-4'>
+            <h2 className='text-base font-semibold text-gray-900'>User Growth Trend</h2>
+            <p className='text-xs text-gray-500'>Active and new users over time</p>
           </div>
-
-          <ChartContainer
-            config={userGrowthConfig}
-            className='h-70 w-full'
-          >
-            <AreaChart data={userGrowthSeries}>
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey='month'
-                tickLine={false}
-                axisLine={false}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-              />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Area
-                type='monotone'
-                dataKey='activeUsers'
-                stroke='var(--color-activeUsers)'
-                fill='var(--color-activeUsers)'
-                fillOpacity={0.15}
-                strokeWidth={2}
-              />
-              <Area
-                type='monotone'
-                dataKey='newUsers'
-                stroke='var(--color-newUsers)'
-                fill='var(--color-newUsers)'
-                fillOpacity={0.1}
-                strokeWidth={2}
-              />
-              <ChartLegend content={<ChartLegendContent />} />
-            </AreaChart>
-          </ChartContainer>
+          <ComingSoon title="User growth trend not available" subtitle="Requires user registration time-series endpoint" />
         </div>
 
+        {/* Role Coverage — Phase 2 */}
         <div className='rounded-xl border border-gray-200 p-4 xl:col-span-4'>
           <div className='mb-4'>
-            <h2 className='text-base font-semibold text-gray-900'>
-              Role Coverage
-            </h2>
-            <p className='text-xs text-gray-500'>
-              Number of users assigned per role
-            </p>
+            <h2 className='text-base font-semibold text-gray-900'>Role Coverage</h2>
+            <p className='text-xs text-gray-500'>Number of users assigned per role</p>
           </div>
-
-          <ChartContainer
-            config={roleConfig}
-            className='h-70 w-full'
-          >
-            <BarChart data={roleCoverage}>
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey='role'
-                tickLine={false}
-                axisLine={false}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-              />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <Bar
-                dataKey='users'
-                fill='var(--color-users)'
-                radius={[8, 8, 0, 0]}
-              />
-            </BarChart>
-          </ChartContainer>
+          <ComingSoon title="Role coverage not available" subtitle="Requires role assignment aggregation endpoint" />
         </div>
       </section>
 
+      {/* Permission Approval Queue — Phase 2 */}
       <section className='mt-6 rounded-xl border border-gray-200 p-4'>
         <div className='mb-4 flex items-center justify-between'>
           <div>
-            <h2 className='text-base font-semibold text-gray-900'>
-              Permission Approval Queue
-            </h2>
-            <p className='text-xs text-gray-500'>
-              Recent user access and permission change requests
-            </p>
+            <h2 className='text-base font-semibold text-gray-900'>Permission Approval Queue</h2>
+            <p className='text-xs text-gray-500'>Recent user access and permission change requests</p>
           </div>
-          <div className='flex items-center gap-1 text-xs text-gray-500'>
-            <CircleCheckBig className='h-4 w-4 text-emerald-600' />9 requests
-            resolved today
-          </div>
+          <div className='rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500'>Phase 2</div>
         </div>
 
         <div className='overflow-x-auto'>
@@ -309,35 +159,13 @@ const AdminDashboard = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {accessRequests.map((request) => (
-                <TableRow key={request.id}>
-                  <TableCell className='font-medium'>{request.id}</TableCell>
-                  <TableCell>{request.request}</TableCell>
-                  <TableCell>{request.requester}</TableCell>
-                  <TableCell>{request.role}</TableCell>
-                  <TableCell className='text-right'>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                        request.priority === 'High'
-                          ? 'bg-red-100 text-red-700'
-                          : request.priority === 'Medium'
-                            ? 'bg-amber-100 text-amber-700'
-                            : 'bg-emerald-100 text-emerald-700'
-                      }`}
-                    >
-                      {request.priority}
-                    </span>
-                  </TableCell>
-                </TableRow>
-              ))}
+              <TableRow>
+                <TableCell colSpan={5} className='text-center text-sm text-gray-400 py-8'>
+                  Permission request queue — Phase 2 (requires access request management endpoint)
+                </TableCell>
+              </TableRow>
             </TableBody>
           </Table>
-        </div>
-
-        <div className='mt-4 flex items-center gap-2 text-xs text-gray-500'>
-          <ShieldCheck className='h-4 w-4' />
-          Tip: review high-priority permission requests first and enforce least
-          privilege.
         </div>
       </section>
     </div>

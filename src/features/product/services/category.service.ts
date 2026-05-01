@@ -1,5 +1,6 @@
 import { clientApi } from '@/lib/api/client';
-import type { CategoryListResponse } from '../types/product.types';
+import { apiRequest } from '@/lib/api/http';
+import type { Category, CategoryListResponse } from '../types/product.types';
 
 export interface FetchCategoriesParams {
   page?: number;
@@ -31,4 +32,36 @@ export async function fetchCategories(
       },
     }
   );
+}
+
+export interface CategoryPayload {
+  name: string;
+  slug?: string;
+  parentId?: string | null;
+  isActive?: boolean;
+}
+
+export async function createCategory(
+  payload: CategoryPayload,
+): Promise<Category> {
+  const response = await apiRequest<Category>('/categories', {
+    method: 'POST',
+    body: payload,
+  });
+  return response.data!;
+}
+
+export async function updateCategory(
+  id: string,
+  payload: Partial<CategoryPayload>,
+): Promise<Category> {
+  const response = await apiRequest<Category>(`/categories/id/${id}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+  return response.data!;
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  await apiRequest(`/categories/id/${id}`, { method: 'DELETE' });
 }

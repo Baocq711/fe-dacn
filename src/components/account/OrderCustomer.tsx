@@ -22,8 +22,9 @@ import {
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { Dialog } from '@radix-ui/react-dialog';
-import { DialogContent, DialogTitle } from '../ui/dialog';
-import { ro } from 'date-fns/locale';
+import { DialogContent, DialogTitle, DialogDescription } from '../ui/dialog';
+import { createReturn } from '@/features/order/services/order.service';
+import { toast } from 'sonner';
 
 type OrderStatus =
   | 'PENDING'
@@ -35,7 +36,6 @@ type OrderStatus =
   | 'CANCELLED'
   | 'RETURNED'
   | 'REFUNDED';
-
 
 const STATUS_TABS: { label: string; value: OrderStatus | 'ALL' }[] = [
   { label: 'Tất cả', value: 'ALL' },
@@ -127,6 +127,11 @@ const OrderCustomer = () => {
     (typeof orders)[number] | null
   >(null);
   const [openOrderDetails, setOpenOrderDetails] = useState(false);
+  const [returnDialogOrderId, setReturnDialogOrderId] = useState<string | null>(
+    null,
+  );
+  const [returnReason, setReturnReason] = useState('');
+  const [submittingReturn, setSubmittingReturn] = useState(false);
 
   const router = useRouter();
 
@@ -165,7 +170,9 @@ const OrderCustomer = () => {
                   className='inline-flex items-center gap-2'
                 >
                   <FilterIcon className='h-4 w-4' />
-                  <span>{STATUS_TABS.find((tab) => tab.value === activeTab)?.label}</span>
+                  <span>
+                    {STATUS_TABS.find((tab) => tab.value === activeTab)?.label}
+                  </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -179,7 +186,9 @@ const OrderCustomer = () => {
                       setActiveTab(tab.value);
                       setPage(1);
                     }}
-                    className={activeTab === tab.value ? 'text-primary font-medium' : ''}
+                    className={
+                      activeTab === tab.value ? 'text-primary font-medium' : ''
+                    }
                   >
                     {tab.label}
                   </DropdownMenuItem>
@@ -288,13 +297,21 @@ const OrderCustomer = () => {
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button className='rounded p-1 hover:bg-gray-100'>
-                            <MoreVertical className='h-5 w-5 text-gray-600' aria-hidden />
+                            <MoreVertical
+                              className='h-5 w-5 text-gray-600'
+                              aria-hidden
+                            />
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align='end'>
                           <DropdownMenuItem asChild>
-                            <Button variant="ghost" size="sm" className="w-full justify-start"
-                              onClick={() => router.push(`/account/orders/${order.id}`)}
+                            <Button
+                              variant='ghost'
+                              size='sm'
+                              className='w-full justify-start'
+                              onClick={() =>
+                                router.push(`/account/orders/${order.id}`)
+                              }
                             >
                               View Details
                             </Button>
@@ -308,8 +325,8 @@ const OrderCustomer = () => {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => {
-                              // TODO: wire return flow
-                              alert(`Return ${order.id}`);
+                              setReturnReason('');
+                              setReturnDialogOrderId(order.id);
                             }}
                           >
                             Return
@@ -486,6 +503,72 @@ const OrderCustomer = () => {
           ) : (
             <p>No order selected.</p>
           )}
+        </DialogContent>
+      </Dialog>
+      {/* Return dialog */}
+      <Dialog
+        open={returnDialogOrderId !== null}
+        onOpenChange={(open) => {
+          if (!open) setReturnDialogOrderId(null);
+        }}
+      >
+        <DialogContent className='sm:max-w-md'>
+          <DialogTitle>Yêu cầu hoàn trả</DialogTitle>
+          <DialogDescription>Nhập lý do hoàn trả đơn hàng.</DialogDescription>
+          <div className='flex flex-col gap-4'>
+            <div>
+              <label className='mb-1 block text-sm font-medium'>Lý do *</label>
+              <textarea
+                value={returnReason}
+                onChange={(e) => setReturnReason(e.target.value)}
+                rows={3}
+                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
+                placeholder='Nhập lý do hoàn trả...'
+              />
+            </div>
+            <div className='flex justify-end gap-2'>
+              <Button
+                variant='outline'
+                onClick={() => setReturnDialogOrderId(null)}
+                disabled={submittingReturn}
+              >
+                Hủy
+              </Button>
+              <Button
+                disabled={submittingReturn}
+                onClick={async () => {
+                  if (!returnReason.trim()) {
+                    toast.error('Vui lòng nhập lý do');
+                    return;
+                  }
+                  if (!returnDialogOrderId) return;
+                  setSubmittingReturn(true);
+                  try {
+                    await createReturn(returnDialogOrderId, {
+                      reason: returnReason.trim(),
+                      returnOrderItems: [],
+                      shipmentAddress: {
+                        name: '',
+                        phone: '',
+                        provinceCode: '',
+                        districtCode: '',
+                        wardCode: '',
+                        detail: '',
+                      },
+                    });
+                    toast.success('Yêu cầu hoàn trả đã được gửi');
+                    setReturnDialogOrderId(null);
+                  } catch {
+                    toast.error('Gửi yêu cầu hoàn trả thất bại');
+                  } finally {
+                    setSubmittingReturn(false);
+                  }
+                }}
+              >
+                Gửi yêu cầu
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

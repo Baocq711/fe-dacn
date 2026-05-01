@@ -9,6 +9,7 @@ import type {
   OrderDetail,
   Payment,
   Shipment,
+  ShipmentAddressBody,
 } from '@/features/order/types/order.types';
 
 export async function createOrder(
@@ -31,7 +32,9 @@ export async function listMyOrders(
 export async function listOrders(
   params: ListOrdersParams = {},
 ): Promise<ListOrdersResponse> {
-  return apiRequest<ListOrdersResponse>('/orders/management', { query: params });
+  return apiRequest<ListOrdersResponse>('/orders/management', {
+    query: params,
+  });
 }
 
 export async function getOrder(orderId: string): Promise<OrderDetail | null> {
@@ -60,10 +63,13 @@ export async function cancelOrder(
   orderId: string,
   reason?: string,
 ): Promise<Order> {
-  const res = await apiRequest<{ order: Order }>(`/orders/id/${orderId}/cancel`, {
-    method: 'PATCH',
-    body: { reason },
-  });
+  const res = await apiRequest<{ order: Order }>(
+    `/orders/id/${orderId}/cancel`,
+    {
+      method: 'PATCH',
+      body: { reason },
+    },
+  );
   return res.order;
 }
 
@@ -115,10 +121,42 @@ export async function retryPayment(orderId: string): Promise<Payment | null> {
   return res.payment ?? null;
 }
 
-export async function createPaymentUrl(orderId: string): Promise<string | null> {
+export async function createPaymentUrl(
+  orderId: string,
+): Promise<string | null> {
   const res = await apiRequest<{ paymentUrl?: string; url?: string }>(
     `/payments/orders/${orderId}/url`,
     { method: 'POST' },
   );
   return res.paymentUrl ?? res.url ?? null;
 }
+
+export interface ReturnOrderItemPayload {
+  variantId: string;
+  quantity: number;
+}
+
+export interface CreateReturnPayload {
+  reason: string;
+  returnOrderItems: ReturnOrderItemPayload[];
+  shipmentAddress: ShipmentAddressBody;
+  note?: string;
+}
+
+export async function createReturn(
+  parentOrderId: string,
+  payload: CreateReturnPayload,
+): Promise<OrderDetail> {
+  const res = await apiRequest<{ orderDetail: OrderDetail }>(
+    `/orders/id/${parentOrderId}/return`,
+    { method: 'POST', body: payload },
+  );
+  return res.orderDetail;
+}
+
+export async function refundPayment(orderId: string): Promise<void> {
+  await apiRequest<unknown>(`/payments/management/orders/${orderId}/refund`, {
+    method: 'POST',
+  });
+}
+
