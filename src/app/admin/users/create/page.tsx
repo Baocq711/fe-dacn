@@ -3,16 +3,19 @@
 import NavigatePanel from '@/features/product/components/navigate-panel';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { User } from 'lucide-react';
-import UserDetailsForm from '@/features/users/components/DetailsForm';
-import PermissionForm from '@/features/role/components/PermissionForm';
+import { toast } from 'sonner';
+import UserDetailsForm, {
+  EMPTY_DETAILS,
+} from '@/features/users/components/DetailsForm';
+import type { DetailsValue } from '@/features/users/components/DetailsForm';
 import DepartmentForm from '@/features/users/components/AssignRoleForm';
 import ReviewDetail from '@/features/users/components/ReviewDetail';
+import { listRoles } from '@/features/role/services/role.service';
+import type { Role } from '@/features/role/types/role.types';
 
 const steps = [
   { id: 'general', label: 'General Information', completed: true },
   { id: 'role', label: 'Assign Role', completed: true },
-  { id: 'permissions', label: 'Custom Permissions', completed: true },
   { id: 'review', label: 'Review Details', completed: true },
 ];
 
@@ -22,14 +25,22 @@ const AddUserPage = () => {
     const initial = searchParams?.get('step');
     return initial ?? 'general';
   });
-  const [selectedPermissionIds, setSelectedPermissionIds] = React.useState<
-    string[]
-  >([]);
+  const [details, setDetails] = useState<DetailsValue>(EMPTY_DETAILS);
+  const [roleId, setRoleId] = useState('');
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [rolesLoading, setRolesLoading] = useState(true);
 
   useEffect(() => {
     const sp = searchParams?.get('step');
     setCurrentStep(sp ?? 'general');
   }, [searchParams]);
+
+  useEffect(() => {
+    listRoles({ limit: 50, includePermissionCount: true })
+      .then((res) => setRoles(res.roles ?? []))
+      .catch(() => {})
+      .finally(() => setRolesLoading(false));
+  }, []);
 
   const handleStepClick = (stepId: string) => {
     setCurrentStep(stepId);
@@ -48,15 +59,28 @@ const AddUserPage = () => {
   };
 
   const handleSubmit = async () => {
-    // TODO: collect form state and submit to API
-    try {
-      // placeholder action
-      console.log('Submitting role...');
-      alert('Role submitted (placeholder)');
-    } catch (err) {
-      console.error(err);
-      alert('Failed to submit role');
+    const validUsers = details.users.filter(
+      (u) => u.name.trim() && u.email.trim(),
+    );
+    if (validUsers.length === 0) {
+      toast.error('At least one user with name and email is required');
+      setCurrentStep('general');
+      return;
     }
+    if (!roleId) {
+      toast.error('Please assign a role before submitting');
+      setCurrentStep('role');
+      return;
+    }
+
+    // TODO(need-implement-api.md): POST /management/users chưa tồn tại.
+    // Khi BE sẵn sàng:
+    //   1. createManagementUser(validUsers, accessType, password) → userId[]
+    //   2. assignRoleToUser(userId, roleId) for each user
+    console.warn(
+      '[Add User] BE endpoint POST /management/users chưa tồn tại — xem md/doc/need-implement-api.md',
+    );
+    toast.info('Tính năng tạo user qua admin chưa được hỗ trợ (API chưa có).');
   };
 
   return (
@@ -67,25 +91,29 @@ const AddUserPage = () => {
         <div className='mb-4 text-sm'>
           {currentStep === 'general' && (
             <div>
-              <UserDetailsForm />
+              <UserDetailsForm
+                value={details}
+                onChange={setDetails}
+              />
             </div>
           )}
           {currentStep === 'role' && (
             <div>
-              <DepartmentForm />
-            </div>
-          )}
-          {currentStep === 'permissions' && (
-            <div>
-              <PermissionForm
-                value={selectedPermissionIds}
-                onChange={setSelectedPermissionIds}
+              <DepartmentForm
+                roles={roles}
+                loading={rolesLoading}
+                value={roleId}
+                onChange={setRoleId}
               />
             </div>
           )}
           {currentStep === 'review' && (
             <div>
-              <ReviewDetail />
+              <ReviewDetail
+                details={details}
+                roleId={roleId}
+                roles={roles}
+              />
             </div>
           )}
         </div>
@@ -115,7 +143,7 @@ const AddUserPage = () => {
           )}
         </div>
       </div>
-      <div className='order-1 w-full self-start md:sticky md:top-24 md:order-2 md:col-span-1 md:w-48 md:flex-shrink-0'>
+      <div className='order-1 w-full self-start md:sticky md:top-24 md:order-2 md:col-span-1 md:w-48 md:shrink-0'>
         <NavigatePanel
           steps={steps}
           currentStep={currentStep}
@@ -128,3 +156,4 @@ const AddUserPage = () => {
 };
 
 export default AddUserPage;
+

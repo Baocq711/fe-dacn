@@ -1,12 +1,19 @@
 'use client';
 
 import NavigatePanel from '@/features/product/components/navigate-panel';
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams, useParams, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import GeneralInfoForm from '@/features/role/components/GeneralInfoForm';
 import type { GeneralInfoValue } from '@/features/role/components/GeneralInfoForm';
 import PermissionForm from '@/features/role/components/PermissionForm';
 import ReviewDetails from '@/features/role/components/ReviewDetails';
+import {
+  getRole,
+  updateRole,
+  setRolePermissions,
+} from '@/features/role/services/role.service';
+import { listPermissions } from '@/features/role/services/permission.service';
 
 const steps = [
   { id: 'general', label: 'General Information', completed: true },
@@ -22,7 +29,11 @@ const EMPTY_GENERAL: GeneralInfoValue = {
 };
 
 const EditRolePage = () => {
+  const params = useParams();
+  const roleId = params?.id as string;
+  const router = useRouter();
   const searchParams = useSearchParams();
+
   const [currentStep, setCurrentStep] = useState(() => {
     const initial = searchParams?.get('step');
     return initial ?? 'general';
@@ -32,11 +43,49 @@ const EditRolePage = () => {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(
     [],
   );
+  const [permissionNames, setPermissionNames] = useState<
+    Record<string, string>
+  >({});
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const sp = searchParams?.get('step');
     setCurrentStep(sp ?? 'general');
   }, [searchParams]);
+
+  const loadRole = useCallback(async () => {
+    if (!roleId) return;
+    setLoading(true);
+    try {
+      const [roleRes, permRes] = await Promise.all([
+        getRole(roleId, { includePermissions: true }),
+        listPermissions({ limit: 200 }),
+      ]);
+      const role = roleRes.role;
+      setGeneralInfo({
+        code: role.code,
+        name: role.name,
+        description: role.description ?? '',
+        isActive: role.isActive,
+      });
+      setSelectedPermissionIds(role.permissions?.map((p) => p.id) ?? []);
+      const map: Record<string, string> = {};
+      for (const p of permRes.permissions ?? []) {
+        map[p.id] = p.name;
+      }
+      setPermissionNames(map);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load role');
+      router.replace('/admin/roles');
+    } finally {
+      setLoading(false);
+    }
+  }, [roleId, router]);
+
+  useEffect(() => {
+    loadRole();
+  }, [loadRole]);
 
   const handleStepClick = (stepId: string) => {
     setCurrentStep(stepId);
@@ -50,21 +99,42 @@ const EditRolePage = () => {
   };
 
   const handleContinue = () => {
+    if (currentStep === 'general' && !generalInfo.name.trim()) {
+      toast.error('Role Name is required');
+      return;
+    }
     const idx = stepOrder.indexOf(currentStep);
     if (idx < stepOrder.length - 1) setCurrentStep(stepOrder[idx + 1]);
   };
 
   const handleSubmit = async () => {
-    // TODO: collect form state and submit to API
+    if (!generalInfo.name.trim()) {
+      toast.error('Role Name is required');
+      setCurrentStep('general');
+      return;
+    }
+    setSubmitting(true);
     try {
-      // placeholder action
-      console.log('Submitting role...');
-      alert('Role submitted (placeholder)');
+      await Promise.all([
+        updateRole(roleId, {
+          name: generalInfo.name.trim(),
+          description: generalInfo.description.trim() || undefined,
+          isActive: generalInfo.isActive,
+        }),
+        setRolePermissions(roleId, selectedPermissionIds),
+      ]);
+      toast.success('Role updated successfully');
+      router.push('/admin/roles');
     } catch (err) {
-      console.error(err);
-      alert('Failed to submit role');
+      toast.error(err instanceof Error ? err.message : 'Failed to update role');
+    } finally {
+      setSubmitting(false);
     }
   };
+
+  if (loading) {
+    return <div className='p-6 text-gray-500'>Loading role...</div>;
+  }
 
   return (
     <div className='mt-6 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
@@ -72,7 +142,6 @@ const EditRolePage = () => {
       <div className='flex-1 rounded-lg bg-gray-50 p-4 md:col-span-3'>
         {currentStep === 'general' && (
           <div>
-            {/* Form fields for role name, description, etc. */}
             <div className='space-y-4'>
               <h2 className='mb-2 text-xl font-semibold'>
                 General Information
@@ -80,6 +149,7 @@ const EditRolePage = () => {
               <GeneralInfoForm
                 value={generalInfo}
                 onChange={setGeneralInfo}
+                disableCode
               />
             </div>
           </div>
@@ -90,7 +160,6 @@ const EditRolePage = () => {
             <p className='text-muted-foreground mb-4 text-sm'>
               Define granular permissions for each module.
             </p>
-            {/* Form fields for selecting permissions */}
             <PermissionForm
               value={selectedPermissionIds}
               onChange={setSelectedPermissionIds}
@@ -103,10 +172,10 @@ const EditRolePage = () => {
             <p className='text-muted-foreground mb-4 text-sm'>
               Review the role details before saving the changes.
             </p>
-            {/* Form fields for assigning users to the role */}
             <ReviewDetails
               general={generalInfo}
               permissionIds={selectedPermissionIds}
+              permissionNames={permissionNames}
             />
           </div>
         )}
@@ -121,15 +190,15 @@ const EditRolePage = () => {
           {stepOrder.indexOf(currentStep) === stepOrder.length - 1 ? (
             <button
               onClick={handleSubmit}
-              className='ml-4 rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-[#ff786cff]'
+              disabled={submitting}
+              className='ml-4 rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-[#ff786cff] disabled:cursor-not-allowed disabled:opacity-50'
             >
-              Submit
+              {submitting ? 'Saving...' : 'Save Changes'}
             </button>
           ) : (
             <button
               onClick={handleContinue}
-              disabled={stepOrder.indexOf(currentStep) === stepOrder.length - 1}
-              className={`ml-4 rounded px-4 py-2 transition-colors ${stepOrder.indexOf(currentStep) === stepOrder.length - 1 ? 'cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-[#ff786cff] text-white hover:bg-orange-600'}`}
+              className='ml-4 rounded bg-[#ff786cff] px-4 py-2 text-white transition-colors hover:bg-orange-600'
             >
               Continue
             </button>

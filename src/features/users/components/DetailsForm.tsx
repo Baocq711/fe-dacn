@@ -7,62 +7,75 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 import { useRef, useState } from 'react';
 
-const managerList = [
-  { id: 'm1', img: '/path/to/alice.jpg', name: 'Alice Johnson' },
-  { id: 'm2', img: '/path/to/bob.jpg', name: 'Bob Smith' },
-  { id: 'm3', img: '/path/to/charlie.jpg', name: 'Charlie Brown' },
-];
+export interface UserEntry {
+  id: string;
+  name: string;
+  email: string;
+  position: string;
+}
 
-const UserDetailsForm = () => {
+export interface DetailsValue {
+  startDate: string;
+  endDate: string;
+  accessType: 'auto' | 'custom';
+  password: string;
+  users: UserEntry[];
+}
+
+export const EMPTY_DETAILS: DetailsValue = {
+  startDate: '',
+  endDate: '',
+  accessType: 'auto',
+  password: '',
+  users: [{ id: 'u-0', name: '', email: '', position: '' }],
+};
+
+interface UserDetailsFormProps {
+  value: DetailsValue;
+  onChange: (value: DetailsValue) => void;
+}
+
+const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [accessType, setAccessType] = useState<'auto' | 'custom'>('auto');
   const nextUserIdRef = useRef(1);
-  const [users, setUsers] = useState(() => [
-    { id: 'u-0', name: '', email: '', position: '' },
-  ]);
-  const [_managers] = useState(managerList);
-  const [_managerQuery, _setManagerQuery] = useState('');
-  const [_selectedManager, _setSelectedManager] = useState<{
-    id: string;
-    name: string;
-  } | null>(null);
-  const [searchTerm, setSearchTerm] = useState(''); // eslint-disable-line @typescript-eslint/no-unused-vars
+
+  const set = <K extends keyof DetailsValue>(key: K, val: DetailsValue[K]) =>
+    onChange({ ...value, [key]: val });
 
   const addUser = () => {
     const nextId = nextUserIdRef.current;
     nextUserIdRef.current += 1;
-    setUsers((prev) => [
-      ...prev,
-      { id: `u-${nextId}`, name: '', email: '', position: '' },
-    ]);
+    onChange({
+      ...value,
+      users: [
+        ...value.users,
+        { id: `u-${nextId}`, name: '', email: '', position: '' },
+      ],
+    });
   };
 
   const removeUser = (index: number) => {
-    setUsers((prev) => {
-      const next = prev.filter((_, i) => i !== index);
-      // collapse (prune) fully empty rows
-      const pruned = next.filter(
-        (u) =>
-          (u.name && u.name.trim()) ||
-          (u.email && u.email.trim()) ||
-          (u.position && u.position.trim()),
-      );
-      if (pruned.length === 0)
-        return [{ id: 'u-0', name: '', email: '', position: '' }];
-      return pruned;
+    const next = value.users.filter((_, i) => i !== index);
+    const pruned = next.filter(
+      (u) => u.name.trim() || u.email.trim() || u.position.trim(),
+    );
+    onChange({
+      ...value,
+      users:
+        pruned.length === 0
+          ? [{ id: 'u-0', name: '', email: '', position: '' }]
+          : pruned,
     });
   };
 
   const updateUser = (
     index: number,
     field: 'name' | 'email' | 'position',
-    value: string,
+    val: string,
   ) => {
-    setUsers((prev) => {
-      const next = [...prev];
-      next[index] = { ...next[index], [field]: value };
-      return next;
-    });
+    const next = [...value.users];
+    next[index] = { ...next[index], [field]: val };
+    onChange({ ...value, users: next });
   };
 
   return (
@@ -81,6 +94,8 @@ const UserDetailsForm = () => {
             type='date'
             name='startDate'
             id='startDate'
+            value={value.startDate}
+            onChange={(e) => set('startDate', e.target.value)}
             className='mt-1 h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm md:max-w-xs'
           />
         </div>
@@ -92,105 +107,81 @@ const UserDetailsForm = () => {
             type='date'
             name='endDate'
             id='endDate'
+            value={value.endDate}
+            onChange={(e) => set('endDate', e.target.value)}
             className='mt-1 h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm md:max-w-xs'
           />
         </div>
       </div>
 
       <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-3'>
-        {(() => {
-          const list = users.map((u, i) => ({ ...u, _idx: i }));
-          const filtered = searchTerm.trim()
-            ? list.filter((u) => {
-                const q = searchTerm.toLowerCase();
-                return (
-                  (u.name || '').toLowerCase().includes(q) ||
-                  (u.email || '').toLowerCase().includes(q) ||
-                  (u.position || '').toLowerCase().includes(q)
-                );
-              })
-            : list;
-          if (filtered.length === 0 && searchTerm.trim()) {
-            return (
-              <div className='text-sm text-gray-500 md:col-span-3'>
-                No users found.
-              </div>
-            );
-          }
-          return filtered.map((user) => (
-            <div
-              key={user.id}
-              className='grid grid-cols-1 items-start gap-4 md:col-span-3 md:grid-cols-[1fr_1fr_1fr_auto]'
-            >
-              <div className='flex flex-col'>
-                <label
-                  htmlFor={`name-${user.id}`}
-                  className='mb-1 block text-sm font-medium text-gray-700'
-                >
-                  Name
-                </label>
-                <Input
-                  type='text'
-                  id={`name-${user.id}`}
-                  name={`name-${user.id}`}
-                  value={user.name}
-                  onChange={(e) =>
-                    updateUser(user._idx, 'name', e.target.value)
-                  }
-                  className='mt-1 block h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm'
-                  placeholder="Enter user's name"
-                />
-              </div>
-              <div className='flex flex-col'>
-                <label
-                  htmlFor={`email-${user.id}`}
-                  className='mb-1 block text-sm font-medium text-gray-700'
-                >
-                  Email
-                </label>
-                <Input
-                  type='email'
-                  id={`email-${user.id}`}
-                  name={`email-${user.id}`}
-                  value={user.email}
-                  onChange={(e) =>
-                    updateUser(user._idx, 'email', e.target.value)
-                  }
-                  className='mt-1 block h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm'
-                  placeholder="Enter user's email"
-                />
-              </div>
-              <div className='flex flex-col'>
-                <label
-                  htmlFor={`position-${user.id}`}
-                  className='mb-1 block text-sm font-medium text-gray-700'
-                >
-                  Position
-                </label>
-                <Input
-                  type='text'
-                  id={`position-${user.id}`}
-                  name={`position-${user.id}`}
-                  value={user.position}
-                  onChange={(e) =>
-                    updateUser(user._idx, 'position', e.target.value)
-                  }
-                  className='mt-1 block h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm'
-                  placeholder="Enter user's position"
-                />
-              </div>
-              <div className='flex items-start md:items-center md:justify-end'>
-                <button
-                  type='button'
-                  onClick={() => removeUser(user._idx)}
-                  className='mt-8 rounded p-2 text-gray-400 hover:text-red-500'
-                >
-                  <Trash2 className='h-4 w-4' />
-                </button>
-              </div>
+        {value.users.map((user, i) => (
+          <div
+            key={user.id}
+            className='grid grid-cols-1 items-start gap-4 md:col-span-3 md:grid-cols-[1fr_1fr_1fr_auto]'
+          >
+            <div className='flex flex-col'>
+              <label
+                htmlFor={`name-${user.id}`}
+                className='mb-1 block text-sm font-medium text-gray-700'
+              >
+                Name
+              </label>
+              <Input
+                type='text'
+                id={`name-${user.id}`}
+                name={`name-${user.id}`}
+                value={user.name}
+                onChange={(e) => updateUser(i, 'name', e.target.value)}
+                className='mt-1 block h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm'
+                placeholder="Enter user's name"
+              />
             </div>
-          ));
-        })()}
+            <div className='flex flex-col'>
+              <label
+                htmlFor={`email-${user.id}`}
+                className='mb-1 block text-sm font-medium text-gray-700'
+              >
+                Email
+              </label>
+              <Input
+                type='email'
+                id={`email-${user.id}`}
+                name={`email-${user.id}`}
+                value={user.email}
+                onChange={(e) => updateUser(i, 'email', e.target.value)}
+                className='mt-1 block h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm'
+                placeholder="Enter user's email"
+              />
+            </div>
+            <div className='flex flex-col'>
+              <label
+                htmlFor={`position-${user.id}`}
+                className='mb-1 block text-sm font-medium text-gray-700'
+              >
+                Position
+              </label>
+              <Input
+                type='text'
+                id={`position-${user.id}`}
+                name={`position-${user.id}`}
+                value={user.position}
+                onChange={(e) => updateUser(i, 'position', e.target.value)}
+                className='mt-1 block h-10 w-full rounded-md border-gray-300 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm'
+                placeholder="Enter user's position"
+              />
+            </div>
+            <div className='flex items-start md:items-center md:justify-end'>
+              <button
+                type='button'
+                onClick={() => removeUser(i)}
+                className='mt-8 rounded p-2 text-gray-400 hover:text-red-500'
+              >
+                <Trash2 className='h-4 w-4' />
+              </button>
+            </div>
+          </div>
+        ))}
 
         <div className='flex w-full flex-col items-start md:col-span-4'>
           <Button
@@ -215,20 +206,27 @@ const UserDetailsForm = () => {
         {/* console password */}
         <div className='flex w-full flex-col gap-3 md:col-span-4'>
           <RadioGroup
-            value={accessType}
-            onValueChange={(value) => setAccessType(value as 'auto' | 'custom')}
+            value={value.accessType}
+            onValueChange={(v) => set('accessType', v as 'auto' | 'custom')}
             className='flex w-full flex-col gap-3'
           >
             <div className='flex w-full items-start md:items-center md:gap-4'>
               <div className='flex items-start md:w-36 md:items-center'>
-                <RadioGroupItem value='auto' id='accessTypeAuto' className='mt-1 mr-3 md:mt-0' />
-                <label htmlFor='accessTypeAuto' className='text-sm font-medium text-gray-700'>
+                <RadioGroupItem
+                  value='auto'
+                  id='accessTypeAuto'
+                  className='mt-1 mr-3 md:mt-0'
+                />
+                <label
+                  htmlFor='accessTypeAuto'
+                  className='text-sm font-medium text-gray-700'
+                >
                   <span>Auto-generated</span>
                   <br />
                   <span>Password</span>
                 </label>
               </div>
-              {accessType === 'auto' && (
+              {value.accessType === 'auto' && (
                 <Input
                   type='text'
                   id='autoPassword'
@@ -242,19 +240,28 @@ const UserDetailsForm = () => {
 
             <div className='relative flex w-full items-start md:items-center md:gap-4'>
               <div className='flex items-start md:w-36 md:items-center'>
-                <RadioGroupItem value='custom' id='accessTypeCustom' className='mt-1 mr-3 md:mt-0' />
-                <label htmlFor='accessTypeCustom' className='text-sm font-medium text-gray-700'>
+                <RadioGroupItem
+                  value='custom'
+                  id='accessTypeCustom'
+                  className='mt-1 mr-3 md:mt-0'
+                />
+                <label
+                  htmlFor='accessTypeCustom'
+                  className='text-sm font-medium text-gray-700'
+                >
                   <span>Custom</span>
                   <br />
                   <span>Password</span>
                 </label>
               </div>
-              {accessType === 'custom' && (
+              {value.accessType === 'custom' && (
                 <div className='relative mt-1 w-full md:max-w-xs md:flex-1'>
                   <Input
                     type={showPassword ? 'text' : 'password'}
                     id='customPassword'
                     name='customPassword'
+                    value={value.password}
+                    onChange={(e) => set('password', e.target.value)}
                     className='h-10 w-full rounded-md border-gray-300 pr-10 pl-3 shadow-sm focus:border-orange-500 focus:ring-orange-500'
                     placeholder='Enter a custom password'
                   />
@@ -273,7 +280,7 @@ const UserDetailsForm = () => {
               )}
             </div>
           </RadioGroup>
-          {accessType === 'custom' && (
+          {value.accessType === 'custom' && (
             <div className='mt-2 md:ml-36'>
               <div className='flex items-center gap-2'>
                 <Checkbox
