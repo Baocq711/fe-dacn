@@ -15,7 +15,9 @@ export async function fetchReviewsByProduct(
   });
 }
 
-export async function fetchReviewStats(productId: string): Promise<ReviewStats> {
+export async function fetchReviewStats(
+  productId: string,
+): Promise<ReviewStats> {
   return apiRequest<ReviewStats>(`/products/id/${productId}/reviews/stats`);
 }
 
@@ -25,7 +27,9 @@ export async function fetchReviews(
   return apiRequest<ReviewListResponse>('/reviews', { query: params });
 }
 
-export async function fetchReviewById(reviewId: string): Promise<Review | null> {
+export async function fetchReviewById(
+  reviewId: string,
+): Promise<Review | null> {
   try {
     const res = await apiRequest<{ review: Review }>(`/reviews/id/${reviewId}`);
     return res.review;

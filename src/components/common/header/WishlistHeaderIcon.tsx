@@ -28,4 +28,3 @@ const WishlistHeaderIcon = () => {
 };
 
 export default WishlistHeaderIcon;
-

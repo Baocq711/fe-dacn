@@ -1,4 +1,3 @@
-
 import * as React from 'react';
 import RichTextEditor from '@/components/ui/rich-text-editor';
 
@@ -22,14 +21,14 @@ const description = `
 `;
 
 const DescriptionProduct = () => {
-    return (
-        <form className='h-auto flex'>
-            <RichTextEditor className='w-full h-auto whitespace-pre-line' value={description}  />
-
-
-        </form>
-    );
+  return (
+    <form className='flex h-auto'>
+      <RichTextEditor
+        className='h-auto w-full whitespace-pre-line'
+        value={description}
+      />
+    </form>
+  );
 };
-
 
 export default DescriptionProduct;

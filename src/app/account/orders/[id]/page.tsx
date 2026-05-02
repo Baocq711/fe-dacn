@@ -112,7 +112,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
 
   if (!order) {
     return (
-      <div className=' py-20 text-center'>
+      <div className='py-20 text-center'>
         <Package className='mx-auto mb-3 h-12 w-12 text-gray-300' />
         <p className='text-gray-500'>Không tìm thấy đơn hàng.</p>
         <Link href='/account/orders'>
@@ -128,7 +128,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
   }
 
   return (
-    <div className='ml-4 bg-white p-4 space-y-6'>
+    <div className='ml-4 space-y-6 bg-white p-4'>
       <div className='flex items-center justify-between'>
         <Button
           variant='ghost'
@@ -233,13 +233,13 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
               />
               <div className='flex-1'>
                 <p className='font-medium'>{item.productName ?? 'Sản phẩm'}</p>
-                <p className='text-sm text-gray-500'>SKU: {item.sku ?? 'N/A'}</p>
+                <p className='text-sm text-gray-500'>
+                  SKU: {item.sku ?? 'N/A'}
+                </p>
                 <p className='text-sm text-gray-500'>SL: {item.quantity}</p>
               </div>
               <div className='text-right'>
-                <p className='font-semibold'>
-                  {formatMoney(item.finalPrice)}₫
-                </p>
+                <p className='font-semibold'>{formatMoney(item.finalPrice)}₫</p>
               </div>
             </div>
           ))}
@@ -260,18 +260,24 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
           {(order.voucherDiscount ?? 0) > 0 && (
             <div className='flex justify-between'>
               <span className='text-gray-500'>Giảm voucher:</span>
-              <span className='text-green-600'>-{formatMoney(order.voucherDiscount)}₫</span>
+              <span className='text-green-600'>
+                -{formatMoney(order.voucherDiscount)}₫
+              </span>
             </div>
           )}
           {(order.pointDiscount ?? 0) > 0 && (
             <div className='flex justify-between'>
               <span className='text-gray-500'>Giảm điểm:</span>
-              <span className='text-green-600'>-{formatMoney(order.pointDiscount)}₫</span>
+              <span className='text-green-600'>
+                -{formatMoney(order.pointDiscount)}₫
+              </span>
             </div>
           )}
           <div className='flex justify-between border-t pt-2 font-semibold'>
             <span>Tổng thanh toán:</span>
-            <span className='text-lg text-red-500'>{formatMoney(order.finalAmount)}₫</span>
+            <span className='text-lg text-red-500'>
+              {formatMoney(order.finalAmount)}₫
+            </span>
           </div>
         </div>
       </div>

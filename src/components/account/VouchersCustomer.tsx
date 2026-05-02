@@ -6,7 +6,6 @@ import {
   CardHeader,
   CardFooter,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { Copy, Check, Loader2, Tag } from 'lucide-react';
 import { toast } from 'sonner';

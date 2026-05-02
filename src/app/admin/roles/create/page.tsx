@@ -8,9 +8,8 @@ import GeneralInfoForm from '@/features/role/components/GeneralInfoForm';
 import type { GeneralInfoValue } from '@/features/role/components/GeneralInfoForm';
 import PermissionForm from '@/features/role/components/PermissionForm';
 import ReviewDetails from '@/features/role/components/ReviewDetails';
-import { createRole, setRolePermissions } from '@/features/role/services/role.service';
+import { createRole } from '@/features/role/services/role.service';
 import { listPermissions } from '@/features/role/services/permission.service';
-import type { Permission } from '@/features/role/types/role.types';
 
 const steps = [
   { id: 'general', label: 'General Information', completed: true },
@@ -32,9 +31,14 @@ export default function AddRolePage() {
   const [currentStep, setCurrentStep] = useState(
     () => searchParams?.get('step') ?? 'general',
   );
-  const [generalInfo, setGeneralInfo] = useState<GeneralInfoValue>(DEFAULT_GENERAL);
-  const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>([]);
-  const [permissionNames, setPermissionNames] = useState<Record<string, string>>({});
+  const [generalInfo, setGeneralInfo] =
+    useState<GeneralInfoValue>(DEFAULT_GENERAL);
+  const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(
+    [],
+  );
+  const [permissionNames, setPermissionNames] = useState<
+    Record<string, string>
+  >({});
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -90,7 +94,7 @@ export default function AddRolePage() {
     }
     setSubmitting(true);
     try {
-      const res = await createRole({
+      const _res = await createRole({
         code: generalInfo.code.trim(),
         name: generalInfo.name.trim(),
         description: generalInfo.description.trim() || undefined,
@@ -109,20 +113,23 @@ export default function AddRolePage() {
   const isLastStep = stepOrder.indexOf(currentStep) === stepOrder.length - 1;
 
   return (
-    <div className='p-6 bg-white rounded-lg shadow-md grid grid-cols-1 md:grid-cols-4 gap-6 mt-6 ml-6 mr-6'>
-      <h1 className='text-2xl font-bold mb-4 md:col-span-4'>Create New Role</h1>
+    <div className='mt-6 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
+      <h1 className='mb-4 text-2xl font-bold md:col-span-4'>Create New Role</h1>
 
-      <div className='flex-1 bg-gray-50 p-4 rounded-lg md:col-span-3'>
+      <div className='flex-1 rounded-lg bg-gray-50 p-4 md:col-span-3'>
         {currentStep === 'general' && (
           <div className='space-y-4'>
-            <h2 className='text-xl font-semibold mb-2'>General Information</h2>
-            <GeneralInfoForm value={generalInfo} onChange={setGeneralInfo} />
+            <h2 className='mb-2 text-xl font-semibold'>General Information</h2>
+            <GeneralInfoForm
+              value={generalInfo}
+              onChange={setGeneralInfo}
+            />
           </div>
         )}
         {currentStep === 'permissions' && (
           <div>
-            <h2 className='text-xl font-semibold mb-2'>Permissions</h2>
-            <p className='text-sm text-muted-foreground mb-4'>
+            <h2 className='mb-2 text-xl font-semibold'>Permissions</h2>
+            <p className='text-muted-foreground mb-4 text-sm'>
               Select permissions to assign to this role.
             </p>
             <PermissionForm
@@ -133,8 +140,8 @@ export default function AddRolePage() {
         )}
         {currentStep === 'review' && (
           <div>
-            <h2 className='text-xl font-semibold mb-2'>Review Details</h2>
-            <p className='text-sm text-muted-foreground mb-4'>
+            <h2 className='mb-2 text-xl font-semibold'>Review Details</h2>
+            <p className='text-muted-foreground mb-4 text-sm'>
               Review the role details before creating.
             </p>
             <ReviewDetails
@@ -149,7 +156,7 @@ export default function AddRolePage() {
           <button
             onClick={handleBack}
             disabled={stepOrder.indexOf(currentStep) === 0}
-            className='px-4 py-2 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors'
+            className='rounded border border-gray-300 px-4 py-2 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40'
           >
             Back
           </button>
@@ -157,14 +164,14 @@ export default function AddRolePage() {
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className='px-4 py-2 rounded bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-50 transition-colors'
+              className='rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-orange-600 disabled:opacity-50'
             >
               {submitting ? 'Creating...' : 'Create Role'}
             </button>
           ) : (
             <button
               onClick={handleContinue}
-              className='px-4 py-2 rounded bg-[#ff786cff] text-white hover:bg-orange-600 transition-colors'
+              className='rounded bg-[#ff786cff] px-4 py-2 text-white transition-colors hover:bg-orange-600'
             >
               Continue
             </button>
@@ -172,7 +179,7 @@ export default function AddRolePage() {
         </div>
       </div>
 
-      <div className='sticky top-24 w-48 flex-shrink-0 self-start md:col-span-1'>
+      <div className='sticky top-24 w-48 shrink-0 self-start md:col-span-1'>
         <NavigatePanel
           steps={steps}
           currentStep={currentStep}

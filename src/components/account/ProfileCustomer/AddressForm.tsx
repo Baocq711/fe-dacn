@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
@@ -73,12 +73,19 @@ const AddressForm = ({
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = form;
 
-  const provinceCode = watch('provinceCode');
-  const districtCode = watch('districtCode');
+  const provinceCode = useWatch({
+    control,
+    name: 'provinceCode',
+  });
+
+  const districtCode = useWatch({
+    control,
+    name: 'districtCode',
+  });
 
   // Tải danh sách tỉnh/thành khi mount
   useEffect(() => {
@@ -193,7 +200,11 @@ const AddressForm = ({
             <span className='text-red-500'>*</span> Số điện thoại
           </Label>
           <PhoneInput
-            value={(watch('phone') || undefined) as Value | undefined}
+            value={
+              (useWatch({ control, name: 'phone' }) || undefined) as
+                | Value
+                | undefined
+            }
             onChange={(val) =>
               setValue('phone', val ?? '', { shouldValidate: true })
             }
@@ -214,7 +225,7 @@ const AddressForm = ({
             <span className='text-red-500'>*</span> Tỉnh / Thành phố
           </Label>
           <Select
-            value={watch('provinceCode')}
+            value={useWatch({ control, name: 'provinceCode' })}
             onValueChange={(val) =>
               setValue('provinceCode', val, { shouldValidate: true })
             }
@@ -254,7 +265,7 @@ const AddressForm = ({
             <span className='text-red-500'>*</span> Quận / Huyện
           </Label>
           <Select
-            value={watch('districtCode')}
+            value={useWatch({ control, name: 'districtCode' })}
             onValueChange={(val) =>
               setValue('districtCode', val, { shouldValidate: true })
             }
@@ -294,7 +305,7 @@ const AddressForm = ({
             <span className='text-red-500'>*</span> Phường / Xã
           </Label>
           <Select
-            value={watch('wardCode')}
+            value={useWatch({ control, name: 'wardCode' })}
             onValueChange={(val) =>
               setValue('wardCode', val, { shouldValidate: true })
             }

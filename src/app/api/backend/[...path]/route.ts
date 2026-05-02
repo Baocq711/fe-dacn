@@ -34,7 +34,8 @@ function hasSuffix(source: string[], suffix: readonly string[]): boolean {
   }
 
   return suffix.every(
-    (segment, index) => source[source.length - suffix.length + index] === segment,
+    (segment, index) =>
+      source[source.length - suffix.length + index] === segment,
   );
 }
 
@@ -72,7 +73,9 @@ function normalizeBackendPathSegments(pathSegments: string[]): string[] {
 function buildUpstreamUrl(request: NextRequest, pathSegments: string[]): URL {
   const upstreamBaseUrl = buildUpstreamBaseUrl();
   const normalizedPathSegments = normalizeBackendPathSegments(pathSegments);
-  const relativePathname = normalizedPathSegments.map(encodeURIComponent).join('/');
+  const relativePathname = normalizedPathSegments
+    .map(encodeURIComponent)
+    .join('/');
   const upstreamUrl = new URL(relativePathname, upstreamBaseUrl);
 
   upstreamUrl.search = request.nextUrl.search;

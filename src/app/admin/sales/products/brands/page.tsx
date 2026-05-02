@@ -184,40 +184,62 @@ const TagManagementPage = () => {
 
   return (
     <div className='container mx-auto px-4 py-6'>
-      <div className='bg-white rounded-lg shadow-md p-6'>
+      <div className='rounded-lg bg-white p-6 shadow-md'>
         {/* Header */}
-        <div className='flex flex-row items-center justify-between mb-4'>
+        <div className='mb-4 flex flex-row items-center justify-between'>
           <div>
             <h1 className='text-2xl font-bold'>Tags Management</h1>
-            <p className='text-gray-600 text-sm'>Manage product tags and categories.</p>
+            <p className='text-sm text-gray-600'>
+              Manage product tags and categories.
+            </p>
           </div>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href='/' className='text-gray-500 hover:text-[#ff786cff]'>Home</BreadcrumbLink>
+                <BreadcrumbLink
+                  href='/'
+                  className='text-gray-500 hover:text-[#ff786cff]'
+                >
+                  Home
+                </BreadcrumbLink>
                 &gt;
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href='/admin' className='text-gray-500 hover:text-[#ff786cff]'>Admin</BreadcrumbLink>
+                <BreadcrumbLink
+                  href='/admin'
+                  className='text-gray-500 hover:text-[#ff786cff]'
+                >
+                  Admin
+                </BreadcrumbLink>
                 &gt;
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href='/admin/sales/products' className='text-gray-500 hover:text-[#ff786cff]'>Products</BreadcrumbLink>
+                <BreadcrumbLink
+                  href='/admin/sales/products'
+                  className='text-gray-500 hover:text-[#ff786cff]'
+                >
+                  Products
+                </BreadcrumbLink>
                 &gt;
               </BreadcrumbItem>
-              <BreadcrumbItem className='text-primary font-semibold'>Tags</BreadcrumbItem>
+              <BreadcrumbItem className='text-primary font-semibold'>
+                Tags
+              </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </div>
 
         {/* Toolbar */}
-        <div className='flex items-center gap-3 mb-4'>
+        <div className='mb-4 flex items-center gap-3'>
           <div className='relative flex-1'>
-            <Search className='absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400' />
+            <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
             <Input
               placeholder='Search tags...'
               value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
               className='pl-10'
             />
           </div>
@@ -251,7 +273,9 @@ const TagManagementPage = () => {
               {tags.map((tag) => (
                 <TableRow key={tag.tagId}>
                   <TableCell className='font-medium'>{tag.name}</TableCell>
-                  <TableCell className='font-mono text-xs text-gray-500'>{tag.slug}</TableCell>
+                  <TableCell className='font-mono text-xs text-gray-500'>
+                    {tag.slug}
+                  </TableCell>
                   <TableCell className='max-w-xs truncate text-sm text-gray-600'>
                     {tag.description ?? '—'}
                   </TableCell>
@@ -262,7 +286,7 @@ const TagManagementPage = () => {
                           className='inline-block h-4 w-4 rounded-full border border-gray-200'
                           style={{ backgroundColor: tag.color }}
                         />
-                        <span className='text-xs font-mono'>{tag.color}</span>
+                        <span className='font-mono text-xs'>{tag.color}</span>
                       </span>
                     ) : (
                       '—'
@@ -270,7 +294,7 @@ const TagManagementPage = () => {
                   </TableCell>
                   <TableCell>
                     <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      className={`rounded-full px-2 py-1 text-xs font-medium ${
                         tag.isActive !== false
                           ? 'bg-green-100 text-green-800'
                           : 'bg-gray-100 text-gray-500'
@@ -282,12 +306,18 @@ const TagManagementPage = () => {
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant='ghost' size='icon' aria-label={`Actions for ${tag.name}`}>
+                        <Button
+                          variant='ghost'
+                          size='icon'
+                          aria-label={`Actions for ${tag.name}`}
+                        >
                           <MoreVertical className='h-4 w-4 text-gray-600' />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align='end'>
-                        <DropdownMenuItem onSelect={() => openEdit(tag)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => openEdit(tag)}>
+                          Edit
+                        </DropdownMenuItem>
                         <DropdownMenuItem
                           className='text-red-500'
                           onSelect={() => setDeleteTarget(tag)}
@@ -305,9 +335,10 @@ const TagManagementPage = () => {
 
         {/* Pagination */}
         {pagination && pagination.totalPages > 1 && (
-          <div className='flex items-center justify-between mt-4 text-sm text-gray-600'>
+          <div className='mt-4 flex items-center justify-between text-sm text-gray-600'>
             <span>
-              Page {pagination.currentPage} of {pagination.totalPages} ({pagination.totalItems} total)
+              Page {pagination.currentPage} of {pagination.totalPages} (
+              {pagination.totalItems} total)
             </span>
             <div className='flex items-center gap-2'>
               <Button
@@ -332,7 +363,10 @@ const TagManagementPage = () => {
       </div>
 
       {/* Create/Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
             <DialogTitle>{editingTag ? 'Edit Tag' : 'Create Tag'}</DialogTitle>
@@ -342,7 +376,9 @@ const TagManagementPage = () => {
               <Label>Name *</Label>
               <Input
                 value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, name: e.target.value }))
+                }
                 placeholder='Tag name'
               />
             </div>
@@ -350,7 +386,9 @@ const TagManagementPage = () => {
               <Label>Description</Label>
               <Input
                 value={form.description}
-                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, description: e.target.value }))
+                }
                 placeholder='Optional description'
               />
             </div>
@@ -358,7 +396,9 @@ const TagManagementPage = () => {
               <Label>Icon</Label>
               <Input
                 value={form.icon}
-                onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, icon: e.target.value }))
+                }
                 placeholder='Icon URL or emoji'
               />
             </div>
@@ -367,13 +407,15 @@ const TagManagementPage = () => {
               <div className='flex items-center gap-2'>
                 <Input
                   value={form.color}
-                  onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, color: e.target.value }))
+                  }
                   placeholder='#hex or color name'
                   className='flex-1'
                 />
                 {form.color && (
                   <span
-                    className='h-8 w-8 rounded-full border border-gray-200 shrink-0'
+                    className='h-8 w-8 shrink-0 rounded-full border border-gray-200'
                     style={{ backgroundColor: form.color }}
                   />
                 )}
@@ -384,13 +426,18 @@ const TagManagementPage = () => {
                 <Label>Active</Label>
                 <Switch
                   checked={form.isActive}
-                  onCheckedChange={(v) => setForm((f) => ({ ...f, isActive: v }))}
+                  onCheckedChange={(v) =>
+                    setForm((f) => ({ ...f, isActive: v }))
+                  }
                 />
               </div>
             )}
           </div>
           <DialogFooter>
-            <Button variant='outline' onClick={() => setDialogOpen(false)}>
+            <Button
+              variant='outline'
+              onClick={() => setDialogOpen(false)}
+            >
               Cancel
             </Button>
             <Button
@@ -398,19 +445,28 @@ const TagManagementPage = () => {
               onClick={handleSave}
               disabled={saving}
             >
-              {saving ? 'Saving...' : editingTag ? 'Save Changes' : 'Create Tag'}
+              {saving
+                ? 'Saving...'
+                : editingTag
+                  ? 'Save Changes'
+                  : 'Create Tag'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Delete Confirmation */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(o) => !o && setDeleteTarget(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Tag</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <strong>{deleteTarget?.name}</strong>? This action cannot be undone.
+              Are you sure you want to delete{' '}
+              <strong>{deleteTarget?.name}</strong>? This action cannot be
+              undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

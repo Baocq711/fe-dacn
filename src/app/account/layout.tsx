@@ -65,4 +65,3 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
 };
 
 export default AccountLayout;
-

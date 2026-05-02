@@ -96,7 +96,10 @@ const ProductPricingForm = () => {
               <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <div className='space-y-1'>
                   <Label>Tax</Label>
-                  <Select value={attribute || undefined} onValueChange={setAttribute}>
+                  <Select
+                    value={attribute || undefined}
+                    onValueChange={setAttribute}
+                  >
                     <SelectTrigger className='h-10 w-full'>
                       <SelectValue placeholder='Select tax mode' />
                     </SelectTrigger>

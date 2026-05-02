@@ -107,7 +107,7 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
             <Input
               type={showPassword ? 'text' : 'password'}
               placeholder='Nhập mật khẩu mới'
-              className='pl-10 pr-10'
+              className='pr-10 pl-10'
               disabled={isSubmitting}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -155,7 +155,8 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
           <li
             className={`flex items-center ${/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? '✓' : '•'} Chứa ký tự đặc biệt
+            {/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? '✓' : '•'} Chứa ký tự
+            đặc biệt
           </li>
         </ul>
 

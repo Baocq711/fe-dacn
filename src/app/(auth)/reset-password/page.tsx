@@ -28,4 +28,3 @@ const ResetPasswordPage = async ({ searchParams }: ResetPasswordPageProps) => {
 };
 
 export default ResetPasswordPage;
-

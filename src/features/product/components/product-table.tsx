@@ -10,15 +10,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import {
-  X,
-  Search,
-  UserIcon,
-  Eye,
-  Star,
-  Check,
-  ArrowUpDown,
-} from 'lucide-react';
+import { X, Search, Star, Check, ArrowUpDown } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useMemo, useState } from 'react';
@@ -30,7 +22,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Plus } from 'lucide-react';
 import { FilterIcon } from 'lucide-react';
@@ -41,9 +32,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
-import { MoreVertical, Edit2Icon, Trash2Icon } from 'lucide-react';
+import { MoreVertical } from 'lucide-react';
 import productsList from '@/lib/mockData/mockProduct';
-import { set } from 'zod';
 
 interface Product {
   id: string;
@@ -53,7 +43,7 @@ interface Product {
   slug: string;
 }
 
-const mockProducts: Product[] = [
+const _mockProducts: Product[] = [
   {
     id: 'prod-0001',
     name: 'Áo thun basic trắng',
@@ -113,16 +103,16 @@ export default function ProductTable() {
 
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
-  const [searchInput, setSearchInput] = useState(search);
+  const [_searchInput, _setSearchInput] = useState(search);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const isLoading = false;
   const [filters, setFilters] = useState({
     query: '',
     status: null as string | null,
   });
-  const [isAddEditDialogOpen, setIsAddEditDialogOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [showProductInfo, setShowProductInfo] = useState(false);
+  const [_isAddEditDialogOpen, _setIsAddEditDialogOpen] = useState(false);
+  const [_name, _setName] = useState('');
+  const [_showProductInfo, _setShowProductInfo] = useState(false);
 
   // const products: Product[] = data?.data?.products ?? [];
   const products = productsList;
@@ -137,7 +127,7 @@ export default function ProductTable() {
         : true;
       return matchesQuery && matchesStatus;
     });
-  }, [filters]);
+  }, [filters.query, filters.status, products]);
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     const [key, dir] = sortBy.split('_');
     const av = (a as any)[key];
@@ -201,10 +191,11 @@ export default function ProductTable() {
     router.push(`/admin/products?${params.toString()}`);
   };
 
-  const [selectedProduct, setSelectedProduct] = useState<number | null>(null);
-  const [openReview, setOpenReview] = useState(false);
+  const [_selectedProduct, setSelectedProduct] = useState<number | null>(null);
+  const [_openReview, _setOpenReview] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-  const handleDelete = (id: string) => {
+  const _handleDelete = (id: string) => {
+    // TODO: call API to delete product, then refresh list
     if (window.confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
       alert(`Đã xóa sản phẩm ${id} (mock)`);
     }

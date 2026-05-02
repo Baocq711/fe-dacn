@@ -78,4 +78,3 @@ const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({
 };
 
 export default GeneralInfoForm;
-

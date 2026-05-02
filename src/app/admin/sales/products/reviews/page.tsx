@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,16 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Check, X, MoreVertical, Eye, Star, FilterIcon, Search, Trash2 } from 'lucide-react';
+import {
+  Check,
+  X,
+  MoreVertical,
+  Eye,
+  Star,
+  FilterIcon,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -34,9 +43,14 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { fetchReviews, moderateReview, deleteReview } from '@/features/product/services/review.service';
+import {
+  fetchReviews,
+  moderateReview,
+  deleteReview,
+} from '@/features/product/services/review.service';
 import type { Review } from '@/features/product/types/review.types';
 import { toast } from 'sonner';
+import Image from 'next/image';
 
 const ProductReviewPage = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -53,7 +67,7 @@ const ProductReviewPage = () => {
 
   const selectedReview = reviews.find((r) => r.reviewId === selectedReviewId);
 
-  const loadReviews = async () => {
+  const loadReviews = useCallback(async () => {
     setLoadingData(true);
     try {
       const params: Record<string, any> = { page: 1, limit: 100 };
@@ -66,9 +80,11 @@ const ProductReviewPage = () => {
     } finally {
       setLoadingData(false);
     }
-  };
+  }, [filters.status]);
 
-  useEffect(() => { loadReviews(); }, [filters.status]);
+  useEffect(() => {
+    loadReviews();
+  }, [filters.status, loadReviews]);
 
   const filteredReviews = reviews.filter((review) => {
     if (!filters.query) return true;
@@ -87,7 +103,11 @@ const ProductReviewPage = () => {
     return 'pending';
   };
 
-  const handleModerate = async (reviewId: string, isApproved: boolean, note?: string) => {
+  const handleModerate = async (
+    reviewId: string,
+    isApproved: boolean,
+    note?: string,
+  ) => {
     try {
       await moderateReview(reviewId, { isApproved, moderationReason: note });
       toast.success(isApproved ? 'Review approved' : 'Review rejected');
@@ -111,8 +131,12 @@ const ProductReviewPage = () => {
 
   const handleBulkModerate = async (isApproved: boolean) => {
     try {
-      await Promise.all(selectedIds.map(id => moderateReview(id, { isApproved })));
-      toast.success(isApproved ? 'Selected reviews approved' : 'Selected reviews rejected');
+      await Promise.all(
+        selectedIds.map((id) => moderateReview(id, { isApproved })),
+      );
+      toast.success(
+        isApproved ? 'Selected reviews approved' : 'Selected reviews rejected',
+      );
       setSelectedIds([]);
       await loadReviews();
     } catch {
@@ -126,14 +150,28 @@ const ProductReviewPage = () => {
         <div className='flex flex-row items-center justify-between px-4'>
           <div className='whitespace-nowrap'>
             <h1 className='p-2 text-2xl font-bold'>Product Review Page</h1>
-            <p className='ml-2 text-gray-600'>This is where you can manage product reviews.</p>
+            <p className='ml-2 text-gray-600'>
+              This is where you can manage product reviews.
+            </p>
           </div>
           <Breadcrumb>
             <BreadcrumbList>
-              <BreadcrumbItem><BreadcrumbLink href='/'>Home &gt;</BreadcrumbLink></BreadcrumbItem>
-              <BreadcrumbItem><BreadcrumbLink href='/admin'>Sales &gt;</BreadcrumbLink></BreadcrumbItem>
-              <BreadcrumbItem><BreadcrumbLink href='/admin/sales/products'>Products &gt;</BreadcrumbLink></BreadcrumbItem>
-              <BreadcrumbItem><BreadcrumbPage className='text-primary font-semibold'>Reviews Management</BreadcrumbPage></BreadcrumbItem>
+              <BreadcrumbItem>
+                <BreadcrumbLink href='/'>Home &gt;</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbItem>
+                <BreadcrumbLink href='/admin'>Sales &gt;</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbItem>
+                <BreadcrumbLink href='/admin/sales/products'>
+                  Products &gt;
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbItem>
+                <BreadcrumbPage className='text-primary font-semibold'>
+                  Reviews Management
+                </BreadcrumbPage>
+              </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </div>
@@ -145,23 +183,47 @@ const ProductReviewPage = () => {
               type='text'
               placeholder='Search reviews...'
               value={filters.query}
-              onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
+              onChange={(e) =>
+                setFilters((f) => ({ ...f, query: e.target.value }))
+              }
               className='w-full px-3 py-2 pl-10 text-sm focus-visible:ring-[#ff786cff]'
             />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant='ghost' size='icon' aria-label='Filter reviews' className='ml-2 rounded-md px-2 py-2'>
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  aria-label='Filter reviews'
+                  className='ml-2 rounded-md px-2 py-2'
+                >
                   <FilterIcon className='h-4 w-4 text-gray-600' />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align='end' className='w-48' onClick={(e) => e.stopPropagation()}>
-                <DropdownMenuItem onClick={() => setFilters((f) => ({ ...f, status: 'approved' }))} className='cursor-pointer'>
+              <DropdownMenuContent
+                align='end'
+                className='w-48'
+                onClick={(e) => e.stopPropagation()}
+              >
+                <DropdownMenuItem
+                  onClick={() =>
+                    setFilters((f) => ({ ...f, status: 'approved' }))
+                  }
+                  className='cursor-pointer'
+                >
                   Approved Reviews
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilters((f) => ({ ...f, status: 'rejected' }))} className='cursor-pointer'>
+                <DropdownMenuItem
+                  onClick={() =>
+                    setFilters((f) => ({ ...f, status: 'rejected' }))
+                  }
+                  className='cursor-pointer'
+                >
                   Rejected Reviews
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilters((f) => ({ ...f, status: null }))} className='cursor-pointer'>
+                <DropdownMenuItem
+                  onClick={() => setFilters((f) => ({ ...f, status: null }))}
+                  className='cursor-pointer'
+                >
                   All Reviews
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -189,117 +251,182 @@ const ProductReviewPage = () => {
           {loadingData ? (
             <p className='py-8 text-center text-gray-500'>Loading reviews...</p>
           ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className='w-px'>
-                  <Checkbox
-                    checked={filteredReviews.length > 0 && filteredReviews.every((r) => selectedIds.includes(r.reviewId))}
-                    onCheckedChange={(checked) =>
-                      setSelectedIds(checked === true ? filteredReviews.map((r) => r.reviewId) : [])
-                    }
-                  />
-                </TableHead>
-                <TableHead>Review ID</TableHead>
-                <TableHead>Product ID</TableHead>
-                <TableHead>User ID</TableHead>
-                <TableHead>Comment</TableHead>
-                <TableHead className='text-center'>Rating</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredReviews.map((review) => (
-                <TableRow key={review.reviewId} className='cursor-pointer hover:bg-gray-100'>
-                  <TableCell>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className='w-px'>
                     <Checkbox
-                      checked={selectedIds.includes(review.reviewId)}
-                      onClick={(e) => e.stopPropagation()}
+                      checked={
+                        filteredReviews.length > 0 &&
+                        filteredReviews.every((r) =>
+                          selectedIds.includes(r.reviewId),
+                        )
+                      }
                       onCheckedChange={(checked) =>
-                        setSelectedIds((prev) =>
-                          checked === true ? [...prev, review.reviewId] : prev.filter((id) => id !== review.reviewId)
+                        setSelectedIds(
+                          checked === true
+                            ? filteredReviews.map((r) => r.reviewId)
+                            : [],
                         )
                       }
                     />
-                  </TableCell>
-                  <TableCell className='font-mono text-xs'>{review.reviewId}</TableCell>
-                  <TableCell className='font-mono text-xs max-w-[120px] truncate'>{review.productId}</TableCell>
-                  <TableCell className='font-mono text-xs max-w-[120px] truncate'>{review.userId}</TableCell>
-                  <TableCell className='max-w-xs truncate'>
-                    <div className='text-muted-foreground text-sm'>{review.comment ?? '—'}</div>
-                    {review.images && review.images.length > 0 && (
-                      <button
-                        type='button'
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedReviewId(review.reviewId);
-                          setModerationNote('');
-                          setOpenReview(true);
-                        }}
-                        className='text-left text-[#ff786cff] hover:underline'
-                      >
-                        View Images ({review.images.length})
-                      </button>
-                    )}
-                  </TableCell>
-                  <TableCell className='text-center'>
-                    <div className='flex justify-center gap-1'>
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Star key={index} className={`h-4 w-4 ${index < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {getStatus(review) === 'pending' ? (
-                      <span className='rounded-xl bg-yellow-100 px-2 py-1 text-xs text-yellow-600'>Pending</span>
-                    ) : getStatus(review) === 'approved' ? (
-                      <span className='rounded-xl bg-green-100 px-2 py-1 text-xs text-green-500'>Approved</span>
-                    ) : (
-                      <span className='rounded-xl bg-red-100 px-2 py-1 text-xs text-red-500'>Rejected</span>
-                    )}
-                  </TableCell>
-                  <TableCell>{review.createdAt ? new Date(review.createdAt).toLocaleDateString() : '—'}</TableCell>
-                  <TableCell>
-                    <div className='flex items-center'>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant='ghost' size='icon' aria-label='Review actions' onClick={(e) => e.stopPropagation()}>
-                            <MoreVertical className='h-4 w-4 text-gray-600' />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align='end' onClick={(e) => e.stopPropagation()}>
-                          <DropdownMenuItem onSelect={() => { setSelectedReviewId(review.reviewId); setModerationNote(''); setOpenReview(true); }}>
-                            <Eye className='mr-1 h-4 w-4 text-gray-400' />
-                            View review
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => handleModerate(review.reviewId, true)} className='text-green-500'>
-                            <Check className='mr-1 h-4 w-4 text-green-400' />
-                            Approve
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => handleModerate(review.reviewId, false)} className='text-red-500'>
-                            <X className='mr-1 h-4 w-4 text-red-400' />
-                            Reject
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => handleDelete(review.reviewId)} className='text-red-600'>
-                            <Trash2 className='mr-1 h-4 w-4' />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+                  </TableHead>
+                  <TableHead>Review ID</TableHead>
+                  <TableHead>Product ID</TableHead>
+                  <TableHead>User ID</TableHead>
+                  <TableHead>Comment</TableHead>
+                  <TableHead className='text-center'>Rating</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredReviews.map((review) => (
+                  <TableRow
+                    key={review.reviewId}
+                    className='cursor-pointer hover:bg-gray-100'
+                  >
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedIds.includes(review.reviewId)}
+                        onClick={(e) => e.stopPropagation()}
+                        onCheckedChange={(checked) =>
+                          setSelectedIds((prev) =>
+                            checked === true
+                              ? [...prev, review.reviewId]
+                              : prev.filter((id) => id !== review.reviewId),
+                          )
+                        }
+                      />
+                    </TableCell>
+                    <TableCell className='font-mono text-xs'>
+                      {review.reviewId}
+                    </TableCell>
+                    <TableCell className='max-w-30 truncate font-mono text-xs'>
+                      {review.productId}
+                    </TableCell>
+                    <TableCell className='max-w-30 truncate font-mono text-xs'>
+                      {review.userId}
+                    </TableCell>
+                    <TableCell className='max-w-xs truncate'>
+                      <div className='text-muted-foreground text-sm'>
+                        {review.comment ?? '—'}
+                      </div>
+                      {review.images && review.images.length > 0 && (
+                        <button
+                          type='button'
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedReviewId(review.reviewId);
+                            setModerationNote('');
+                            setOpenReview(true);
+                          }}
+                          className='text-left text-[#ff786cff] hover:underline'
+                        >
+                          View Images ({review.images.length})
+                        </button>
+                      )}
+                    </TableCell>
+                    <TableCell className='text-center'>
+                      <div className='flex justify-center gap-1'>
+                        {Array.from({ length: 5 }).map((_, index) => (
+                          <Star
+                            key={index}
+                            className={`h-4 w-4 ${index < review.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+                          />
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {getStatus(review) === 'pending' ? (
+                        <span className='rounded-xl bg-yellow-100 px-2 py-1 text-xs text-yellow-600'>
+                          Pending
+                        </span>
+                      ) : getStatus(review) === 'approved' ? (
+                        <span className='rounded-xl bg-green-100 px-2 py-1 text-xs text-green-500'>
+                          Approved
+                        </span>
+                      ) : (
+                        <span className='rounded-xl bg-red-100 px-2 py-1 text-xs text-red-500'>
+                          Rejected
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {review.createdAt
+                        ? new Date(review.createdAt).toLocaleDateString()
+                        : '—'}
+                    </TableCell>
+                    <TableCell>
+                      <div className='flex items-center'>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant='ghost'
+                              size='icon'
+                              aria-label='Review actions'
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <MoreVertical className='h-4 w-4 text-gray-600' />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align='end'
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <DropdownMenuItem
+                              onSelect={() => {
+                                setSelectedReviewId(review.reviewId);
+                                setModerationNote('');
+                                setOpenReview(true);
+                              }}
+                            >
+                              <Eye className='mr-1 h-4 w-4 text-gray-400' />
+                              View review
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() =>
+                                handleModerate(review.reviewId, true)
+                              }
+                              className='text-green-500'
+                            >
+                              <Check className='mr-1 h-4 w-4 text-green-400' />
+                              Approve
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() =>
+                                handleModerate(review.reviewId, false)
+                              }
+                              className='text-red-500'
+                            >
+                              <X className='mr-1 h-4 w-4 text-red-400' />
+                              Reject
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => handleDelete(review.reviewId)}
+                              className='text-red-600'
+                            >
+                              <Trash2 className='mr-1 h-4 w-4' />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </div>
 
         {/* Review Detail Dialog */}
-        <Dialog open={openReview} onOpenChange={setOpenReview}>
-          <DialogContent className='max-h-[90vh] w-[50vw] max-w-[900px] overflow-y-auto'>
+        <Dialog
+          open={openReview}
+          onOpenChange={setOpenReview}
+        >
+          <DialogContent className='max-h-[90vh] w-[50vw] max-w-225 overflow-y-auto'>
             <DialogHeader>
               <DialogTitle className='text-2xl'>Review Detail</DialogTitle>
               <DialogDescription>
@@ -308,42 +435,70 @@ const ProductReviewPage = () => {
             </DialogHeader>
 
             <div className='mt-4 space-y-4'>
-              <div className='grid grid-cols-12 gap-y-3 gap-x-4'>
-                <div className='col-span-3 text-sm font-medium text-gray-600'>Product ID:</div>
-                <div className='col-span-9 text-sm font-mono'>{selectedReview?.productId ?? '—'}</div>
+              <div className='grid grid-cols-12 gap-x-4 gap-y-3'>
+                <div className='col-span-3 text-sm font-medium text-gray-600'>
+                  Product ID:
+                </div>
+                <div className='col-span-9 font-mono text-sm'>
+                  {selectedReview?.productId ?? '—'}
+                </div>
 
-                <div className='col-span-3 text-sm font-medium text-gray-600'>User ID:</div>
-                <div className='col-span-9 text-sm font-mono'>{selectedReview?.userId ?? '—'}</div>
+                <div className='col-span-3 text-sm font-medium text-gray-600'>
+                  User ID:
+                </div>
+                <div className='col-span-9 font-mono text-sm'>
+                  {selectedReview?.userId ?? '—'}
+                </div>
 
-                <div className='col-span-3 text-sm font-medium text-gray-600'>Rating:</div>
+                <div className='col-span-3 text-sm font-medium text-gray-600'>
+                  Rating:
+                </div>
                 <div className='col-span-9'>
                   <div className='flex gap-1'>
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-4 w-4 ${i < (selectedReview?.rating ?? 0) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                      <Star
+                        key={i}
+                        className={`h-4 w-4 ${i < (selectedReview?.rating ?? 0) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+                      />
                     ))}
                   </div>
                 </div>
 
-                <div className='col-span-3 text-sm font-medium text-gray-600'>Status:</div>
+                <div className='col-span-3 text-sm font-medium text-gray-600'>
+                  Status:
+                </div>
                 <div className='col-span-9 text-sm'>
-                  {selectedReview && (
-                    getStatus(selectedReview) === 'approved' ? (
-                      <span className='rounded-xl bg-green-100 px-2 py-1 text-xs text-green-500'>Approved</span>
+                  {selectedReview &&
+                    (getStatus(selectedReview) === 'approved' ? (
+                      <span className='rounded-xl bg-green-100 px-2 py-1 text-xs text-green-500'>
+                        Approved
+                      </span>
                     ) : getStatus(selectedReview) === 'rejected' ? (
-                      <span className='rounded-xl bg-red-100 px-2 py-1 text-xs text-red-500'>Rejected</span>
+                      <span className='rounded-xl bg-red-100 px-2 py-1 text-xs text-red-500'>
+                        Rejected
+                      </span>
                     ) : (
-                      <span className='rounded-xl bg-yellow-100 px-2 py-1 text-xs text-yellow-600'>Pending</span>
-                    )
-                  )}
+                      <span className='rounded-xl bg-yellow-100 px-2 py-1 text-xs text-yellow-600'>
+                        Pending
+                      </span>
+                    ))}
                 </div>
 
-                <div className='col-span-3 text-sm font-medium text-gray-600'>Date:</div>
+                <div className='col-span-3 text-sm font-medium text-gray-600'>
+                  Date:
+                </div>
                 <div className='col-span-9 text-sm'>
-                  {selectedReview?.createdAt ? new Date(selectedReview.createdAt).toLocaleString() : '—'}
+                  {selectedReview?.createdAt
+                    ? new Date(selectedReview.createdAt).toLocaleString()
+                    : '—'}
                 </div>
 
-                <div className='col-span-3 text-sm font-medium text-gray-600'>Comment:</div>
-                <div className='col-span-9 text-sm whitespace-pre-wrap'>{selectedReview?.comment ?? '—'}</div>
+                <div className='col-span-3 text-sm font-medium text-gray-600'>
+                  Comment:
+                </div>
+                <div className='col-span-9 text-sm whitespace-pre-wrap'>
+                  {selectedReview?.comment ?? '—'}
+                </div>
               </div>
 
               {selectedReview?.images && selectedReview.images.length > 0 && (
@@ -351,14 +506,23 @@ const ProductReviewPage = () => {
                   <h3 className='mb-2 text-base font-semibold'>Images</h3>
                   <div className='flex flex-wrap gap-2'>
                     {selectedReview.images.map((img, idx) => (
-                      <img key={idx} src={img} alt={`Review image ${idx + 1}`} className='h-24 w-24 rounded object-cover' />
+                      <Image
+                        key={idx}
+                        src={img}
+                        alt={`Review image ${idx + 1}`}
+                        width={96}
+                        height={96}
+                        className='h-24 w-24 rounded object-cover'
+                      />
                     ))}
                   </div>
                 </div>
               )}
 
               <div>
-                <h3 className='mb-2 text-base font-semibold'>Moderation Notes</h3>
+                <h3 className='mb-2 text-base font-semibold'>
+                  Moderation Notes
+                </h3>
                 <div className='rounded bg-gray-100 p-3'>
                   <Input
                     type='text'
@@ -371,18 +535,37 @@ const ProductReviewPage = () => {
               </div>
             </div>
 
-            <DialogFooter className='flex items-center justify-end gap-3 mt-4'>
-              <Button variant='secondary' onClick={() => setOpenReview(false)}>Close</Button>
+            <DialogFooter className='mt-4 flex items-center justify-end gap-3'>
+              <Button
+                variant='secondary'
+                onClick={() => setOpenReview(false)}
+              >
+                Close
+              </Button>
               <Button
                 className='bg-red-600 text-white hover:bg-red-700'
-                onClick={() => selectedReviewId && handleModerate(selectedReviewId, false, moderationNote || undefined)}
+                onClick={() =>
+                  selectedReviewId &&
+                  handleModerate(
+                    selectedReviewId,
+                    false,
+                    moderationNote || undefined,
+                  )
+                }
               >
                 <X className='mr-1 h-4 w-4 text-white' />
                 Reject
               </Button>
               <Button
                 className='bg-green-600 text-white hover:bg-green-700'
-                onClick={() => selectedReviewId && handleModerate(selectedReviewId, true, moderationNote || undefined)}
+                onClick={() =>
+                  selectedReviewId &&
+                  handleModerate(
+                    selectedReviewId,
+                    true,
+                    moderationNote || undefined,
+                  )
+                }
               >
                 <Check className='mr-1 h-4 w-4 text-white' />
                 Approve

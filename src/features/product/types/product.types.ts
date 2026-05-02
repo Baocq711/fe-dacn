@@ -118,4 +118,3 @@ export interface CreateProductPayload {
 export type UpdateProductPayload = Partial<CreateProductPayload> & {
   isActive?: boolean;
 };
-

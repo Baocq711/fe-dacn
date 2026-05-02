@@ -12,7 +12,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { listRoles, assignRoleToUser } from '@/features/role/services/role.service';
+import {
+  listRoles,
+  assignRoleToUser,
+} from '@/features/role/services/role.service';
 import type { Role } from '@/features/role/types/role.types';
 
 export default function EditUserPage({
@@ -30,7 +33,11 @@ export default function EditUserPage({
   useEffect(() => {
     listRoles({ limit: 100 })
       .then((res) => setRoles(res.roles ?? []))
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load roles'));
+      .catch((err) =>
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to load roles',
+        ),
+      );
   }, []);
 
   const handleSave = async () => {
@@ -51,21 +58,27 @@ export default function EditUserPage({
   };
 
   return (
-    <div className='mt-6 flex gap-6 rounded-lg bg-white px-4 py-6 shadow max-w-lg mx-auto'>
+    <div className='mx-auto mt-6 flex max-w-lg gap-6 rounded-lg bg-white px-4 py-6 shadow'>
       <div className='w-full'>
-        <h1 className='text-2xl font-semibold mb-1'>Assign Role</h1>
-        <p className='text-gray-500 text-sm mb-6'>User ID: {userId}</p>
+        <h1 className='mb-1 text-2xl font-semibold'>Assign Role</h1>
+        <p className='mb-6 text-sm text-gray-500'>User ID: {userId}</p>
 
         <div className='flex flex-col gap-4'>
           <div className='flex flex-col gap-1'>
             <Label>Role</Label>
-            <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
+            <Select
+              value={selectedRoleId}
+              onValueChange={setSelectedRoleId}
+            >
               <SelectTrigger className='h-10'>
                 <SelectValue placeholder='Select a role...' />
               </SelectTrigger>
               <SelectContent>
                 {roles.map((r) => (
-                  <SelectItem key={r.id} value={r.id}>
+                  <SelectItem
+                    key={r.id}
+                    value={r.id}
+                  >
                     {r.name}
                   </SelectItem>
                 ))}
@@ -73,8 +86,11 @@ export default function EditUserPage({
             </Select>
           </div>
 
-          <div className='flex justify-end gap-2 mt-4'>
-            <Button variant='outline' onClick={() => router.push('/admin/users')}>
+          <div className='mt-4 flex justify-end gap-2'>
+            <Button
+              variant='outline'
+              onClick={() => router.push('/admin/users')}
+            >
               Cancel
             </Button>
             <Button

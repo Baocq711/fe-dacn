@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { Plus, Search, MoreVertical, RotateCcw, Trash2 } from 'lucide-react';
 import {
@@ -78,8 +77,6 @@ const EMPTY_FORM: CreatePermissionPayload = {
 };
 
 export default function PermissionsPage() {
-  const router = useRouter();
-
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [pagination, setPagination] = useState<PaginationResponse>({
     currentPage: 1,
@@ -91,7 +88,7 @@ export default function PermissionsPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterResource, setFilterResource] = useState('');
-  const [filterAction, setFilterAction] = useState('');
+  const [filterAction, _setFilterAction] = useState('');
   const [filterActive, setFilterActive] = useState('');
   const [page, setPage] = useState(1);
 
@@ -275,7 +272,7 @@ export default function PermissionsPage() {
 
         {/* Filters */}
         <div className='mb-4 flex flex-wrap gap-3'>
-          <div className='relative min-w-[200px] flex-1'>
+          <div className='relative min-w-50 flex-1'>
             <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
             <Input
               className='pl-9'

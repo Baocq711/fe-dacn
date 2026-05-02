@@ -166,7 +166,9 @@ const AdminOrderDetailsPage = () => {
                 <BreadcrumbLink href='/admin'>Sales &gt;</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href='/admin/sales/orders'>Orders &gt;</BreadcrumbLink>
+                <BreadcrumbLink href='/admin/sales/orders'>
+                  Orders &gt;
+                </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbPage className='text-primary font-semibold'>
@@ -189,7 +191,8 @@ const AdminOrderDetailsPage = () => {
         {currentStep === 'tracking' && <OrderTimeline />}
         {currentStep === 'refunds' && (
           <div className='rounded-lg border p-4 text-sm text-gray-600'>
-            Refund/return data hiện lấy từ order API. Nếu cần thao tác refund riêng, backend cần expose endpoint refund theo order.
+            Refund/return data hiện lấy từ order API. Nếu cần thao tác refund
+            riêng, backend cần expose endpoint refund theo order.
           </div>
         )}
       </div>

@@ -157,7 +157,7 @@ const SidebarAdmin = () => {
     if (roles.includes('accountant')) return sidebarContent[0].accountant;
     if (!isAuthenticated) return sidebarContent[0].admin;
     return [];
-  }, [isAuthenticated, JSON.stringify(roles)]);
+  }, [isAuthenticated, roles]);
 
   // if (!isAuthenticated) {
   //     return (
@@ -196,7 +196,7 @@ const SidebarAdmin = () => {
   }, [pathname, itemsToShow]);
 
   return (
-    <div className='w-full self-start rounded-none bg-transparent pl-2 mt-2 lg:p-6 shadow-none lg:sticky lg:top-24 lg:w-64 lg:rounded-lg lg:bg-white lg:shadow-sm'>
+    <div className='mt-2 w-full self-start rounded-none bg-transparent pl-2 shadow-none lg:sticky lg:top-24 lg:w-64 lg:rounded-lg lg:bg-white lg:p-6 lg:shadow-sm'>
       {roles.length > 0 &&
         configs.map((c) => (
           <h2

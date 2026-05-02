@@ -11,14 +11,21 @@ export async function fetchPromotions(
   return apiRequest<PromotionListResponse>('/promotions', { query: params });
 }
 
-export async function fetchActivePromotions(productId?: string): Promise<Promotion[]> {
-  const res = await apiRequest<{ promotions: Promotion[] }>('/promotions/active', {
-    query: { productId },
-  });
+export async function fetchActivePromotions(
+  productId?: string,
+): Promise<Promotion[]> {
+  const res = await apiRequest<{ promotions: Promotion[] }>(
+    '/promotions/active',
+    {
+      query: { productId },
+    },
+  );
   return res.promotions ?? [];
 }
 
-export async function createPromotion(payload: Partial<Promotion>): Promise<Promotion> {
+export async function createPromotion(
+  payload: Partial<Promotion>,
+): Promise<Promotion> {
   const res = await apiRequest<{ promotion: Promotion }>('/promotions', {
     method: 'POST',
     body: payload,

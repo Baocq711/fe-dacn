@@ -367,7 +367,6 @@ const SettingCustomer = () => {
 
         {/* Communication Preferences */}
         <div className='mt-6 rounded-lg border p-6'>
-
           <h2 className='mb-4 flex items-center gap-2 text-xl font-semibold'>
             <Mail className='h-4 w-4' />
             Communication Preferences
@@ -422,7 +421,6 @@ const SettingCustomer = () => {
         </div>
       </div>
     </div>
-
   );
 };
 

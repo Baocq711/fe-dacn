@@ -76,7 +76,10 @@ function Rating() {
   return (
     <div className='flex items-center gap-0.5 text-amber-400'>
       {[...Array(5)].map((_, index) => (
-        <Star key={index} className='h-3.5 w-3.5 fill-current' />
+        <Star
+          key={index}
+          className='h-3.5 w-3.5 fill-current'
+        />
       ))}
     </div>
   );
@@ -98,13 +101,13 @@ export default function ExploreProducts() {
             <button
               key={category}
               type='button'
-              className={`relative whitespace-nowrap px-2 py-1 transition-colors ${
+              className={`relative px-2 py-1 whitespace-nowrap transition-colors ${
                 active ? 'text-primary' : 'hover:text-gray-900'
               }`}
             >
               {category}
               {active && (
-                <span className='absolute inset-x-1 -bottom-1 h-0.5 rounded-full bg-primary' />
+                <span className='bg-primary absolute inset-x-1 -bottom-1 h-0.5 rounded-full' />
               )}
             </button>
           );
@@ -115,7 +118,7 @@ export default function ExploreProducts() {
         <div className='relative overflow-hidden rounded-xl bg-[#ff7a70] p-5 text-white shadow-sm xl:row-span-2'>
           <div className='relative z-10 flex h-full min-h-[320px] flex-col justify-between'>
             <div>
-              <h3 className='max-w-[180px] text-3xl font-extrabold leading-tight'>
+              <h3 className='max-w-[180px] text-3xl leading-tight font-extrabold'>
                 Top 10 Best Sellers
               </h3>
               <Button
@@ -149,14 +152,14 @@ export default function ExploreProducts() {
           >
             <div className='relative flex min-h-[260px] items-center justify-center bg-gray-50 p-6'>
               {product.badge ? (
-                <span className='absolute left-4 top-4 rounded-full bg-[#ff7a70] px-2.5 py-1 text-xs font-semibold text-white'>
+                <span className='absolute top-4 left-4 rounded-full bg-[#ff7a70] px-2.5 py-1 text-xs font-semibold text-white'>
                   {product.badge}
                 </span>
               ) : null}
               <button
                 type='button'
                 aria-label={`Add ${product.name} to wishlist`}
-                className='absolute right-4 top-4 rounded-full text-gray-400 transition-colors hover:text-primary'
+                className='hover:text-primary absolute top-4 right-4 rounded-full text-gray-400 transition-colors'
               >
                 <Heart className='h-5 w-5' />
               </button>
@@ -193,7 +196,7 @@ export default function ExploreProducts() {
       <div className='mt-8 text-center'>
         <Link
           href='/products'
-          className='inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary/80'
+          className='text-primary hover:text-primary/80 inline-flex items-center gap-2 text-sm font-medium transition-colors'
         >
           See more
           <ArrowRight className='h-4 w-4' />

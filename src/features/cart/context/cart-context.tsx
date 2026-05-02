@@ -37,7 +37,10 @@ export type CartContextValue = {
     variantIdOrQuantity: string | number,
     quantity?: number,
   ) => Promise<void>;
-  removeItem: (cartItemIdOrProductId: string, variantId?: string) => Promise<void>;
+  removeItem: (
+    cartItemIdOrProductId: string,
+    variantId?: string,
+  ) => Promise<void>;
   clearAllItems: () => Promise<void>;
 };
 
@@ -137,7 +140,11 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     ) => {
       const isLegacySignature = typeof variantIdOrQuantity === 'string';
       const target = isLegacySignature
-        ? findByProductAndVariant(items, cartItemIdOrProductId, variantIdOrQuantity)
+        ? findByProductAndVariant(
+            items,
+            cartItemIdOrProductId,
+            variantIdOrQuantity,
+          )
         : items.find((item) => item.cartItemId === cartItemIdOrProductId);
       const nextQuantity = isLegacySignature ? quantity : variantIdOrQuantity;
 

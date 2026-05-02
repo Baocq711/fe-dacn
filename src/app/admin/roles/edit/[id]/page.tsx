@@ -34,9 +34,14 @@ export default function EditRolePage() {
   const router = useRouter();
 
   const [currentStep, setCurrentStep] = useState('general');
-  const [generalInfo, setGeneralInfo] = useState<GeneralInfoValue>(EMPTY_GENERAL);
-  const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>([]);
-  const [permissionNames, setPermissionNames] = useState<Record<string, string>>({});
+  const [generalInfo, setGeneralInfo] =
+    useState<GeneralInfoValue>(EMPTY_GENERAL);
+  const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(
+    [],
+  );
+  const [permissionNames, setPermissionNames] = useState<
+    Record<string, string>
+  >({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -55,7 +60,9 @@ export default function EditRolePage() {
           setSelectedPermissionIds(role.permissions.map((p) => p.id));
         }
       })
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load role'))
+      .catch((err) =>
+        toast.error(err instanceof Error ? err.message : 'Failed to load role'),
+      )
       .finally(() => setLoading(false));
   }, [roleId]);
 
@@ -125,27 +132,30 @@ export default function EditRolePage() {
 
   if (loading) {
     return (
-      <div className='p-6 ml-6 mr-6 mt-6'>
+      <div className='mt-6 mr-6 ml-6 p-6'>
         <p className='text-gray-500'>Loading role...</p>
       </div>
     );
   }
 
   return (
-    <div className='p-6 bg-white rounded-lg shadow-md grid grid-cols-1 md:grid-cols-4 gap-6 mt-6 ml-6 mr-6'>
-      <h1 className='text-2xl font-bold mb-4 md:col-span-4'>Edit Role</h1>
+    <div className='mt-6 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
+      <h1 className='mb-4 text-2xl font-bold md:col-span-4'>Edit Role</h1>
 
-      <div className='flex-1 bg-gray-50 p-4 rounded-lg md:col-span-3'>
+      <div className='flex-1 rounded-lg bg-gray-50 p-4 md:col-span-3'>
         {currentStep === 'general' && (
           <div className='space-y-4'>
-            <h2 className='text-xl font-semibold mb-2'>General Information</h2>
-            <GeneralInfoForm value={generalInfo} onChange={setGeneralInfo} />
+            <h2 className='mb-2 text-xl font-semibold'>General Information</h2>
+            <GeneralInfoForm
+              value={generalInfo}
+              onChange={setGeneralInfo}
+            />
           </div>
         )}
         {currentStep === 'permissions' && (
           <div>
-            <h2 className='text-xl font-semibold mb-2'>Permissions</h2>
-            <p className='text-sm text-muted-foreground mb-4'>
+            <h2 className='mb-2 text-xl font-semibold'>Permissions</h2>
+            <p className='text-muted-foreground mb-4 text-sm'>
               Update permissions for this role.
             </p>
             <PermissionForm
@@ -156,8 +166,8 @@ export default function EditRolePage() {
         )}
         {currentStep === 'review' && (
           <div>
-            <h2 className='text-xl font-semibold mb-2'>Review Details</h2>
-            <p className='text-sm text-muted-foreground mb-4'>
+            <h2 className='mb-2 text-xl font-semibold'>Review Details</h2>
+            <p className='text-muted-foreground mb-4 text-sm'>
               Review your changes before saving.
             </p>
             <ReviewDetails
@@ -172,7 +182,7 @@ export default function EditRolePage() {
           <button
             onClick={handleBack}
             disabled={stepOrder.indexOf(currentStep) === 0}
-            className='px-4 py-2 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors'
+            className='rounded border border-gray-300 px-4 py-2 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40'
           >
             Back
           </button>
@@ -180,14 +190,14 @@ export default function EditRolePage() {
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className='px-4 py-2 rounded bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-50 transition-colors'
+              className='rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-orange-600 disabled:opacity-50'
             >
               {submitting ? 'Saving...' : 'Save Changes'}
             </button>
           ) : (
             <button
               onClick={handleContinue}
-              className='px-4 py-2 rounded bg-[#ff786cff] text-white hover:bg-orange-600 transition-colors'
+              className='rounded bg-[#ff786cff] px-4 py-2 text-white transition-colors hover:bg-orange-600'
             >
               Continue
             </button>

@@ -6,8 +6,7 @@ import DetailForm from '@/features/product/components/detail-form';
 import MediaForm from '@/features/product/components/media-form';
 import NavigatePanel from '@/features/product/components/navigate-panel';
 import ShippingForm from '@/features/product/components/shipping-form';
-import ProductPricingForm from '@/features/product/components/pricing-form';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const steps = [
   { id: 'general', label: 'General Information', completed: true },
@@ -20,17 +19,33 @@ const steps = [
 const AddProductPage = () => {
   const [currentStep, setCurrentStep] = useState<string>('general');
 
-  const sectionRefs: Record<string, React.RefObject<HTMLDivElement | null>> = {
-    general: React.useRef<HTMLDivElement>(null),
-    media: React.useRef<HTMLDivElement>(null),
-    // pricing: React.useRef<HTMLDivElement>(null),
-    shipping: React.useRef<HTMLDivElement>(null),
-    attributes: React.useRef<HTMLDivElement>(null),
-  };
+  const generalRef = useRef<HTMLDivElement | null>(null);
+  const mediaRef = useRef<HTMLDivElement | null>(null);
+  // const pricingRef = useRef<HTMLDivElement | null>(null);
+  const shippingRef = useRef<HTMLDivElement | null>(null);
+  const attributesRef = useRef<HTMLDivElement | null>(null);
 
   const handleStepClick = (stepId: string) => {
     setCurrentStep(stepId);
-    const target = sectionRefs[stepId]?.current;
+    // const target = sectionRefs[stepId]?.current;
+    let target: HTMLDivElement | null = null;
+    switch (stepId) {
+      case 'general':
+        target = generalRef.current;
+        break;
+      case 'media':
+        target = mediaRef.current;
+        break;
+      // case 'pricing':
+      //   target = pricingRef.current;
+      //   break;
+      case 'shipping':
+        target = shippingRef.current;
+        break;
+      case 'attributes':
+        target = attributesRef.current;
+        break;
+    }
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -51,12 +66,32 @@ const AddProductPage = () => {
         threshold: [0, 0.25, 0.5, 0.75, 1],
       },
     );
-    Object.entries(sectionRefs).forEach(([id, ref]) => {
-      if (ref.current) {
-        ref.current.dataset.stepId = id;
-        observer.observe(ref.current);
-      }
-    });
+    // Object.entries(sectionRefs).forEach(([id, ref]) => {
+    //   if (ref.current) {
+    //     ref.current.dataset.stepId = id;
+    //     observer.observe(ref.current);
+    //   }
+    // });
+    if (generalRef.current) {
+      generalRef.current.dataset.stepId = 'general';
+      observer.observe(generalRef.current);
+    }
+    if (mediaRef.current) {
+      mediaRef.current.dataset.stepId = 'media';
+      observer.observe(mediaRef.current);
+    }
+    // if (pricingRef.current) {
+    //   pricingRef.current.dataset.stepId = 'pricing';
+    //   observer.observe(pricingRef.current);
+    // }
+    if (shippingRef.current) {
+      shippingRef.current.dataset.stepId = 'shipping';
+      observer.observe(shippingRef.current);
+    }
+    if (attributesRef.current) {
+      attributesRef.current.dataset.stepId = 'attributes';
+      observer.observe(attributesRef.current);
+    }
     return () => observer.disconnect();
   }, []);
 
@@ -67,7 +102,7 @@ const AddProductPage = () => {
           <div className='space-y-6'>
             <div
               ref={(el) => {
-                sectionRefs.general.current = el;
+                generalRef.current = el;
               }}
               data-step-id='general'
               className='pb-9'
@@ -76,7 +111,7 @@ const AddProductPage = () => {
             </div>
             <div
               ref={(el) => {
-                sectionRefs.media.current = el;
+                mediaRef.current = el;
               }}
               data-step-id='media'
               // className='border-t'
@@ -84,14 +119,14 @@ const AddProductPage = () => {
               <MediaForm />
             </div>
             {/* <div
-              ref={sectionRefs.pricing}
+              ref={pricingRef}
               data-step-id='pricing'
             >
               <ProductPricingForm />
             </div> */}
             <div
               ref={(el) => {
-                sectionRefs.shipping.current = el;
+                shippingRef.current = el;
               }}
               data-step-id='shipping'
             >
@@ -99,7 +134,7 @@ const AddProductPage = () => {
             </div>
             <div
               ref={(el) => {
-                sectionRefs.attributes.current = el;
+                attributesRef.current = el;
               }}
               data-step-id='attributes'
             >
@@ -115,7 +150,7 @@ const AddProductPage = () => {
             </div>
           </div>
         </div>
-        <div className='sticky top-24 w-48 flex-shrink-0 self-start'>
+        <div className='sticky top-24 w-48 shrink-0 self-start'>
           <NavigatePanel
             steps={steps}
             currentStep={currentStep}

@@ -60,4 +60,3 @@ const DepartmentForm = () => {
 };
 
 export default DepartmentForm;
-

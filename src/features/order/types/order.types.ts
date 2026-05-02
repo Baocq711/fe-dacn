@@ -1,6 +1,11 @@
 import type { PaginationResponse } from '@/features/common/types/api.types';
 
-export type PaymentMethod = 'cod' | 'bank_transfer' | 'credit_card' | 'e_wallet' | 'vnpay';
+export type PaymentMethod =
+  | 'cod'
+  | 'bank_transfer'
+  | 'credit_card'
+  | 'e_wallet'
+  | 'vnpay';
 
 export interface ShipmentAddressBody {
   name: string;

@@ -88,9 +88,9 @@ async function readResponseBody(response: Response): Promise<unknown> {
 function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
   return Boolean(
     value &&
-      typeof value === 'object' &&
-      'statusCode' in value &&
-      'message' in value,
+    typeof value === 'object' &&
+    'statusCode' in value &&
+    'message' in value,
   );
 }
 
@@ -142,7 +142,11 @@ export async function apiRequest<T>(
   let requestBody: BodyInit | undefined;
 
   if (body !== undefined && body !== null) {
-    if (body instanceof FormData || body instanceof Blob || typeof body === 'string') {
+    if (
+      body instanceof FormData ||
+      body instanceof Blob ||
+      typeof body === 'string'
+    ) {
       requestBody = body;
     } else {
       requestHeaders.set('content-type', 'application/json');
@@ -185,7 +189,11 @@ export async function apiEnvelope<T>(
   let requestBody: BodyInit | undefined;
 
   if (body !== undefined && body !== null) {
-    if (body instanceof FormData || body instanceof Blob || typeof body === 'string') {
+    if (
+      body instanceof FormData ||
+      body instanceof Blob ||
+      typeof body === 'string'
+    ) {
       requestBody = body;
     } else {
       requestHeaders.set('content-type', 'application/json');

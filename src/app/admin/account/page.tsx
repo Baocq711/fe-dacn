@@ -31,7 +31,9 @@ const AccountPage = () => {
   const [phone, setPhone] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState('');
-  const [avatarPreview, setAvatarPreview] = useState<string>('https://placehold.co/96x96');
+  const [avatarPreview, setAvatarPreview] = useState<string>(
+    'https://placehold.co/96x96',
+  );
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -51,7 +53,11 @@ const AccountPage = () => {
           setAvatarPreview(data.avatarUrl || 'https://placehold.co/96x96');
         }
       })
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load profile'))
+      .catch((err) =>
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to load profile',
+        ),
+      )
       .finally(() => setLoading(false));
   }, []);
 
@@ -105,7 +111,9 @@ const AccountPage = () => {
         toast.success('Profile saved successfully');
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save profile');
+      toast.error(
+        err instanceof Error ? err.message : 'Failed to save profile',
+      );
     } finally {
       setSaving(false);
     }
@@ -152,7 +160,7 @@ const AccountPage = () => {
 
       <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
         <div>
-          <Label className='mb-2 block text-md text-gray-700'>Name</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Name</Label>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -161,12 +169,16 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='mb-2 block text-md text-gray-700'>Email</Label>
-          <Input value={profile?.email ?? ''} readOnly className='bg-gray-50' />
+          <Label className='text-md mb-2 block text-gray-700'>Email</Label>
+          <Input
+            value={profile?.email ?? ''}
+            readOnly
+            className='bg-gray-50'
+          />
         </div>
 
         <div>
-          <Label className='mb-2 block text-md text-gray-700'>Phone</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Phone</Label>
           <Input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -175,7 +187,9 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='mb-2 block text-md text-gray-700'>Date of Birth</Label>
+          <Label className='text-md mb-2 block text-gray-700'>
+            Date of Birth
+          </Label>
           <Input
             type='date'
             value={dateOfBirth}
@@ -184,7 +198,7 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='mb-2 block text-md text-gray-700'>Gender</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Gender</Label>
           <Input
             value={gender}
             onChange={(e) => setGender(e.target.value)}
@@ -193,24 +207,30 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='mb-2 block text-md text-gray-700'>Role</Label>
-          <Input value={profile?.role?.name ?? '—'} readOnly className='bg-gray-50' />
+          <Label className='text-md mb-2 block text-gray-700'>Role</Label>
+          <Input
+            value={profile?.role?.name ?? '—'}
+            readOnly
+            className='bg-gray-50'
+          />
         </div>
 
         <div>
-          <Label className='mb-2 block text-md text-gray-700'>Password</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Password</Label>
           <div className='flex items-center gap-2'>
             <div className='relative flex-1'>
               <Input
                 type={showPassword ? 'text' : 'password'}
-                value={showPassword ? (lastPassword || passwordMask) : passwordMask}
+                value={
+                  showPassword ? lastPassword || passwordMask : passwordMask
+                }
                 readOnly
                 className='pr-10'
               />
               <Button
                 type='button'
                 onClick={() => setShowPassword((prev) => !prev)}
-                className='absolute top-1/2 right-3 bg-transparent -translate-y-1/2 text-gray-400 hover:bg-transparent hover:text-gray-600'
+                className='absolute top-1/2 right-3 -translate-y-1/2 bg-transparent text-gray-400 hover:bg-transparent hover:text-gray-600'
               >
                 {showPassword ? (
                   <EyeOff className='h-5 w-5' />
@@ -233,7 +253,11 @@ const AccountPage = () => {
       </div>
 
       <div className='mt-8 flex justify-end gap-4'>
-        <Button type='button' variant='secondary' onClick={handleCancel}>
+        <Button
+          type='button'
+          variant='secondary'
+          onClick={handleCancel}
+        >
           Cancel
         </Button>
         <Button
@@ -246,7 +270,10 @@ const AccountPage = () => {
         </Button>
       </div>
 
-      <Dialog open={openChangePassword} onOpenChange={setOpenChangePassword}>
+      <Dialog
+        open={openChangePassword}
+        onOpenChange={setOpenChangePassword}
+      >
         <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
           <DialogHeader>
             <DialogTitle>Change Password</DialogTitle>

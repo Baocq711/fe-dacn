@@ -31,7 +31,9 @@ export async function removeWishlist(productIds: string[]): Promise<void> {
   });
 }
 
-export async function addToWishlist(productIds: string | string[]): Promise<boolean> {
+export async function addToWishlist(
+  productIds: string | string[],
+): Promise<boolean> {
   try {
     await addWishlist(normalizeProductIds(productIds));
     return true;

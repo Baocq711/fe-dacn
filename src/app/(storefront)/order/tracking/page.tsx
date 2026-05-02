@@ -119,7 +119,12 @@ const OrderTrackingPage = () => {
         date: formatDateTime(shipment?.dateDelivered),
       },
     ],
-    [order?.createdAt, shipment?.dateDelivered, shipment?.dateShipped, shipment?.estimatedDelivery],
+    [
+      order?.createdAt,
+      shipment?.dateDelivered,
+      shipment?.dateShipped,
+      shipment?.estimatedDelivery,
+    ],
   );
 
   const currentStep = order ? (STATUS_TO_STEP[order.status] ?? 0) : 0;
@@ -189,7 +194,9 @@ const OrderTrackingPage = () => {
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]'>
         <section className='space-y-6'>
           <div className='rounded-xl border bg-white p-5'>
-            <h2 className='text-xl font-semibold text-gray-900'>Tra cứu đơn hàng</h2>
+            <h2 className='text-xl font-semibold text-gray-900'>
+              Tra cứu đơn hàng
+            </h2>
             <div className='mt-4'>
               <label
                 htmlFor='order-number'
@@ -220,7 +227,8 @@ const OrderTrackingPage = () => {
             </Button>
 
             <p className='mt-3 text-sm text-gray-500'>
-              Bạn có thể tìm mã đơn trong email xác nhận hoặc trang đơn hàng của tài khoản.
+              Bạn có thể tìm mã đơn trong email xác nhận hoặc trang đơn hàng của
+              tài khoản.
             </p>
 
             {recaptchaVisible && (
@@ -241,7 +249,9 @@ const OrderTrackingPage = () => {
                   </label>
                 </div>
                 <div className='text-right'>
-                  <p className='text-xs font-semibold text-gray-700'>reCAPTCHA</p>
+                  <p className='text-xs font-semibold text-gray-700'>
+                    reCAPTCHA
+                  </p>
                   <p className='text-[10px] text-gray-500'>Privacy - Terms</p>
                 </div>
               </div>
@@ -249,7 +259,9 @@ const OrderTrackingPage = () => {
 
             {recentLookups.length > 0 && (
               <div className='mt-4'>
-                <p className='mb-2 text-sm font-semibold text-gray-700'>Tra cứu gần đây</p>
+                <p className='mb-2 text-sm font-semibold text-gray-700'>
+                  Tra cứu gần đây
+                </p>
                 <div className='flex flex-wrap gap-2'>
                   {recentLookups.map((lookup) => (
                     <button
@@ -277,7 +289,9 @@ const OrderTrackingPage = () => {
             ) : !order || notFound ? (
               <div className='flex min-h-70 flex-col items-center justify-center text-center'>
                 <PackageSearch className='mb-3 h-10 w-10 text-gray-400' />
-                <p className='text-lg font-medium text-gray-900'>Chưa có dữ liệu đơn hàng</p>
+                <p className='text-lg font-medium text-gray-900'>
+                  Chưa có dữ liệu đơn hàng
+                </p>
                 <p className='mt-1 text-sm text-gray-500'>
                   Nhập mã đơn để tra cứu trạng thái giao hàng.
                 </p>
@@ -302,7 +316,9 @@ const OrderTrackingPage = () => {
 
                 <div className='mt-6 grid grid-cols-1 gap-6 md:grid-cols-2'>
                   <div>
-                    <h4 className='text-lg font-semibold text-gray-900'>Dự kiến giao</h4>
+                    <h4 className='text-lg font-semibold text-gray-900'>
+                      Dự kiến giao
+                    </h4>
                     <div className='mt-2 space-y-2 text-sm text-gray-700'>
                       <p className='flex items-center gap-2'>
                         <CalendarDays className='h-4 w-4 text-[#ff786cff]' />
@@ -316,7 +332,9 @@ const OrderTrackingPage = () => {
                   </div>
 
                   <div>
-                    <h4 className='text-lg font-semibold text-gray-900'>Vận chuyển</h4>
+                    <h4 className='text-lg font-semibold text-gray-900'>
+                      Vận chuyển
+                    </h4>
                     <div className='mt-2 space-y-2 text-sm text-gray-700'>
                       <p className='flex items-center gap-2'>
                         <Truck className='h-4 w-4 text-[#ff786cff]' />
@@ -340,7 +358,9 @@ const OrderTrackingPage = () => {
         </section>
 
         <aside className='h-fit rounded-xl border bg-white p-5'>
-          <h3 className='text-lg font-semibold text-gray-900'>Câu hỏi thường gặp</h3>
+          <h3 className='text-lg font-semibold text-gray-900'>
+            Câu hỏi thường gặp
+          </h3>
           <div className='mt-4 divide-y'>
             {FAQS.map((faq) => (
               <details
@@ -356,8 +376,12 @@ const OrderTrackingPage = () => {
           </div>
 
           <div className='mt-6 border-t pt-5'>
-            <h4 className='text-md font-semibold text-gray-900'>Cần hỗ trợ thêm?</h4>
-            <p className='mt-2 text-sm text-gray-600'>Đội hỗ trợ luôn sẵn sàng giúp bạn.</p>
+            <h4 className='text-md font-semibold text-gray-900'>
+              Cần hỗ trợ thêm?
+            </h4>
+            <p className='mt-2 text-sm text-gray-600'>
+              Đội hỗ trợ luôn sẵn sàng giúp bạn.
+            </p>
             <Button className='mt-3 h-10 w-full bg-[#ff786cff] text-white hover:bg-[#ff786c]/90'>
               Liên hệ hỗ trợ
             </Button>

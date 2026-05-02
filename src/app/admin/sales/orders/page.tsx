@@ -144,11 +144,13 @@ const OrderPreview = ({
               ) : (
                 items.map((item) => (
                   <div
-                    key={item.orderItemId ?? `${item.productId}-${item.variantId}`}
+                    key={
+                      item.orderItemId ?? `${item.productId}-${item.variantId}`
+                    }
                     className='text-sm'
                   >
-                    {item.productName ?? item.variantName ?? 'Sản phẩm'} x{item.quantity} -{' '}
-                    {formatMoney(item.finalPrice)}₫
+                    {item.productName ?? item.variantName ?? 'Sản phẩm'} x
+                    {item.quantity} - {formatMoney(item.finalPrice)}₫
                   </div>
                 ))
               )}
@@ -284,14 +286,18 @@ const AdminOrdersPage = () => {
                   <TableRow
                     key={order.orderId}
                     className='cursor-pointer hover:bg-gray-50'
-                    onClick={() => router.push(`/admin/sales/orders/${order.orderId}`)}
+                    onClick={() =>
+                      router.push(`/admin/sales/orders/${order.orderId}`)
+                    }
                   >
                     <TableCell className='font-mono text-xs'>
                       {order.orderId.slice(0, 8)}...
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className='font-medium'>{order.userId?.slice(0, 8) ?? 'N/A'}</p>
+                        <p className='font-medium'>
+                          {order.userId?.slice(0, 8) ?? 'N/A'}
+                        </p>
                         <p className='text-xs text-gray-500'>User ID</p>
                       </div>
                     </TableCell>
@@ -302,7 +308,8 @@ const AdminOrdersPage = () => {
                     <TableCell>
                       <span
                         className={`rounded-full px-2 py-1 text-xs font-medium ${
-                          STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-800'
+                          STATUS_COLORS[order.status] ??
+                          'bg-gray-100 text-gray-800'
                         }`}
                       >
                         {order.status}
@@ -327,12 +334,16 @@ const AdminOrdersPage = () => {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align='end'>
-                          <DropdownMenuItem onClick={() => setPreviewId(order.orderId)}>
+                          <DropdownMenuItem
+                            onClick={() => setPreviewId(order.orderId)}
+                          >
                             <Eye className='mr-2 h-4 w-4' />
                             Xem nhanh
                           </DropdownMenuItem>
                           {nextStatus && (
-                            <DropdownMenuItem onClick={() => handleUpdateStatus(order)}>
+                            <DropdownMenuItem
+                              onClick={() => handleUpdateStatus(order)}
+                            >
                               {NEXT_STATUS_LABEL[orderStatus]}
                             </DropdownMenuItem>
                           )}

@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -17,17 +16,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   ArrowUpDown,
-  Check,
-  Mail,
-  X,
   MoreVertical,
   Eye,
-  Star,
   FilterIcon,
   Search,
   Plus,
   Edit2Icon,
-  Lock,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -38,7 +32,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useRouter } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -46,7 +39,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
@@ -80,7 +72,7 @@ const VoucherManagementPage = () => {
   const [code, setCode] = useState('');
   const [description, setDescription] = useState('');
   const [type, setType] = useState('percentage');
-  const [discountValue, setDiscountValue] = useState(0);
+  // const [discountValue, setDiscountValue] = useState(0);
   const [amount, setAmount] = useState(0);
   const [validFrom, setValidFrom] = useState('');
   const [validTo, setValidTo] = useState('');
@@ -90,8 +82,8 @@ const VoucherManagementPage = () => {
     status: null as string | null,
   });
   const [promotions, setPromotions] = useState<Promotion[]>([]);
-  const [loadingData, setLoadingData] = useState(true);
-  const router = useRouter();
+  const [_loadingData, setLoadingData] = useState(true);
+  // const router = useRouter();
   const [showVoucherInfo, setShowVoucherInfo] = useState(false);
   const filteredVouchers = useMemo(() => {
     return promotions.filter((promo) => {
@@ -170,7 +162,7 @@ const VoucherManagementPage = () => {
   const [isAddEditDialogOpen, setIsAddEditDialogOpen] = useState(false);
   const [status, setStatus] = useState('active');
   const [autoGenerate, setAutoGenerate] = useState(true);
-  const [name, setName] = useState('');
+  const [name, _setName] = useState('');
   // const [slug, setSlug] = useState('');
   // const generatedSlug = useMemo(() => {
   // return name
@@ -178,16 +170,16 @@ const VoucherManagementPage = () => {
   //     .trim()
   //     .replace(/\s+/g, '-')
   // }, [name])
-  const generatedCode = useMemo(() => {
-    return `VC${Date.now().toString().slice(-6)}`;
-  }, []);
+  const [generatedCode] = useState(
+    () => `VC${Date.now().toString().slice(-6)}`,
+  );
   const [selectedVoucher, setSelectedVoucher] = useState<string | null>(null);
   const selectedVoucherObj =
     selectedVoucher != null
       ? (promotions.find((v) => v.promotionId === selectedVoucher) ?? null)
       : null;
-  const [userSlide, setUserSlide] = useState(0);
-  const [usageSlide, setUsageSlide] = useState(0);
+  const [_userSlide, setUserSlide] = useState(0);
+  const [_usageSlide, setUsageSlide] = useState(0);
   const [minOrder, setMinOrder] = useState(0);
 
   useEffect(() => {
@@ -532,7 +524,7 @@ const VoucherManagementPage = () => {
         open={isAddEditDialogOpen}
         onOpenChange={setIsAddEditDialogOpen}
       >
-        <DialogContent className='max-h-[90vh] w-[50vw] max-w-[900px] overflow-y-auto'>
+        <DialogContent className='max-h-[90vh] w-[50vw] max-w-225 overflow-y-auto'>
           <DialogHeader>
             <DialogTitle>
               {selectedIds.length === 1 ? 'Edit Voucher' : 'Add New Voucher'}
@@ -701,7 +693,7 @@ const VoucherManagementPage = () => {
           }
         }}
       >
-        <DialogContent className='max-h-[90vh] w-[50vw] max-w-[900px] overflow-y-auto'>
+        <DialogContent className='max-h-[90vh] w-[50vw] max-w-225 overflow-y-auto'>
           <DialogHeader>
             <DialogTitle>
               {selectedVoucherObj?.couponCode ||
@@ -834,4 +826,3 @@ const VoucherManagementPage = () => {
 };
 
 export default VoucherManagementPage;
-

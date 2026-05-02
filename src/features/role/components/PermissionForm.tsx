@@ -28,7 +28,9 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
         if (first) setActiveResource(first);
       })
       .catch((err) =>
-        toast.error(err instanceof Error ? err.message : 'Failed to load permissions'),
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to load permissions',
+        ),
       )
       .finally(() => setLoading(false));
   }, []);
@@ -36,7 +38,9 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
   const resources = [...new Set(permissions.map((p) => p.resource))].sort();
 
   const displayed = permissions.filter((p) => {
-    const matchesResource = activeResource ? p.resource === activeResource : true;
+    const matchesResource = activeResource
+      ? p.resource === activeResource
+      : true;
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch = q
       ? p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)
@@ -54,7 +58,9 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
 
   const toggleAll = (checked: boolean) => {
     if (checked) {
-      const newIds = displayed.map((p) => p.id).filter((id) => !value.includes(id));
+      const newIds = displayed
+        .map((p) => p.id)
+        .filter((id) => !value.includes(id));
       onChange([...value, ...newIds]);
     } else {
       const displayedIds = new Set(displayed.map((p) => p.id));
@@ -70,27 +76,33 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
   }
 
   return (
-    <div className='flex flex-col lg:flex-row gap-4 w-full'>
+    <div className='flex w-full flex-col gap-4 lg:flex-row'>
       {/* Resource sidebar */}
-      <div className='lg:w-1/3 w-full rounded-lg bg-white p-6'>
-        <h3 className='text-lg font-medium mb-4 border-b pb-2'>Resource</h3>
+      <div className='w-full rounded-lg bg-white p-6 lg:w-1/3'>
+        <h3 className='mb-4 border-b pb-2 text-lg font-medium'>Resource</h3>
         <div className='flex flex-col space-y-2'>
           {resources.map((resource) => {
-            const count = permissions.filter((p) => p.resource === resource && value.includes(p.id)).length;
-            const total = permissions.filter((p) => p.resource === resource).length;
+            const count = permissions.filter(
+              (p) => p.resource === resource && value.includes(p.id),
+            ).length;
+            const total = permissions.filter(
+              (p) => p.resource === resource,
+            ).length;
             return (
               <button
                 key={resource}
                 type='button'
                 onClick={() => setActiveResource(resource)}
-                className={`text-left w-full px-4 py-2 rounded flex items-center justify-between ${
+                className={`flex w-full items-center justify-between rounded px-4 py-2 text-left ${
                   activeResource === resource
                     ? 'bg-[#ff786cff] text-white'
                     : 'bg-white text-gray-600 hover:bg-gray-100'
                 }`}
               >
                 <span className='capitalize'>{resource}</span>
-                <span className='text-xs opacity-75'>{count}/{total}</span>
+                <span className='text-xs opacity-75'>
+                  {count}/{total}
+                </span>
               </button>
             );
           })}
@@ -98,17 +110,22 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
       </div>
 
       {/* Permissions panel */}
-      <div className='lg:w-2/3 w-full rounded-lg bg-white p-6'>
-        <div className='flex items-center justify-between mb-4 border-b pb-2'>
-          <h3 className='text-lg font-medium capitalize'>{activeResource || 'All'} Permissions</h3>
+      <div className='w-full rounded-lg bg-white p-6 lg:w-2/3'>
+        <div className='mb-4 flex items-center justify-between border-b pb-2'>
+          <h3 className='text-lg font-medium capitalize'>
+            {activeResource || 'All'} Permissions
+          </h3>
           <div className='flex items-center gap-2 text-sm'>
             <span>Select All</span>
-            <Switch checked={allSelected} onCheckedChange={toggleAll} />
+            <Switch
+              checked={allSelected}
+              onCheckedChange={toggleAll}
+            />
           </div>
         </div>
 
         <div className='relative mb-3'>
-          <Search className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4' />
+          <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
           <Input
             className='pl-9'
             placeholder='Search permissions...'
@@ -124,11 +141,11 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
             displayed.map((perm) => (
               <div
                 key={perm.id}
-                className='flex items-center justify-between px-4 py-2 rounded hover:bg-gray-50'
+                className='flex items-center justify-between rounded px-4 py-2 hover:bg-gray-50'
               >
                 <div>
                   <p className='text-sm font-medium'>{perm.name}</p>
-                  <p className='text-xs text-gray-400 font-mono'>{perm.code}</p>
+                  <p className='font-mono text-xs text-gray-400'>{perm.code}</p>
                 </div>
                 <Switch
                   checked={value.includes(perm.id)}

@@ -28,7 +28,11 @@ const WishlistContext = createContext<WishlistContextValue | undefined>(
   undefined,
 );
 
-export const WishlistProvider = ({ children }: { children: React.ReactNode }) => {
+export const WishlistProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
   const [ids, setIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
@@ -99,7 +103,9 @@ export const WishlistProvider = ({ children }: { children: React.ReactNode }) =>
   );
 
   return (
-    <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>
+    <WishlistContext.Provider value={value}>
+      {children}
+    </WishlistContext.Provider>
   );
 };
 

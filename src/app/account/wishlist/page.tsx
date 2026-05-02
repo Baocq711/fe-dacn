@@ -90,7 +90,7 @@ const WishlistPage = () => {
   };
 
   return (
-    <div className='rounded-lg bg-white ml-4 p-6 shadow-md'>
+    <div className='ml-4 rounded-lg bg-white p-6 shadow-md'>
       <h1 className='mb-6 text-2xl font-semibold'>
         Danh sách yêu thích
         {ids.size > 0 && (

@@ -296,7 +296,7 @@ const CheckoutPage = () => {
       if (redirectTimer.current) clearTimeout(redirectTimer.current);
       clearInterval(countdownInterval);
     };
-  }, [confirmOpen, createdOrderId, router]);
+  }, [clearAllItems, confirmOpen, createdOrderId, router]);
 
   if (cartLoading) {
     return (
@@ -540,7 +540,7 @@ const CheckoutPage = () => {
                       <Label
                         key={pm.value}
                         htmlFor={paymentMethodId}
-                        className={`flex cursor-pointer items-center rounded-md border p-4 hover:bg-gray-50 transition-colors ${
+                        className={`flex cursor-pointer items-center rounded-md border p-4 transition-colors hover:bg-gray-50 ${
                           paymentMethod === pm.value
                             ? 'border-primary bg-primary/5'
                             : 'border-gray-200'
@@ -588,7 +588,7 @@ const CheckoutPage = () => {
           </div>
 
           {/* Order Summary Sidebar */}
-          <aside className='order-1 mb-6 h-fit rounded-lg bg-white p-6 shadow lg:order-2 lg:col-span-1 lg:mb-0 lg:sticky lg:top-20'>
+          <aside className='order-1 mb-6 h-fit rounded-lg bg-white p-6 shadow lg:sticky lg:top-20 lg:order-2 lg:col-span-1 lg:mb-0'>
             <h2 className='mb-4 text-xl font-semibold'>Tóm tắt đơn hàng</h2>
             <div className='space-y-2 border-b pb-4'>
               {cartItems.map((item) => (
@@ -658,7 +658,10 @@ const CheckoutPage = () => {
               closeActionRef.current = 'continue-shopping';
               setConfirmOpen(false);
               clearAllItems().catch((err) =>
-                console.error('Error clearing cart before continuing shopping:', err),
+                console.error(
+                  'Error clearing cart before continuing shopping:',
+                  err,
+                ),
               );
               router.push('/products');
             }}
@@ -670,4 +673,3 @@ const CheckoutPage = () => {
 };
 
 export default CheckoutPage;
-

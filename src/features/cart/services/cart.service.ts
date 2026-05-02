@@ -45,7 +45,10 @@ export function getCartItemRecords(
   return cartDetail?.cartItems ?? cartDetail?.items ?? [];
 }
 
-function createFallbackProduct(item: CartItemResponse, variant: Variant): Product {
+function createFallbackProduct(
+  item: CartItemResponse,
+  variant: Variant,
+): Product {
   const productId = variant.productId ?? item.productId ?? variant.variantId;
 
   return {
@@ -150,14 +153,18 @@ export async function fetchHydratedCartById(
   return hydrateCartDetail(cartDetail);
 }
 
-export async function fetchAllCarts(params: {
-  page?: number;
-  limit?: number;
-  order?: 0 | 1;
-  orderBy?: string;
-  search?: string;
-} = {}): Promise<GetAllCartsResponse> {
-  return apiRequest<GetAllCartsResponse>('/carts/management', { query: params });
+export async function fetchAllCarts(
+  params: {
+    page?: number;
+    limit?: number;
+    order?: 0 | 1;
+    orderBy?: string;
+    search?: string;
+  } = {},
+): Promise<GetAllCartsResponse> {
+  return apiRequest<GetAllCartsResponse>('/carts/management', {
+    query: params,
+  });
 }
 
 export async function addToCart(payload: {

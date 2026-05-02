@@ -2,13 +2,7 @@
 
 import Image from 'next/image';
 import * as React from 'react';
-import {
-  CheckCircle2,
-  ChevronDown,
-  Plus,
-  Upload,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, ChevronDown, Plus, Upload, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 const MediaForm = () => {

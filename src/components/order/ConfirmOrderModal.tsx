@@ -50,7 +50,9 @@ export default function ConfirmOrderModal({
         </p>
         <p className='text-center text-sm text-gray-500'>
           Tự động chuyển hướng sau{' '}
-          <span className='font-semibold text-primary'>{redirectCountdown}</span>{' '}
+          <span className='text-primary font-semibold'>
+            {redirectCountdown}
+          </span>{' '}
           giây
         </p>
       </CardHeader>
@@ -113,7 +115,9 @@ export default function ConfirmOrderModal({
                 >
                   <div className='flex items-center'>
                     <Image
-                      src={item.image || 'https://via.placeholder.com/60?text=Item'}
+                      src={
+                        item.image || 'https://via.placeholder.com/60?text=Item'
+                      }
                       alt={item.name}
                       width={64}
                       height={64}

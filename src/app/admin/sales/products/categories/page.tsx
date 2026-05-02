@@ -729,4 +729,3 @@ const CategoriesManagementPage = () => {
 };
 
 export default CategoriesManagementPage;
-

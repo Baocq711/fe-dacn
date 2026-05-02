@@ -16,7 +16,8 @@ import {
 const ShippingForm = () => {
   const [isCategoryCollapsed, setIsCategoryCollapsed] =
     React.useState<boolean>(false);
-  const [hasInternational, setHasInternational] = React.useState<boolean>(false);
+  const [hasInternational, setHasInternational] =
+    React.useState<boolean>(false);
 
   return (
     <form className='flex flex-col gap-4 rounded-lg bg-white p-6'>
@@ -66,28 +67,33 @@ const ShippingForm = () => {
             <div className='mb-2 flex items-center gap-2 self-end'>
               <Checkbox
                 checked={hasInternational}
-                onCheckedChange={(checked) => setHasInternational(checked === true)}
+                onCheckedChange={(checked) =>
+                  setHasInternational(checked === true)
+                }
               />
               <Label className='peer-checked:text-primary'>
                 Have COD shipping
               </Label>
             </div>
           </div>
-          <div className='space-y-1 grid grid-cols-1 gap-4 md:grid-cols-3'>
-            <div className='space-y-1 w-10'>
-              <Label>
-              Dimension
-            </Label>
-
+          <div className='grid grid-cols-1 gap-4 space-y-1 md:grid-cols-3'>
+            <div className='w-10 space-y-1'>
+              <Label>Dimension</Label>
             </div>
             <div className='space-y-1'>
-              <Input type='text' placeholder='Length' className='h-10 w-full' />
+              <Input
+                type='text'
+                placeholder='Length'
+                className='h-10 w-full'
+              />
             </div>
             <div className='space-y-1'>
-              <Input type='text' placeholder='Width' className='h-10 w-full' />
+              <Input
+                type='text'
+                placeholder='Width'
+                className='h-10 w-full'
+              />
             </div>
-            
-            
           </div>
         </div>
       )}

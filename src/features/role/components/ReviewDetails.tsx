@@ -16,14 +16,18 @@ const ReviewDetails: React.FC<ReviewDetailsProps> = ({
   permissionNames = {},
 }) => {
   return (
-    <div className='flex flex-col lg:flex-row gap-6 w-full'>
+    <div className='flex w-full flex-col gap-6 lg:flex-row'>
       {/* General info */}
       <div className='w-full rounded-lg bg-white p-6 lg:w-1/2'>
-        <h2 className='text-lg font-semibold mb-4 border-b pb-2'>General Information</h2>
+        <h2 className='mb-4 border-b pb-2 text-lg font-semibold'>
+          General Information
+        </h2>
         <dl className='space-y-3'>
           <div className='flex justify-between'>
             <dt className='text-sm text-gray-500'>Code</dt>
-            <dd className='text-sm font-mono font-medium'>{general.code || '—'}</dd>
+            <dd className='font-mono text-sm font-medium'>
+              {general.code || '—'}
+            </dd>
           </div>
           <div className='flex justify-between'>
             <dt className='text-sm text-gray-500'>Name</dt>
@@ -31,7 +35,7 @@ const ReviewDetails: React.FC<ReviewDetailsProps> = ({
           </div>
           <div className='flex justify-between'>
             <dt className='text-sm text-gray-500'>Description</dt>
-            <dd className='text-sm text-gray-700 max-w-xs text-right'>
+            <dd className='max-w-xs text-right text-sm text-gray-700'>
               {general.description || '—'}
             </dd>
           </div>
@@ -48,7 +52,7 @@ const ReviewDetails: React.FC<ReviewDetailsProps> = ({
 
       {/* Selected permissions */}
       <div className='w-full rounded-lg bg-white p-6 lg:w-1/2'>
-        <h2 className='text-lg font-semibold mb-4 border-b pb-2'>
+        <h2 className='mb-4 border-b pb-2 text-lg font-semibold'>
           Selected Permissions ({permissionIds.length})
         </h2>
         {permissionIds.length === 0 ? (
@@ -56,7 +60,11 @@ const ReviewDetails: React.FC<ReviewDetailsProps> = ({
         ) : (
           <div className='flex flex-wrap gap-2'>
             {permissionIds.map((id) => (
-              <Badge key={id} variant='outline' className='font-mono text-xs'>
+              <Badge
+                key={id}
+                variant='outline'
+                className='font-mono text-xs'
+              >
                 {permissionNames[id] ?? id}
               </Badge>
             ))}

@@ -62,4 +62,3 @@ const SignInButton = () => {
 
 export { SignInButton };
 export default Header;
-

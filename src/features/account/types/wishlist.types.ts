@@ -26,4 +26,3 @@ export interface WishlistProduct {
 export interface WishlistProductDetailResponse {
   product: WishlistProduct;
 }
-

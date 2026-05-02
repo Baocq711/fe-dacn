@@ -159,4 +159,3 @@ export async function refundPayment(orderId: string): Promise<void> {
     method: 'POST',
   });
 }
-

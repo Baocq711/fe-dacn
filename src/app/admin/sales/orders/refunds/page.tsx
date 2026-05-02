@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpDown, Loader2, Package, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -114,7 +114,7 @@ const RefundPreview = ({
       open={open}
       onOpenChange={onClose}
     >
-      <DialogContent className='max-h-[90vh] w-[50vw] max-w-[900px] overflow-auto'>
+      <DialogContent className='max-h-[90vh] w-[50vw] max-w-225 overflow-auto'>
         <DialogHeader>
           <DialogTitle>Return Order Detail #{orderId.slice(0, 8)}</DialogTitle>
           <DialogDescription>
@@ -256,11 +256,11 @@ const AdminOrdersRefundsPage = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [previewId, setPreviewId] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState('createdAt_desc');
+  const [_sortBy, setSortBy] = useState('createdAt_desc');
   const [filters, setFilters] = useState({ query: '' });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     setLoadingData(true);
     try {
       const params: Record<string, any> = {
@@ -277,11 +277,11 @@ const AdminOrdersRefundsPage = () => {
     } finally {
       setLoadingData(false);
     }
-  };
+  }, [activeTab, page]);
 
   useEffect(() => {
     loadOrders();
-  }, [activeTab, page]);
+  }, [activeTab, loadOrders, page]);
 
   const filteredOrders = orders.filter((order) => {
     if (!filters.query) return true;
@@ -316,7 +316,7 @@ const AdminOrdersRefundsPage = () => {
     <div className='container mx-auto mt-6 rounded-lg bg-white px-4 py-6 shadow'>
       <div className='mb-2 flex flex-col gap-4 p-2 md:flex-row md:items-center md:justify-between'>
         <h1 className='mb-2 text-2xl font-bold'>Refunds Management</h1>
-        <div className='flex-shrink-0'>
+        <div className='shrink-0'>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -452,7 +452,7 @@ const AdminOrdersRefundsPage = () => {
                   <TableCell className='font-mono text-xs'>
                     {order.orderId}
                   </TableCell>
-                  <TableCell className='max-w-[120px] truncate font-mono text-xs'>
+                  <TableCell className='max-w-30 truncate font-mono text-xs'>
                     {order.userId ?? '—'}
                   </TableCell>
                   <TableCell>
@@ -532,4 +532,3 @@ const AdminOrdersRefundsPage = () => {
 };
 
 export default AdminOrdersRefundsPage;
-

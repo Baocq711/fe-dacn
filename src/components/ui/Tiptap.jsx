@@ -1,7 +1,7 @@
-'use client'
+'use client';
 
-import { useEditor, EditorContent } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
+import { useEditor, EditorContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
 
 const Tiptap = () => {
   const editor = useEditor({
@@ -9,9 +9,9 @@ const Tiptap = () => {
     content: '<p>Hello World! 🌎️</p>',
     // Don't render immediately on the server to avoid SSR issues
     immediatelyRender: false,
-  })
+  });
 
-  return <EditorContent editor={editor} />
-}
+  return <EditorContent editor={editor} />;
+};
 
-export default Tiptap
+export default Tiptap;

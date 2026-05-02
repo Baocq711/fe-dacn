@@ -49,7 +49,8 @@ const NavigatePanel = ({
     >
       <div
         className={cn(
-          mobileHorizontal && 'flex min-w-max gap-2 md:min-w-0 md:flex-col md:gap-0 md:space-y-4',
+          mobileHorizontal &&
+            'flex min-w-max gap-2 md:min-w-0 md:flex-col md:gap-0 md:space-y-4',
         )}
       >
         {steps.map((step, index) => {
@@ -80,14 +81,24 @@ const NavigatePanel = ({
               {isFilled ? (
                 <div
                   className={cn(
-                    'flex shrink-0 items-center justify-center rounded-full border-2 border-primary bg-primary',
+                    'border-primary bg-primary flex shrink-0 items-center justify-center rounded-full border-2',
                     mobileHorizontal ? 'h-5 w-5 md:h-6 md:w-6' : 'h-6 w-6',
                   )}
                 >
-                  <Check className={cn('text-white', mobileHorizontal ? 'h-3 w-3 md:h-4 md:w-4' : 'h-4 w-4')} />
+                  <Check
+                    className={cn(
+                      'text-white',
+                      mobileHorizontal ? 'h-3 w-3 md:h-4 md:w-4' : 'h-4 w-4',
+                    )}
+                  />
                 </div>
               ) : (
-                <CircleCheck className={cn('text-gray-400', mobileHorizontal ? 'h-5 w-5 md:h-6 md:w-6' : 'size-6')} />
+                <CircleCheck
+                  className={cn(
+                    'text-gray-400',
+                    mobileHorizontal ? 'h-5 w-5 md:h-6 md:w-6' : 'size-6',
+                  )}
+                />
               )}
               <span className={cn('text-sm', !isActive && 'text-gray-600')}>
                 {step.label}

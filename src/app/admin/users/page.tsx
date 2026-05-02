@@ -46,7 +46,11 @@ import {
 import React, { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { listRoles, listUsersByRole, assignRoleToUser } from '@/features/role/services/role.service';
+import {
+  listRoles,
+  listUsersByRole,
+  assignRoleToUser,
+} from '@/features/role/services/role.service';
 import type { Role, RoleUser } from '@/features/role/types/role.types';
 import type { PaginationResponse } from '@/features/common/types/api.types';
 
@@ -71,7 +75,11 @@ const UserManagementPage = () => {
   useEffect(() => {
     listRoles({ limit: 100 })
       .then((res) => setRoles(res.roles ?? []))
-      .catch((err) => toast.error(err instanceof Error ? err.message : 'Failed to load roles'));
+      .catch((err) =>
+        toast.error(
+          err instanceof Error ? err.message : 'Failed to load roles',
+        ),
+      );
   }, []);
 
   // Load users when role/page/search changes
@@ -131,8 +139,8 @@ const UserManagementPage = () => {
 
   return (
     <div className='container mx-auto px-4 py-6'>
-      <div className='bg-white rounded-lg shadow-md p-6'>
-        <div className='flex flex-row items-center justify-between mb-4'>
+      <div className='rounded-lg bg-white p-6 shadow-md'>
+        <div className='mb-4 flex flex-row items-center justify-between'>
           <div className='flex flex-col'>
             <h1 className='text-2xl font-bold'>User Management</h1>
             <p className='text-gray-600'>View users by role.</p>
@@ -140,31 +148,45 @@ const UserManagementPage = () => {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href='/' className='text-gray-500 hover:text-[#ff786cff]'>
+                <BreadcrumbLink
+                  href='/'
+                  className='text-gray-500 hover:text-[#ff786cff]'
+                >
                   Home
                 </BreadcrumbLink>
                 &gt;
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href='/admin' className='text-gray-500 hover:text-[#ff786cff]'>
+                <BreadcrumbLink
+                  href='/admin'
+                  className='text-gray-500 hover:text-[#ff786cff]'
+                >
                   Admin
                 </BreadcrumbLink>
                 &gt;
               </BreadcrumbItem>
-              <BreadcrumbItem className='text-primary font-semibold'>Users</BreadcrumbItem>
+              <BreadcrumbItem className='text-primary font-semibold'>
+                Users
+              </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </div>
 
         {/* Filters */}
-        <div className='flex items-center gap-3 mb-4'>
-          <Select value={selectedRoleId} onValueChange={handleRoleSelect}>
+        <div className='mb-4 flex items-center gap-3'>
+          <Select
+            value={selectedRoleId}
+            onValueChange={handleRoleSelect}
+          >
             <SelectTrigger className='w-52'>
               <SelectValue placeholder='Select a role...' />
             </SelectTrigger>
             <SelectContent>
               {roles.map((r) => (
-                <SelectItem key={r.id} value={r.id}>
+                <SelectItem
+                  key={r.id}
+                  value={r.id}
+                >
                   {r.name}
                 </SelectItem>
               ))}
@@ -172,7 +194,7 @@ const UserManagementPage = () => {
           </Select>
 
           <div className='relative flex-1'>
-            <Search className='absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400' />
+            <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
             <Input
               type='text'
               placeholder='Search users...'
@@ -186,15 +208,19 @@ const UserManagementPage = () => {
 
         {!selectedRoleId ? (
           <div className='flex flex-col items-center justify-center py-16 text-gray-400'>
-            <UserIcon className='h-12 w-12 mb-3 opacity-40' />
+            <UserIcon className='mb-3 h-12 w-12 opacity-40' />
             <p className='text-lg'>Select a role to view users</p>
           </div>
         ) : loading ? (
-          <div className='py-10 text-center text-gray-500'>Loading users...</div>
+          <div className='py-10 text-center text-gray-500'>
+            Loading users...
+          </div>
         ) : users.length === 0 ? (
           <div className='flex flex-col items-center justify-center py-16 text-gray-400'>
-            <UserIcon className='h-12 w-12 mb-3 opacity-40' />
-            <p className='text-lg'>No users found for role "{selectedRole?.name}"</p>
+            <UserIcon className='mb-3 h-12 w-12 opacity-40' />
+            <p className='text-lg'>
+              No users found for role {'"' + selectedRole?.name + '"'}
+            </p>
           </div>
         ) : (
           <>
@@ -217,7 +243,7 @@ const UserManagementPage = () => {
                           alt={user.name}
                           width={32}
                           height={32}
-                          className='w-8 h-8 rounded-full object-cover'
+                          className='h-8 w-8 rounded-full object-cover'
                           unoptimized
                         />
                         <span>{user.name}</span>
@@ -225,14 +251,18 @@ const UserManagementPage = () => {
                     </TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
-                      <span className='bg-gray-100 text-gray-700 px-2 py-1 rounded-xl text-xs font-medium'>
+                      <span className='rounded-xl bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700'>
                         {selectedRole?.name}
                       </span>
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant='ghost' size='icon' aria-label={`Actions for ${user.name}`}>
+                          <Button
+                            variant='ghost'
+                            size='icon'
+                            aria-label={`Actions for ${user.name}`}
+                          >
                             <MoreVertical className='h-4 w-4 text-gray-600' />
                           </Button>
                         </DropdownMenuTrigger>
@@ -259,9 +289,10 @@ const UserManagementPage = () => {
 
             {/* Pagination */}
             {pagination && pagination.totalPages > 1 && (
-              <div className='flex items-center justify-between mt-4 text-sm text-gray-600'>
+              <div className='mt-4 flex items-center justify-between text-sm text-gray-600'>
                 <span>
-                  Page {pagination.currentPage} of {pagination.totalPages} ({pagination.totalItems} total)
+                  Page {pagination.currentPage} of {pagination.totalPages} (
+                  {pagination.totalItems} total)
                 </span>
                 <div className='flex items-center gap-2'>
                   <Button
@@ -288,7 +319,10 @@ const UserManagementPage = () => {
       </div>
 
       {/* View Profile Dialog */}
-      <Dialog open={!!viewUser} onOpenChange={(o) => !o && setViewUser(null)}>
+      <Dialog
+        open={!!viewUser}
+        onOpenChange={(o) => !o && setViewUser(null)}
+      >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
             <DialogTitle>User Profile</DialogTitle>
@@ -301,12 +335,12 @@ const UserManagementPage = () => {
                   alt={viewUser.name}
                   width={64}
                   height={64}
-                  className='w-16 h-16 rounded-full object-cover'
+                  className='h-16 w-16 rounded-full object-cover'
                   unoptimized
                 />
                 <div>
                   <p className='text-lg font-bold'>{viewUser.name}</p>
-                  <p className='text-gray-500 text-sm'>{viewUser.email}</p>
+                  <p className='text-sm text-gray-500'>{viewUser.email}</p>
                 </div>
               </div>
               <div className='grid grid-cols-2 gap-3 text-sm'>
@@ -317,7 +351,9 @@ const UserManagementPage = () => {
                 {viewUser.assignedAt && (
                   <div>
                     <span className='text-gray-500'>Assigned at</span>
-                    <p className='font-medium'>{new Date(viewUser.assignedAt).toLocaleDateString()}</p>
+                    <p className='font-medium'>
+                      {new Date(viewUser.assignedAt).toLocaleDateString()}
+                    </p>
                   </div>
                 )}
               </div>
@@ -327,7 +363,10 @@ const UserManagementPage = () => {
       </Dialog>
 
       {/* Change Role Dialog */}
-      <Dialog open={!!changeRoleUser} onOpenChange={(o) => !o && setChangeRoleUser(null)}>
+      <Dialog
+        open={!!changeRoleUser}
+        onOpenChange={(o) => !o && setChangeRoleUser(null)}
+      >
         <DialogContent className='sm:max-w-sm'>
           <DialogHeader>
             <DialogTitle>Change Role</DialogTitle>
@@ -336,20 +375,29 @@ const UserManagementPage = () => {
             <p className='text-sm text-gray-600'>
               Assign a new role to <strong>{changeRoleUser?.name}</strong>:
             </p>
-            <Select value={newRoleId} onValueChange={setNewRoleId}>
+            <Select
+              value={newRoleId}
+              onValueChange={setNewRoleId}
+            >
               <SelectTrigger>
                 <SelectValue placeholder='Select role...' />
               </SelectTrigger>
               <SelectContent>
                 {roles.map((r) => (
-                  <SelectItem key={r.id} value={r.id}>
+                  <SelectItem
+                    key={r.id}
+                    value={r.id}
+                  >
                     {r.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <div className='flex justify-end gap-2'>
-              <Button variant='outline' onClick={() => setChangeRoleUser(null)}>
+              <Button
+                variant='outline'
+                onClick={() => setChangeRoleUser(null)}
+              >
                 Cancel
               </Button>
               <Button

@@ -19,13 +19,24 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { fetchAdminDashboardStats, type AdminDashboardStats } from '@/features/admin/services/dashboard.service';
+import {
+  fetchAdminDashboardStats,
+  type AdminDashboardStats,
+} from '@/features/admin/services/dashboard.service';
 
-const ComingSoon = ({ title, subtitle }: { title: string; subtitle: string }) => (
-  <div className="flex flex-col items-center justify-center h-60 gap-2 text-center">
-    <div className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500">Phase 2</div>
-    <p className="text-sm font-semibold text-gray-700">{title}</p>
-    <p className="text-xs text-gray-400">{subtitle}</p>
+const ComingSoon = ({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) => (
+  <div className='flex h-60 flex-col items-center justify-center gap-2 text-center'>
+    <div className='rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500'>
+      Phase 2
+    </div>
+    <p className='text-sm font-semibold text-gray-700'>{title}</p>
+    <p className='text-xs text-gray-400'>{subtitle}</p>
   </div>
 );
 
@@ -89,7 +100,12 @@ const AdminDashboard = () => {
 
         <div className='flex flex-wrap gap-2'>
           {quickActions.map((action) => (
-            <Button key={action.href} asChild size='sm' variant='outline'>
+            <Button
+              key={action.href}
+              asChild
+              size='sm'
+              variant='outline'
+            >
               <Link href={action.href}>{action.label}</Link>
             </Button>
           ))}
@@ -101,15 +117,24 @@ const AdminDashboard = () => {
         {dashboardStats.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.title} className='rounded-xl border border-gray-200 bg-linear-to-br from-white to-sky-50/40 p-4'>
+            <div
+              key={item.title}
+              className='rounded-xl border border-gray-200 bg-linear-to-br from-white to-sky-50/40 p-4'
+            >
               <div className='flex items-center justify-between'>
-                <p className='text-sm font-medium text-gray-500'>{item.title}</p>
+                <p className='text-sm font-medium text-gray-500'>
+                  {item.title}
+                </p>
                 <Icon className='h-5 w-5 text-sky-600' />
               </div>
-              {loading && (item.title === 'Total Orders' || item.title === 'Pending Orders') ? (
+              {loading &&
+              (item.title === 'Total Orders' ||
+                item.title === 'Pending Orders') ? (
                 <Loader2 className='mt-3 h-6 w-6 animate-spin text-gray-400' />
               ) : (
-                <p className='mt-3 text-2xl font-bold text-gray-900'>{item.value}</p>
+                <p className='mt-3 text-2xl font-bold text-gray-900'>
+                  {item.value}
+                </p>
               )}
               <p className={`mt-1 text-xs ${item.trendColor}`}>{item.trend}</p>
             </div>
@@ -121,19 +146,33 @@ const AdminDashboard = () => {
         {/* User Growth Trend — Phase 2 */}
         <div className='rounded-xl border border-gray-200 p-4 xl:col-span-8'>
           <div className='mb-4'>
-            <h2 className='text-base font-semibold text-gray-900'>User Growth Trend</h2>
-            <p className='text-xs text-gray-500'>Active and new users over time</p>
+            <h2 className='text-base font-semibold text-gray-900'>
+              User Growth Trend
+            </h2>
+            <p className='text-xs text-gray-500'>
+              Active and new users over time
+            </p>
           </div>
-          <ComingSoon title="User growth trend not available" subtitle="Requires user registration time-series endpoint" />
+          <ComingSoon
+            title='User growth trend not available'
+            subtitle='Requires user registration time-series endpoint'
+          />
         </div>
 
         {/* Role Coverage — Phase 2 */}
         <div className='rounded-xl border border-gray-200 p-4 xl:col-span-4'>
           <div className='mb-4'>
-            <h2 className='text-base font-semibold text-gray-900'>Role Coverage</h2>
-            <p className='text-xs text-gray-500'>Number of users assigned per role</p>
+            <h2 className='text-base font-semibold text-gray-900'>
+              Role Coverage
+            </h2>
+            <p className='text-xs text-gray-500'>
+              Number of users assigned per role
+            </p>
           </div>
-          <ComingSoon title="Role coverage not available" subtitle="Requires role assignment aggregation endpoint" />
+          <ComingSoon
+            title='Role coverage not available'
+            subtitle='Requires role assignment aggregation endpoint'
+          />
         </div>
       </section>
 
@@ -141,10 +180,16 @@ const AdminDashboard = () => {
       <section className='mt-6 rounded-xl border border-gray-200 p-4'>
         <div className='mb-4 flex items-center justify-between'>
           <div>
-            <h2 className='text-base font-semibold text-gray-900'>Permission Approval Queue</h2>
-            <p className='text-xs text-gray-500'>Recent user access and permission change requests</p>
+            <h2 className='text-base font-semibold text-gray-900'>
+              Permission Approval Queue
+            </h2>
+            <p className='text-xs text-gray-500'>
+              Recent user access and permission change requests
+            </p>
           </div>
-          <div className='rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500'>Phase 2</div>
+          <div className='rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500'>
+            Phase 2
+          </div>
         </div>
 
         <div className='overflow-x-auto'>
@@ -160,8 +205,12 @@ const AdminDashboard = () => {
             </TableHeader>
             <TableBody>
               <TableRow>
-                <TableCell colSpan={5} className='text-center text-sm text-gray-400 py-8'>
-                  Permission request queue — Phase 2 (requires access request management endpoint)
+                <TableCell
+                  colSpan={5}
+                  className='py-8 text-center text-sm text-gray-400'
+                >
+                  Permission request queue — Phase 2 (requires access request
+                  management endpoint)
                 </TableCell>
               </TableRow>
             </TableBody>

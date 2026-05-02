@@ -103,66 +103,68 @@ const HeaderAdmin = () => {
 
                 return (
                   <>
-              <Link
-                href={item.href}
-                className={`text-sm font-medium transition-colors hover:text-gray-900 ${
-                  isItemActive ? 'text-primary' : 'text-gray-600'
-                }`}
-              >
-                {item.label}
-              </Link>
-              {item.hasSubmenu && (
-                <>
-                  <button
-                    type='button'
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setCollapsed((prev) => {
-                        const isOpen = !!prev[item.label];
-                        // If already open, close it. Otherwise open this and close others.
-                        return isOpen ? {} : { [item.label]: true };
-                      });
-                    }}
-                    aria-expanded={!!collapsed[item.label]}
-                    aria-label={
-                      collapsed[item.label]
-                        ? `Collapse ${item.label}`
-                        : `Expand ${item.label}`
-                    }
-                    className='p-1'
-                  >
-                    <ChevronDown
-                      className={`h-5 w-5 transition-transform ${
-                        collapsed[item.label] ? 'rotate-180' : ''
+                    <Link
+                      href={item.href}
+                      className={`text-sm font-medium transition-colors hover:text-gray-900 ${
+                        isItemActive ? 'text-primary' : 'text-gray-600'
                       }`}
-                    />
-                  </button>
-                  {collapsed[item.label] && (
-                    <div className='absolute top-full left-0 z-50 mt-2 w-48 rounded-md border bg-white shadow-lg'>
-                      {item.submenu?.map((subItem) => (
-                        (() => {
-                          const isSubItemActive = isPathActive(subItem.href);
-
-                          return (
-                        <Link
-                          key={subItem.label}
-                          href={subItem.href}
-                          className={`block px-4 py-2 text-sm hover:bg-gray-100 ${
-                            isSubItemActive
-                              ? 'bg-primary/10 font-medium text-primary'
-                              : 'text-gray-600'
-                          }`}
+                    >
+                      {item.label}
+                    </Link>
+                    {item.hasSubmenu && (
+                      <>
+                        <button
+                          type='button'
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setCollapsed((prev) => {
+                              const isOpen = !!prev[item.label];
+                              // If already open, close it. Otherwise open this and close others.
+                              return isOpen ? {} : { [item.label]: true };
+                            });
+                          }}
+                          aria-expanded={!!collapsed[item.label]}
+                          aria-label={
+                            collapsed[item.label]
+                              ? `Collapse ${item.label}`
+                              : `Expand ${item.label}`
+                          }
+                          className='p-1'
                         >
-                          {subItem.label}
-                        </Link>
-                          );
-                        })()
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
+                          <ChevronDown
+                            className={`h-5 w-5 transition-transform ${
+                              collapsed[item.label] ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                        {collapsed[item.label] && (
+                          <div className='absolute top-full left-0 z-50 mt-2 w-48 rounded-md border bg-white shadow-lg'>
+                            {item.submenu?.map((subItem) =>
+                              (() => {
+                                const isSubItemActive = isPathActive(
+                                  subItem.href,
+                                );
+
+                                return (
+                                  <Link
+                                    key={subItem.label}
+                                    href={subItem.href}
+                                    className={`block px-4 py-2 text-sm hover:bg-gray-100 ${
+                                      isSubItemActive
+                                        ? 'bg-primary/10 text-primary font-medium'
+                                        : 'text-gray-600'
+                                    }`}
+                                  >
+                                    {subItem.label}
+                                  </Link>
+                                );
+                              })(),
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
                   </>
                 );
               })()}

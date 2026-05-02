@@ -41,7 +41,9 @@ export async function fetchVariantById(
   variantId: string,
 ): Promise<Variant | null> {
   try {
-    const res = await apiRequest<{ variant: Variant }>(`/variants/id/${variantId}`);
+    const res = await apiRequest<{ variant: Variant }>(
+      `/variants/id/${variantId}`,
+    );
     return res.variant ?? null;
   } catch {
     return null;
