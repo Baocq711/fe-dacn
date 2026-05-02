@@ -124,6 +124,12 @@
   }
 }
 
+@layer utilities {
+  .h-100 {
+    height: 100px;
+  }
+}
+
 /* Rich Text Editor (Quill) overrides — scoped to .rte-wrapper */
 .rte-wrapper .ql-container {
   min-height: var(--rte-min-height, 300px);

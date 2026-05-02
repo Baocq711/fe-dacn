@@ -88,6 +88,7 @@ const CheckoutPage = () => {
     cartId,
     loading: cartLoading,
     clearAllItems,
+    selectedKeys,
   } = useCart();
 
   // ─── Saved addresses ───
@@ -172,8 +173,17 @@ const CheckoutPage = () => {
   // ─── Shipping fee ───
   const shippingFee = districtCode && wardCode ? 30000 : 0;
 
+  const keyFor = (item: CartUIItem) =>
+    `${item.product.productId}-${item.variant.variantId}`;
+
+  const checkoutItems = React.useMemo(() => {
+    if (!selectedKeys || selectedKeys.length === 0) return cartItems;
+    const selectedSet = new Set(selectedKeys);
+    return cartItems.filter((i) => selectedSet.has(keyFor(i)));
+  }, [cartItems, selectedKeys]);
+
   // ─── Subtotal ───
-  const subtotal = cartItems.reduce(
+  const displayedSubtotal = checkoutItems.reduce(
     (sum, i) => sum + i.variant.price * i.quantity,
     0,
   );
@@ -213,7 +223,7 @@ const CheckoutPage = () => {
     wardCode &&
     detail.trim() &&
     agreedTerms &&
-    cartItems.length > 0 &&
+    checkoutItems.length > 0 &&
     !isSubmitting;
 
   const selectedPaymentMethodLabel =
@@ -227,7 +237,7 @@ const CheckoutPage = () => {
     try {
       const response = await createOrder({
         cartId,
-        orderItems: cartItems.map((i) => ({
+        orderItems: checkoutItems.map((i) => ({
           variantId: i.variant.variantId,
           quantity: i.quantity,
         })),
@@ -313,6 +323,22 @@ const CheckoutPage = () => {
       <main className='container mx-auto px-4 py-8'>
         <div className='py-20 text-center'>
           <p className='text-gray-600'>Không có sản phẩm để thanh toán.</p>
+          <Button
+            className='mt-4'
+            onClick={() => router.push('/products')}
+          >
+            Tiếp tục mua sắm
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  if (checkoutItems.length === 0) {
+    return (
+      <main className='container mx-auto px-4 py-8'>
+        <div className='py-20 text-center'>
+          <p className='text-gray-600'>Bạn chưa chọn sản phẩm để thanh toán.</p>
           <Button
             className='mt-4'
             onClick={() => router.push('/products')}
@@ -591,7 +617,7 @@ const CheckoutPage = () => {
           <aside className='order-1 mb-6 h-fit rounded-lg bg-white p-6 shadow lg:sticky lg:top-20 lg:order-2 lg:col-span-1 lg:mb-0'>
             <h2 className='mb-4 text-xl font-semibold'>Tóm tắt đơn hàng</h2>
             <div className='space-y-2 border-b pb-4'>
-              {cartItems.map((item) => (
+              {checkoutItems.map((item) => (
                 <CheckoutItemRow
                   key={item.variant.variantId}
                   item={item}
@@ -601,7 +627,7 @@ const CheckoutPage = () => {
             <div className='mt-3 flex flex-col gap-2 text-sm text-gray-600'>
               <div className='flex justify-between'>
                 <span>Tạm tính</span>
-                <span>{subtotal.toLocaleString('vi-VN')}₫</span>
+                <span>{displayedSubtotal.toLocaleString('vi-VN')}₫</span>
               </div>
               <div className='flex justify-between'>
                 <span>Phí vận chuyển</span>
@@ -616,7 +642,7 @@ const CheckoutPage = () => {
               <div className='flex justify-between font-semibold text-gray-900'>
                 <span>Tổng cộng</span>
                 <span className='text-red-500'>
-                  {(subtotal + shippingFee).toLocaleString('vi-VN')}₫
+                  {(displayedSubtotal + shippingFee).toLocaleString('vi-VN')}₫
                 </span>
               </div>
             </div>
@@ -636,13 +662,13 @@ const CheckoutPage = () => {
             customerName={name.trim()}
             paymentMethodLabel={selectedPaymentMethodLabel}
             orderDate={new Date().toLocaleString('vi-VN')}
-            items={cartItems.map((item) => ({
+            items={checkoutItems.map((item) => ({
               name: item.product.name,
               quantity: item.quantity,
               price: item.variant.price,
               image: item.variant.images[0] || item.product.images[0] || '',
             }))}
-            totalAmount={subtotal + shippingFee}
+            totalAmount={displayedSubtotal + shippingFee}
             redirectCountdown={redirectCountdown}
             onViewOrder={() => {
               if (redirectTimer.current) clearTimeout(redirectTimer.current);

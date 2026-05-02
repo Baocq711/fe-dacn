@@ -11,6 +11,7 @@ import { Copy, Check, Loader2, Tag } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchActivePromotions } from '@/features/product/services/promotion.service';
 import type { Promotion } from '@/features/product/types/promotion.types';
+import { Button } from '../ui/button';
 
 type TabValue = 'ALL' | 'active' | 'expired';
 
@@ -146,7 +147,7 @@ const VouchersCustomer = () => {
                         <span className='font-mono text-sm font-semibold tracking-wider text-orange-700'>
                           {promo.couponCode}
                         </span>
-                        <button
+                        <Button
                           onClick={() => handleCopy(promo.couponCode!)}
                           className='ml-2 text-orange-500 hover:text-orange-700'
                           aria-label='Sao chép mã'
@@ -156,7 +157,7 @@ const VouchersCustomer = () => {
                           ) : (
                             <Copy className='h-4 w-4' />
                           )}
-                        </button>
+                        </Button>
                       </div>
                     </CardFooter>
                   )}

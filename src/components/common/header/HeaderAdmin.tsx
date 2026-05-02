@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Bell, ChevronDown } from 'lucide-react';
+import { Search, Bell, ChevronDown, LogOut, User2Icon } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -113,7 +113,7 @@ const HeaderAdmin = () => {
                     </Link>
                     {item.hasSubmenu && (
                       <>
-                        <button
+                        <Button
                           type='button'
                           onClick={(e) => {
                             e.preventDefault();
@@ -130,14 +130,14 @@ const HeaderAdmin = () => {
                               ? `Collapse ${item.label}`
                               : `Expand ${item.label}`
                           }
-                          className='p-1'
+                          className='border-none bg-transparent p-1 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                         >
                           <ChevronDown
                             className={`h-5 w-5 transition-transform ${
                               collapsed[item.label] ? 'rotate-180' : ''
                             }`}
                           />
-                        </button>
+                        </Button>
                         {collapsed[item.label] && (
                           <div className='absolute top-full left-0 z-50 mt-2 w-48 rounded-md border bg-white shadow-lg'>
                             {item.submenu?.map((subItem) =>
@@ -215,17 +215,21 @@ const HeaderAdmin = () => {
                 className='w-48'
               >
                 <DropdownMenuItem asChild>
-                  <Link href='/account/profile'>My Profile</Link>
+                  <Link href='/admin/account'>
+                    <User2Icon className='mr-2 h-4 w-4' />
+                    My Profile
+                  </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
+                {/* <DropdownMenuItem asChild>
                   <Link href='/account/orders'>My Orders</Link>
-                </DropdownMenuItem>
+                </DropdownMenuItem> */}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className='cursor-pointer text-red-500'
+                  className='relative cursor-pointer text-red-500'
                   onClick={handleSignOut}
                 >
                   Sign out
+                  <LogOut className='h-4 w-4' />
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -234,6 +238,7 @@ const HeaderAdmin = () => {
               <Button
                 variant='outline'
                 size='sm'
+                className='relative'
               >
                 Sign in
               </Button>

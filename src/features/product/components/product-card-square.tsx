@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import type { Product } from '../types/product.types';
 import { useWishlist } from '@/features/account/context/wishlist-context';
+import { Button } from '@/components/ui/button';
+import VariantQuickAddDialog from '@/features/product/components/variant-quick-add-dialog';
 
 interface ProductCardProps {
   product: Product;
@@ -43,7 +45,7 @@ const ProductCardSquare = ({ product }: ProductCardProps) => {
           />
 
           {/* Favorite button */}
-          <button
+          <Button
             type='button'
             aria-pressed={favorite}
             onClick={(e) => {
@@ -58,17 +60,27 @@ const ProductCardSquare = ({ product }: ProductCardProps) => {
                 favorite ? 'fill-primary text-primary' : 'text-gray-400'
               }`}
             />
-          </button>
+          </Button>
         </div>
 
         {/* Info */}
-        <div className='p-4'>
-          <h3 className='group-hover:text-primary line-clamp-2 text-sm font-medium text-gray-900'>
-            {product.name}
-          </h3>
-          <p className='text-primary mt-2 text-lg font-semibold'>
-            {formatPrice(displayPrice)}
-          </p>
+        <div className='mt-3 flex flex-col justify-between p-3'>
+          <h3 className='text-sm font-medium text-gray-900'>{product.name}</h3>
+          <div className='mt-1 flex flex-row items-center justify-between gap-2'>
+            <p className='text-primary text-lg font-semibold'>
+              {formatPrice(displayPrice)}
+            </p>
+
+            <VariantQuickAddDialog
+              product={product}
+              buttonProps={{
+                variant: 'ghost',
+                size: 'sm',
+                className:
+                  'inline-flex items-center gap-2 px-0 font-medium text-[#FF786CFF] hover:bg-transparent hover:underline',
+              }}
+            />
+          </div>
         </div>
       </div>
     </Link>

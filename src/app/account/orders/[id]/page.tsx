@@ -6,6 +6,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import ProgressBar from '@/components/order/ProgressBar';
 import {
   cancelOrder,
@@ -310,14 +321,38 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
 
       {order.status === 'pending' && (
         <div className='flex justify-end'>
-          <Button
-            variant='outline'
-            className='text-red-600 hover:text-red-700'
-            onClick={handleCancelOrder}
-            disabled={cancelling}
-          >
-            {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant='outline'
+                className='text-red-600 hover:text-red-700'
+                disabled={cancelling}
+              >
+                {cancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent size='sm'>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Xác nhận hủy đơn hàng?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Bạn có chắc chắn muốn hủy đơn này không? Hành động này không
+                  thể hoàn tác.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={cancelling}>
+                  Đóng
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  className='bg-red-600 text-white hover:bg-red-700'
+                  onClick={handleCancelOrder}
+                  disabled={cancelling}
+                >
+                  {cancelling ? 'Đang hủy...' : 'Xác nhận hủy'}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       )}
     </div>

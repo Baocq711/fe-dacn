@@ -77,6 +77,11 @@ const sidebarContent: SidebarSections[] = [
         icon: <Ticket className='h-4 w-4' />,
       },
       {
+        name: 'Rewards Management',
+        href: '/admin/sales/rewards',
+        icon: <Star className='h-4 w-4' />,
+      },
+      {
         name: 'Product Management',
         href: '/admin/sales/products',
         producttabs: [

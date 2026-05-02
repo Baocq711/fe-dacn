@@ -11,7 +11,7 @@ import { useCart } from '@/features/cart/context/cart-context';
 import type { CartUIItem } from '@/features/cart/types/cart.types';
 
 function itemKey(item: CartUIItem) {
-  return `${item.product.productId}:${item.variant.variantId}`;
+  return `${item.product.productId}-${item.variant.variantId}`;
 }
 
 const CartItemRow = ({
@@ -100,30 +100,32 @@ const CartItemRow = ({
 
 const CartPage = () => {
   const router = useRouter();
-  const { items, loading, updateQuantity, removeItem } = useCart();
+  const {
+    items,
+    loading,
+    updateQuantity,
+    removeItem,
+    selectedKeys,
+    setSelectedKeys,
+    toggleSelected,
+  } = useCart();
 
-  const [selected, setSelected] = React.useState<Set<string>>(new Set());
+  const selectedSet = React.useMemo(
+    () => new Set(selectedKeys),
+    [selectedKeys],
+  );
 
-  const isSelectAll = items.length > 0 && selected.size === items.length;
+  const isSelectAll = items.length > 0 && selectedKeys.length === items.length;
 
   const handleToggleSelectAll = () => {
     if (isSelectAll) {
-      setSelected(new Set());
+      setSelectedKeys([]);
     } else {
-      setSelected(new Set(items.map((it) => itemKey(it))));
+      setSelectedKeys(items.map((it) => itemKey(it)));
     }
   };
 
-  const toggleItem = (key: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  };
-
-  const selectedItems = items.filter((i) => selected.has(itemKey(i)));
+  const selectedItems = items.filter((i) => selectedSet.has(itemKey(i)));
   const selectedTotal = selectedItems.reduce(
     (sum, i) => sum + i.variant.price * i.quantity,
     0,
@@ -171,18 +173,13 @@ const CartPage = () => {
                 <CartItemRow
                   key={key}
                   item={item}
-                  selected={selected.has(key)}
-                  onToggle={() => toggleItem(key)}
+                  selected={selectedSet.has(key)}
+                  onToggle={() => toggleSelected(key)}
                   onUpdateQuantity={(qty) =>
                     updateQuantity(item.cartItemId, qty)
                   }
                   onRemove={() => {
                     removeItem(item.cartItemId);
-                    setSelected((prev) => {
-                      const next = new Set(prev);
-                      next.delete(key);
-                      return next;
-                    });
                   }}
                 />
               );
@@ -206,7 +203,7 @@ const CartPage = () => {
             <div className='mt-4 border-t pt-4'>
               <Button
                 className='w-full'
-                disabled={selected.size === 0}
+                disabled={selectedKeys.length === 0}
                 onClick={() => {
                   router.push('/checkout');
                 }}
