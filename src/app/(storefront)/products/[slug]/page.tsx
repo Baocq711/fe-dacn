@@ -37,6 +37,7 @@ import {
   fetchReviewStats,
 } from '@/features/product/services/review.service';
 import WishlistButton from '@/features/product/components/wishlist-button';
+import VirtualTryOnTrigger from '@/features/product/components/VirtualTryOnTrigger';
 import { useCart } from '@/features/cart/context/cart-context';
 import { toast } from 'sonner';
 
@@ -131,6 +132,11 @@ const ProductDetailPage = ({
       variants.find((v) => v.variantId === selectedVariantId) ?? variants[0],
     [variants, selectedVariantId],
   );
+
+  const clothImageUrl =
+    (selectedVariant?.images ?? [])[selectedImageIdx] ??
+    product?.images?.[0] ??
+    '';
 
   const displayPrice = selectedVariant?.price ?? product?.basePrice ?? 0;
 
@@ -317,6 +323,14 @@ const ProductDetailPage = ({
                   className='absolute top-4 right-4'
                 />
               )}
+              {product && (
+                <VirtualTryOnTrigger
+                  variant='icon'
+                  productName={product.name}
+                  clothImageUrl={clothImageUrl}
+                  slug={slug}
+                />
+              )}
             </Card>
           </div>
         </div>
@@ -405,32 +419,40 @@ const ProductDetailPage = ({
           </div>
 
           {/* Action buttons */}
-          <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
-            <Button
-              variant='outline'
-              className='border-primary text-primary hover:bg-primary/5 h-12 flex-1 rounded-full'
-              onClick={() => {
-                if (!product || !selectedVariant) return;
-                addItem(
-                  product.productId,
-                  selectedVariant.variantId,
-                  quantity,
-                  product,
-                  selectedVariant,
-                );
-                toast.success('Đã thêm vào giỏ hàng', {
-                  position: 'bottom-left',
-                });
-              }}
-            >
-              Add to cart
-            </Button>
-            <Button
-              className='h-12 flex-1 rounded-full'
-              onClick={() => router.push('/checkout')}
-            >
-              Buy now
-            </Button>
+          <div className='mt-8 flex flex-col gap-3'>
+            <VirtualTryOnTrigger
+              variant='button'
+              productName={product.name}
+              clothImageUrl={clothImageUrl}
+              slug={slug}
+            />
+            <div className='flex flex-col gap-3 sm:flex-row'>
+              <Button
+                variant='outline'
+                className='border-primary text-primary hover:bg-primary/5 h-12 flex-1 rounded-full'
+                onClick={() => {
+                  if (!product || !selectedVariant) return;
+                  addItem(
+                    product.productId,
+                    selectedVariant.variantId,
+                    quantity,
+                    product,
+                    selectedVariant,
+                  );
+                  toast.success('Đã thêm vào giỏ hàng', {
+                    position: 'bottom-left',
+                  });
+                }}
+              >
+                Add to cart
+              </Button>
+              <Button
+                className='h-12 flex-1 rounded-full'
+                onClick={() => router.push('/checkout')}
+              >
+                Buy now
+              </Button>
+            </div>
           </div>
         </div>
       </div>

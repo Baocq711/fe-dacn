@@ -168,7 +168,7 @@ const MediaForm = () => {
                     {gallery.map((image, index) => (
                       <div
                         key={index}
-                        className='group relative aspect-square h-24 w-24 flex-shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50'
+                        className='group relative aspect-square h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50'
                       >
                         <Image
                           src={image}
@@ -198,7 +198,7 @@ const MediaForm = () => {
                       <button
                         type='button'
                         onClick={() => galleryInputRef.current?.click()}
-                        className='flex aspect-square h-24 w-24 flex-shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 transition hover:border-gray-400 hover:bg-gray-50'
+                        className='flex aspect-square h-24 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 transition hover:border-gray-400 hover:bg-gray-50'
                       >
                         <Plus className='h-6 w-6 text-gray-400' />
                       </button>
