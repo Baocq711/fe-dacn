@@ -94,7 +94,7 @@ const AdminDashboard = () => {
         <div>
           <h1 className='text-2xl font-bold text-gray-900'>Admin Dashboard</h1>
           <p className='mt-1 text-sm text-gray-500'>
-            Overview of user management and permission governance.
+            Tổng quan về hoạt động và hiệu suất của hệ thống
           </p>
         </div>
 
@@ -147,10 +147,10 @@ const AdminDashboard = () => {
         <div className='rounded-xl border border-gray-200 p-4 xl:col-span-8'>
           <div className='mb-4'>
             <h2 className='text-base font-semibold text-gray-900'>
-              User Growth Trend
+              Xu hướng tăng trưởng người dùng
             </h2>
             <p className='text-xs text-gray-500'>
-              Active and new users over time
+              Số lượng người dùng đăng ký theo thời gian
             </p>
           </div>
           <ComingSoon
@@ -163,10 +163,10 @@ const AdminDashboard = () => {
         <div className='rounded-xl border border-gray-200 p-4 xl:col-span-4'>
           <div className='mb-4'>
             <h2 className='text-base font-semibold text-gray-900'>
-              Role Coverage
+              Người dùng đã được phân vai trò
             </h2>
             <p className='text-xs text-gray-500'>
-              Number of users assigned per role
+              Số lượng người dùng theo từng vai trò
             </p>
           </div>
           <ComingSoon
@@ -181,10 +181,10 @@ const AdminDashboard = () => {
         <div className='mb-4 flex items-center justify-between'>
           <div>
             <h2 className='text-base font-semibold text-gray-900'>
-              Permission Approval Queue
+              Hàng đợi phê duyệt quyền
             </h2>
             <p className='text-xs text-gray-500'>
-              Recent user access and permission change requests
+              Các yêu cầu truy cập và thay đổi quyền gần đây
             </p>
           </div>
           <div className='rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500'>
@@ -196,11 +196,11 @@ const AdminDashboard = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Request ID</TableHead>
-                <TableHead>Requested Permission</TableHead>
-                <TableHead>Requester</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead className='text-right'>Priority</TableHead>
+                <TableHead>ID Yêu Cầu</TableHead>
+                <TableHead>Quyền Được Yêu Cầu</TableHead>
+                <TableHead>Người Yêu Cầu</TableHead>
+                <TableHead>Vai Trò</TableHead>
+                <TableHead className='text-right'>Ưu Tiên</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -209,7 +209,7 @@ const AdminDashboard = () => {
                   colSpan={5}
                   className='py-8 text-center text-sm text-gray-400'
                 >
-                  Permission request queue — Phase 2 (requires access request
+                  Hàng đợi yêu cầu quyền — Phase 2 (requires access request
                   management endpoint)
                 </TableCell>
               </TableRow>

@@ -24,7 +24,7 @@ const DescriptionProduct = () => {
   return (
     <form className='flex h-auto'>
       <RichTextEditor
-        className='h-auto w-full whitespace-pre-line'
+        className='h-full w-full whitespace-pre-line'
         value={description}
       />
     </form>

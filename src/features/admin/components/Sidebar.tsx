@@ -46,12 +46,12 @@ const sidebarContent: SidebarSections[] = [
   {
     admin: [
       {
-        name: 'Role Management',
+        name: 'Quản lí vai trò',
         href: '/admin/roles',
         icon: <Settings className='h-4 w-4' />,
       },
       {
-        name: 'User Management',
+        name: 'Quản lí người dùng',
         href: '/admin/users',
         icon: <Users className='h-4 w-4' />,
       },
@@ -63,52 +63,50 @@ const sidebarContent: SidebarSections[] = [
         icon: <Gauge className='h-4 w-4' />,
       },
       {
-        name: 'Order Management',
+        name: 'Quản lí đơn hàng',
         href: '/admin/sales/orders',
         ordertabs: [
           // { name: 'All Orders', href: '/admin/sales/orders/all' },
-          { name: 'Refunds Management', href: '/admin/sales/orders/refunds' },
+          { name: 'Quản lí hoàn tiền', href: '/admin/sales/orders/refunds' },
         ],
         icon: <ShoppingCart className='h-4 w-4' />,
       },
       {
-        name: 'Voucher Management',
+        name: 'Quản lí voucher',
         href: '/admin/sales/vouchers',
         icon: <Ticket className='h-4 w-4' />,
       },
       {
-        name: 'Rewards Management',
+        name: 'Quản lí điểm thưởng',
         href: '/admin/sales/rewards',
         icon: <Star className='h-4 w-4' />,
       },
       {
-        name: 'Product Management',
+        name: 'Quản lí sản phẩm',
         href: '/admin/sales/products',
         producttabs: [
           {
-            name: 'Review Management',
+            name: 'Quản lí đánh giá',
             href: '/admin/sales/products/reviews',
             icon: <Star className='h-4 w-4' />,
           },
           {
-            name: 'Category Management',
+            name: 'Quản lí danh mục',
             href: '/admin/sales/products/categories',
             icon: <Tags className='h-4 w-4' />,
           },
           {
-            name: 'Tag Management',
-            href: '/admin/sales/products/brands',
+            name: 'Quản lí tag',
+            href: '/admin/sales/products/tag',
             icon: <Award className='h-4 w-4' />,
           },
         ],
         icon: <Package className='h-4 w-4' />,
       },
+      { name: 'Thống kê sản phẩm', href: '/admin/sales/products/statistics' },
+      { name: 'Thống kê doanh thu', href: '/admin/sales/revenue' },
     ],
-    accountant: [
-      { name: 'Product Statistics', href: '/admin/sales/products/statistics' },
-      { name: 'Revenue Statistics', href: '/admin/sales/revenue' },
-      { name: 'Invoice Management', href: '/accountant/invoices' },
-    ],
+    accountant: [{ name: 'Quản lí hóa đơn', href: '/accountant/invoices' }],
   },
 ];
 

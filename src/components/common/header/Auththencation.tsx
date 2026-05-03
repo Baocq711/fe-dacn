@@ -7,7 +7,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buttonVariants } from '@/components/ui/button';
-import { ChevronDown } from 'lucide-react';
+import {
+  ChevronDown,
+  Heart,
+  LogOutIcon,
+  Receipt,
+  User2Icon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { getOptionalSessionUser } from '@/lib/auth/session-user';
 import { SignInButton } from '@/components/common/header/Header';
@@ -54,20 +60,39 @@ const HeaderAuth = async () => {
         className='z-51 w-48'
       >
         <DropdownMenuItem asChild>
-          <Link href='/account'>My Profile</Link>
+          <Link
+            href='/account'
+            className='flex items-center gap-2'
+          >
+            <User2Icon className='h-4 w-4 text-gray-500' />
+            <span>Hồ sơ của tôi</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href='/account/orders'>My Orders</Link>
+          <Link
+            href='/account/orders'
+            className='flex items-center gap-2'
+          >
+            <Receipt className='h-4 w-4 text-gray-500' />
+            <span>Đơn hàng của tôi</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href='/account/wishlist'>Wishlist</Link>
+          <Link
+            href='/account/wishlist'
+            className='flex items-center gap-2'
+          >
+            <Heart className='h-4 w-4 text-gray-500' />
+            <span>Danh sách yêu thích</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className='cursor-pointer text-red-500'
           onClick={handleSignOut}
         >
-          Sign out
+          <LogOutIcon className='h-4 w-4 text-red-500' />
+          Đăng xuất
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

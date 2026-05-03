@@ -114,12 +114,12 @@ export default function AddRolePage() {
 
   return (
     <div className='mt-6 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
-      <h1 className='mb-4 text-2xl font-bold md:col-span-4'>Create New Role</h1>
+      <h1 className='mb-4 text-2xl font-bold md:col-span-4'>Tạo Vai Trò Mới</h1>
 
       <div className='flex-1 rounded-lg bg-gray-50 p-4 md:col-span-3'>
         {currentStep === 'general' && (
           <div className='space-y-4'>
-            <h2 className='mb-2 text-xl font-semibold'>General Information</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Thông Tin Tổng Quát</h2>
             <GeneralInfoForm
               value={generalInfo}
               onChange={setGeneralInfo}
@@ -128,7 +128,7 @@ export default function AddRolePage() {
         )}
         {currentStep === 'permissions' && (
           <div>
-            <h2 className='mb-2 text-xl font-semibold'>Permissions</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Quyền</h2>
             <p className='text-muted-foreground mb-4 text-sm'>
               Select permissions to assign to this role.
             </p>
@@ -140,9 +140,9 @@ export default function AddRolePage() {
         )}
         {currentStep === 'review' && (
           <div>
-            <h2 className='mb-2 text-xl font-semibold'>Review Details</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Xem lại Chi tiết</h2>
             <p className='text-muted-foreground mb-4 text-sm'>
-              Review the role details before creating.
+              Xem lại các thay đổi trước khi tạo.
             </p>
             <ReviewDetails
               general={generalInfo}
@@ -158,7 +158,7 @@ export default function AddRolePage() {
             disabled={stepOrder.indexOf(currentStep) === 0}
             className='rounded border border-gray-300 px-4 py-2 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40'
           >
-            Back
+            Quay lại
           </button>
           {isLastStep ? (
             <button
@@ -166,14 +166,14 @@ export default function AddRolePage() {
               disabled={submitting}
               className='rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-orange-600 disabled:opacity-50'
             >
-              {submitting ? 'Creating...' : 'Create Role'}
+              {submitting ? 'Đang tạo...' : 'Tạo Vai Trò'}
             </button>
           ) : (
             <button
               onClick={handleContinue}
               className='rounded bg-[#ff786cff] px-4 py-2 text-white transition-colors hover:bg-orange-600'
             >
-              Continue
+              Tiếp theo
             </button>
           )}
         </div>

@@ -90,7 +90,7 @@ export default function ExploreProducts() {
     <section className='mx-auto max-w-6xl px-4 py-8'>
       <div className='mb-6 text-center'>
         <h2 className='text-2xl font-bold tracking-tight text-gray-900 md:text-3xl'>
-          Explore New Products
+          Khám phá sản phẩm mới
         </h2>
       </div>
 

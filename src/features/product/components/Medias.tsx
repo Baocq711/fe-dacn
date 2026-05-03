@@ -106,14 +106,14 @@ const MediasManagement = () => {
                 onClick={handleRemoveThumbnail}
                 className='rounded border border-white px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10'
               >
-                Remove
+                Xóa
               </button>
               <button
                 type='button'
                 onClick={() => thumbnailInputRef.current?.click()}
                 className='rounded border border-white px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10'
               >
-                Change Image
+                Thay đổi
               </button>
             </div>
           </div>
@@ -132,7 +132,7 @@ const MediasManagement = () => {
             <div className='flex items-center gap-2'>
               <label className='text-sm font-medium'>Album</label>
               <span className='text-xs text-gray-500'>
-                {gallery.length} / 10 images
+                {gallery.length} / 10 hình
               </span>
             </div>
           </div>

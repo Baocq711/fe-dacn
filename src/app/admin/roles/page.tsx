@@ -3,7 +3,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Plus, Search, MoreVertical, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  MoreVertical,
+  RotateCcw,
+  Trash2,
+  MoveRight,
+} from 'lucide-react';
 import {
   Table,
   TableHeader,
@@ -156,9 +163,9 @@ export default function RoleManagementPage() {
         {/* Header */}
         <div className='mb-6 flex items-start justify-between'>
           <div>
-            <h1 className='text-2xl font-bold'>Role Management</h1>
+            <h1 className='text-2xl font-bold'>Quản Lí Vai Trò</h1>
             <p className='text-gray-600'>
-              Manage user roles and their associated permissions.
+              Quản lý vai trò người dùng và các quyền liên quan.
             </p>
           </div>
           <Breadcrumb>
@@ -182,7 +189,7 @@ export default function RoleManagementPage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>Roles</BreadcrumbPage>
+                <BreadcrumbPage>Quản Lí Vai Trò</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -230,14 +237,14 @@ export default function RoleManagementPage() {
               <SelectValue placeholder='Status' />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value='_all'>All</SelectItem>
-              <SelectItem value='true'>Active</SelectItem>
-              <SelectItem value='false'>Inactive</SelectItem>
+              <SelectItem value='_all'>Tất cả</SelectItem>
+              <SelectItem value='true'>Hoạt động</SelectItem>
+              <SelectItem value='false'>Không hoạt động</SelectItem>
             </SelectContent>
           </Select>
           <Button onClick={() => router.push('/admin/roles/create')}>
             <Plus className='mr-2 h-4 w-4' />
-            Add Role
+            Thêm Vai Trò
           </Button>
         </div>
 
@@ -246,11 +253,11 @@ export default function RoleManagementPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Permissions</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Mã</TableHead>
+                <TableHead>Tên</TableHead>
+                <TableHead>Mô tả</TableHead>
+                <TableHead>Quyền</TableHead>
+                <TableHead>Trạng thái</TableHead>
                 <TableHead className='w-12' />
               </TableRow>
             </TableHeader>
@@ -261,7 +268,7 @@ export default function RoleManagementPage() {
                     colSpan={6}
                     className='py-12 text-center text-gray-500'
                   >
-                    Loading...
+                    Đang tải...
                   </TableCell>
                 </TableRow>
               ) : roles.length === 0 ? (
@@ -270,7 +277,7 @@ export default function RoleManagementPage() {
                     colSpan={6}
                     className='py-12 text-center text-gray-400'
                   >
-                    No roles found.
+                    Không tìm thấy vai trò nào.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -293,7 +300,7 @@ export default function RoleManagementPage() {
                     </TableCell>
                     <TableCell>
                       <Badge variant={role.isActive ? 'default' : 'secondary'}>
-                        {role.isActive ? 'Active' : 'Inactive'}
+                        {role.isActive ? 'Hoạt động' : 'Không hoạt động'}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -312,7 +319,7 @@ export default function RoleManagementPage() {
                               onClick={() => handleRestore(role)}
                             >
                               <RotateCcw className='mr-2 h-4 w-4' />
-                              Restore
+                              Khôi phục
                             </DropdownMenuItem>
                           ) : (
                             <>
@@ -321,14 +328,14 @@ export default function RoleManagementPage() {
                                   router.push(`/admin/roles/edit/${role.id}`)
                                 }
                               >
-                                Edit
+                                Sửa
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className='text-red-600'
                                 onClick={() => openDelete(role)}
                               >
                                 <Trash2 className='mr-2 h-4 w-4' />
-                                Delete
+                                Xóa
                               </DropdownMenuItem>
                             </>
                           )}
@@ -346,7 +353,7 @@ export default function RoleManagementPage() {
         {pagination.totalPages > 1 && (
           <div className='mt-4 flex items-center justify-between'>
             <p className='text-sm text-gray-500'>
-              {pagination.totalItems} role
+              {pagination.totalItems} vai trò
               {pagination.totalItems !== 1 ? 's' : ''} total
             </p>
             <div className='flex gap-2'>
@@ -367,7 +374,7 @@ export default function RoleManagementPage() {
                 disabled={page >= pagination.totalPages}
                 onClick={() => setPage((p) => p + 1)}
               >
-                Next
+                <MoveRight className='h-4 w-4' />
               </Button>
             </div>
           </div>
@@ -381,20 +388,20 @@ export default function RoleManagementPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Role?</AlertDialogTitle>
+            <AlertDialogTitle>Xóa Vai Trò?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will soft-delete <strong>{deleteTarget?.name}</strong>. You
-              can restore it later.
+              Việc xóa vai trò <strong>{deleteTarget?.name}</strong> sẽ chỉ là
+              xóa tạm thời. Bạn có thể khôi phục nó sau này.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>Hủy</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
               className='bg-red-600 hover:bg-red-700'
             >
-              {deleting ? 'Deleting...' : 'Delete'}
+              {deleting ? 'Đang xóa...' : 'Xóa'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

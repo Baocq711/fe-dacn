@@ -118,19 +118,19 @@ const FilterPanelCustomer = () => {
     <div className='space-y-1 rounded-lg border border-gray-100 bg-white p-4'>
       {/* Header */}
       <div className='mb-3 flex items-center justify-between border-b border-gray-100 pb-3'>
-        <h6 className='text-sm font-semibold text-gray-900'>Filters</h6>
+        <h6 className='text-sm font-semibold text-gray-900'>Bộ lọc</h6>
         <button
           className='hover:text-primary text-xs text-gray-400 transition-colors'
           onClick={handleClearAll}
         >
-          Clear all
+          Xóa tất cả
         </button>
       </div>
 
       {/* Category Filter */}
       <div className='py-3'>
         <div className='mb-2 flex items-center justify-between'>
-          <h6 className='text-sm font-medium text-gray-900'>Category</h6>
+          <h6 className='text-sm font-medium text-gray-900'>Danh mục</h6>
           <SectionToggle
             collapsed={isCategoryCollapsed}
             onToggle={() => setIsCategoryCollapsed(!isCategoryCollapsed)}
@@ -169,7 +169,7 @@ const FilterPanelCustomer = () => {
       {/* Price Range */}
       <div className='border-t border-gray-100 py-3'>
         <div className='mb-2 flex items-center justify-between'>
-          <h6 className='text-sm font-medium text-gray-900'>Price Range</h6>
+          <h6 className='text-sm font-medium text-gray-900'>Khoảng giá</h6>
           <SectionToggle
             collapsed={isPriceRangeCollapsed}
             onToggle={() => setIsPriceRangeCollapsed(!isPriceRangeCollapsed)}

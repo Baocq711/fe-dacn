@@ -8,12 +8,12 @@ import WishlistHeaderIcon from '@/components/common/header/WishlistHeaderIcon';
 import HeaderNavigation from '@/components/common/header/HeaderNavigation';
 
 const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'Best sellers', href: '/best-sellers' },
-  { label: 'New releases', href: '/new-releases' },
-  { label: 'Our Products', href: '/products' },
-  { label: 'Promotions', href: 'account/vouchers' },
-  { label: 'Contact Us', href: '/contact' },
+  { label: 'Trang chủ', href: '/' },
+  { label: 'Bán chạy', href: '/best-sellers' },
+  { label: 'Mới nhất', href: '/new-releases' },
+  { label: 'Sản phẩm', href: '/products' },
+  { label: 'Khuyến mãi', href: 'account/vouchers' },
+  { label: 'Liên hệ', href: '/contact' },
 ];
 
 const Header = () => {
@@ -52,9 +52,9 @@ const SignInButton = () => {
       <Button
         variant='outline'
         size='sm'
-        className='w-19'
+        className='w-auto'
       >
-        Sign in
+        Đăng nhập
       </Button>
     </Link>
   );

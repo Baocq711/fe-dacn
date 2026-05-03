@@ -16,7 +16,7 @@ const ShippingDetails = () => {
     <div className='flex flex-col gap-4'>
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <div className='space-y-1'>
-          <Label>Weight</Label>
+          <Label>Khối lượng</Label>
           <Input
             type='number'
             className='h-10 w-full'
@@ -24,7 +24,7 @@ const ShippingDetails = () => {
           />
         </div>
         <div className='space-y-1'>
-          <Label>Unit</Label>
+          <Label>Đơn vị</Label>
           <Select defaultValue='kg'>
             <SelectTrigger className='h-10 w-full'>
               <SelectValue placeholder='Select unit' />
@@ -42,24 +42,22 @@ const ShippingDetails = () => {
             checked={hasCOD}
             onCheckedChange={(checked) => setHasCOD(checked === true)}
           />
-          <Label className='peer-checked:text-primary'>Have COD shipping</Label>
+          <Label className='peer-checked:text-primary'>Có vận chuyển COD</Label>
         </div>
       </div>
       <div className='grid grid-cols-1 gap-4 space-y-1 md:grid-cols-3'>
-        <div className='w-10 space-y-1'>
-          <Label>Dimension</Label>
-        </div>
+        <Label>Kích thước</Label>
         <div className='space-y-1'>
           <Input
             type='text'
-            placeholder='Length'
+            placeholder='Chiều dài'
             className='h-10 w-full'
           />
         </div>
         <div className='space-y-1'>
           <Input
             type='text'
-            placeholder='Width'
+            placeholder='Chiều rộng'
             className='h-10 w-full'
           />
         </div>

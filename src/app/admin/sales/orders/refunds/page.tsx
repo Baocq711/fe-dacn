@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpDown, Loader2, Package, Eye } from 'lucide-react';
+import { ArrowUpDown, Loader2, Package, Eye, MoveRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -116,9 +116,10 @@ const RefundPreview = ({
     >
       <DialogContent className='max-h-[90vh] w-[50vw] max-w-225 overflow-auto'>
         <DialogHeader>
-          <DialogTitle>Return Order Detail #{orderId.slice(0, 8)}</DialogTitle>
+          <DialogTitle>Chi tiết hoàn hàng #{orderId.slice(0, 8)}</DialogTitle>
           <DialogDescription>
-            Review and manage this return/refund request.
+            Xem xét chi tiết yêu cầu hoàn hàng và cập nhật trạng thái hoặc xử lý
+            hoàn tiền.
           </DialogDescription>
         </DialogHeader>
         {loading ? (
@@ -129,39 +130,41 @@ const RefundPreview = ({
           <div className='space-y-4 rounded-2xl p-4'>
             <div className='grid grid-cols-1 gap-4 text-sm md:grid-cols-2'>
               <p>
-                <span className='font-medium text-gray-600'>Order ID:</span>{' '}
+                <span className='font-medium text-gray-600'>Mã đơn hàng:</span>{' '}
                 {order.orderId}
               </p>
               <p>
-                <span className='font-medium text-gray-600'>User ID:</span>{' '}
+                <span className='font-medium text-gray-600'>Người dùng:</span>{' '}
                 {order.userId ?? '—'}
               </p>
               <p>
-                <span className='font-medium text-gray-600'>Date:</span>{' '}
+                <span className='font-medium text-gray-600'>Ngày tạo:</span>{' '}
                 {order.createdAt
                   ? new Date(order.createdAt).toLocaleString()
                   : '—'}
               </p>
               <p>
-                <span className='font-medium text-gray-600'>Amount:</span>{' '}
+                <span className='font-medium text-gray-600'>Tổng số tiền:</span>{' '}
                 {order.finalAmount?.toLocaleString('vi-VN') ?? '—'}₫
               </p>
               <p>
-                <span className='font-medium text-gray-600'>Payment:</span>{' '}
+                <span className='font-medium text-gray-600'>
+                  Phương thức thanh toán:
+                </span>{' '}
                 {order.paymentMethod ?? '—'}
               </p>
               <p>
                 <span className='font-medium text-gray-600'>
-                  Payment Status:
+                  Trạng thái thanh toán:
                 </span>{' '}
                 {order.paymentStatus ?? '—'}
               </p>
               <p>
-                <span className='font-medium text-gray-600'>Note:</span>{' '}
+                <span className='font-medium text-gray-600'>Ghi chú:</span>{' '}
                 {order.note ?? '—'}
               </p>
               <div className='flex items-center gap-2'>
-                <span className='font-medium text-gray-600'>Status:</span>
+                <span className='font-medium text-gray-600'>Trạng thái:</span>
                 <Select
                   value={selectedStatus}
                   onValueChange={setSelectedStatus}
@@ -212,14 +215,14 @@ const RefundPreview = ({
             )}
           </div>
         ) : (
-          <p className='py-4 text-gray-500'>No details found.</p>
+          <p className='py-4 text-gray-500'>Không tìm thấy chi tiết.</p>
         )}
         <DialogFooter className='gap-2'>
           <Button
             variant='outline'
             onClick={onClose}
           >
-            Close
+            Đóng
           </Button>
           {order && (
             <>
@@ -230,7 +233,7 @@ const RefundPreview = ({
                   onClose();
                 }}
               >
-                Update Status
+                Cập nhật trạng thái
               </Button>
               <Button
                 className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80'
@@ -239,7 +242,7 @@ const RefundPreview = ({
                   onClose();
                 }}
               >
-                Process Refund
+                Xử lý hoàn tiền
               </Button>
             </>
           )}
@@ -315,7 +318,7 @@ const AdminOrdersRefundsPage = () => {
   return (
     <div className='container mx-auto mt-6 rounded-lg bg-white px-4 py-6 shadow'>
       <div className='mb-2 flex flex-col gap-4 p-2 md:flex-row md:items-center md:justify-between'>
-        <h1 className='mb-2 text-2xl font-bold'>Refunds Management</h1>
+        <h1 className='mb-2 text-2xl font-bold'>Quản lý hoàn tiền</h1>
         <div className='shrink-0'>
           <Breadcrumb>
             <BreadcrumbList>
@@ -327,12 +330,12 @@ const AdminOrdersRefundsPage = () => {
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbLink href='/admin/sales/orders'>
-                  Orders Management &gt;
+                  Quản lý đơn hàng &gt;
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbPage className='text-primary font-semibold'>
-                  Refunds Management
+                  Quản lý hoàn tiền
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
@@ -345,7 +348,7 @@ const AdminOrdersRefundsPage = () => {
           <Search className='absolute top-3 left-3 h-4 w-4 text-gray-400' />
           <Input
             type='text'
-            placeholder='Search by order ID or user ID...'
+            placeholder='Tìm kiếm theo ID đơn hàng hoặc ID người dùng...'
             value={filters.query}
             onChange={(e) =>
               setFilters((f) => ({ ...f, query: e.target.value }))
@@ -383,7 +386,7 @@ const AdminOrdersRefundsPage = () => {
       ) : filteredOrders.length === 0 ? (
         <div className='py-12 text-center'>
           <Package className='mx-auto mb-3 h-12 w-12 text-gray-300' />
-          <p className='text-gray-500'>No refund requests found.</p>
+          <p className='text-gray-500'>Không tìm thấy yêu cầu hoàn tiền.</p>
         </div>
       ) : (
         <div className='overflow-x-auto'>
@@ -426,7 +429,7 @@ const AdminOrdersRefundsPage = () => {
                     </div>
                   </TableHead>
                 ))}
-                <TableHead>Actions</TableHead>
+                <TableHead>Hành động</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -512,7 +515,7 @@ const AdminOrdersRefundsPage = () => {
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
           >
-            Next
+            <MoveRight className='h-4 w-4' />
           </Button>
         </div>
       )}

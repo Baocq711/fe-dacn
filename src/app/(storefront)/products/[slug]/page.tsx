@@ -364,7 +364,7 @@ const ProductDetailPage = ({
           {variants.length > 0 && (
             <div className='mt-6'>
               <div className='text-sm font-medium text-gray-700'>
-                Variant:{' '}
+                Biến thể:{' '}
                 <span className='text-gray-900'>
                   {selectedVariant?.name ?? 'Select'}
                 </span>
@@ -395,7 +395,7 @@ const ProductDetailPage = ({
 
           {/* Quantity */}
           <div className='mt-6'>
-            <div className='text-sm font-medium text-gray-700'>Quantity</div>
+            <div className='text-sm font-medium text-gray-700'>Số lượng</div>
             <div className='mt-2 flex items-center'>
               <div className='flex items-center rounded-lg border border-gray-200'>
                 <button
@@ -444,13 +444,13 @@ const ProductDetailPage = ({
                   });
                 }}
               >
-                Add to cart
+                Thêm vào giỏ hàng
               </Button>
               <Button
                 className='h-12 flex-1 rounded-full'
                 onClick={() => router.push('/checkout')}
               >
-                Buy now
+                Mua ngay
               </Button>
             </div>
           </div>
@@ -459,9 +459,7 @@ const ProductDetailPage = ({
 
       {/* Description */}
       <div className='mt-12'>
-        <h2 className='text-lg font-semibold text-gray-900'>
-          Product Description
-        </h2>
+        <h2 className='text-lg font-semibold text-gray-900'>Mô tả sản phẩm</h2>
         <div className='mt-4 rounded-lg bg-gray-50 p-6'>
           <p className='text-sm leading-relaxed whitespace-pre-line text-gray-600'>
             {product.description || 'No description available.'}
@@ -473,7 +471,7 @@ const ProductDetailPage = ({
       <div className='my-12'>
         <div className='flex items-center justify-between'>
           <h2 className='text-lg font-semibold text-gray-900'>
-            Customer Reviews
+            Đánh giá của khách hàng
             {stats && (
               <span className='ml-2 text-sm font-normal text-gray-400'>
                 ({stats.totalReviews})
@@ -491,7 +489,7 @@ const ProductDetailPage = ({
               </div>
               <RatingStars rating={stats.averageRating} />
               <div className='mt-1 text-xs text-gray-500'>
-                {stats.totalReviews} reviews
+                {stats.totalReviews} đánh giá
               </div>
             </div>
           </div>
@@ -507,7 +505,7 @@ const ProductDetailPage = ({
             }`}
             onClick={() => setReviewSort('recent')}
           >
-            Most Recent
+            Mới nhất
           </button>
           <button
             className={`rounded-md px-4 py-1.5 text-sm font-medium transition-all ${
@@ -517,7 +515,7 @@ const ProductDetailPage = ({
             }`}
             onClick={() => setReviewSort('rated')}
           >
-            Highest Rated
+            Đánh giá cao nhất
           </button>
         </div>
 
@@ -525,7 +523,7 @@ const ProductDetailPage = ({
         <div className='mt-6 divide-y divide-gray-100'>
           {sortedReviews.length === 0 ? (
             <p className='py-12 text-center text-sm text-gray-400'>
-              No reviews yet. Be the first to review this product!
+              Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá sản phẩm này!
             </p>
           ) : (
             sortedReviews.map((review) => (
@@ -584,7 +582,7 @@ const ProductDetailPage = ({
         </div>
 
         <div className='mt-4 border-t pt-4 text-xs text-gray-400'>
-          All reviews are moderated according to our policy.
+          Tất cả đánh giá đều được kiểm duyệt theo chính sách của chúng tôi.
         </div>
       </div>
     </main>
