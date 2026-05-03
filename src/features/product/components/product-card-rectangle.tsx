@@ -1,8 +1,10 @@
 'use client';
 import Image from 'next/image';
 import React, { useState } from 'react';
-import { Heart, ShoppingCart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import type { Product } from '../types/product.types';
+import { Button } from '@/components/ui/button';
+import VariantQuickAddDialog from '@/features/product/components/variant-quick-add-dialog';
 
 interface ProductCardProps {
   product: Product;
@@ -54,32 +56,30 @@ const ProductCardRectangle: React.FC<ProductCardProps> = ({ product }) => {
             </div>
 
             <div className='flex flex-col items-end gap-3'>
-              <button
+              <Button
                 type='button'
                 aria-pressed={favorite}
                 onClick={(e) => {
                   e.stopPropagation();
                   setFavorite((p) => !p);
                 }}
-                className='flex h-8 w-8 items-center justify-center'
+                className='flex h-8 w-8 items-center justify-center border-none bg-transparent text-[#FF786CFF] shadow-none hover:border-none hover:bg-transparent hover:text-[#FF786CFF]/70'
               >
                 {favorite ? (
                   <Heart className='h-5 w-5 fill-[#FF786CFF] text-[#FF786CFF]' />
                 ) : (
                   <Heart className='h-5 w-5' />
                 )}
-              </button>
+              </Button>
 
-              <button
-                className='mt-4 inline-flex items-center gap-2 font-medium text-[#FF786CFF]'
-                onClick={(e) => {
-                  e.stopPropagation();
-                  // add to cart action
+              <VariantQuickAddDialog
+                product={product}
+                buttonProps={{
+                  variant: 'outline',
+                  className:
+                    'mt-4 bg-transparent border-none shadow-none inline-flex items-center gap-2 font-medium text-[#FF786CFF] hover:text-[#FF786CFF]/70 hover:border-none hover:bg-transparent hover:underline',
                 }}
-              >
-                <ShoppingCart className='h-5 w-5' />
-                Add to cart
-              </button>
+              />
             </div>
           </div>
         </div>

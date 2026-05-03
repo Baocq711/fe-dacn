@@ -25,6 +25,11 @@ export type CartContextValue = {
   count: number;
   loading: boolean;
   reload: () => Promise<void>;
+  /** Selected cart item keys in UI (productId-variantId) */
+  selectedKeys: string[];
+  toggleSelected: (key: string) => void;
+  setSelectedKeys: (keys: string[]) => void;
+  clearSelection: () => void;
   addItem: (
     productId: string,
     variantId: string,
@@ -62,6 +67,9 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [cartId, setCartId] = useState<string | null>(null);
   const [items, setItems] = useState<CartUIItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedKeysSet, setSelectedKeysSet] = useState<Set<string>>(
+    new Set(),
+  );
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -80,6 +88,18 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // keep selection in sync when items change
+  useEffect(() => {
+    setSelectedKeysSet((prev) => {
+      const valid = new Set(
+        items.map((it) => `${it.product.productId}-${it.variant.variantId}`),
+      );
+      const next = new Set<string>();
+      for (const k of prev) if (valid.has(k)) next.add(k);
+      return next;
+    });
+  }, [items]);
 
   const addItem = useCallback(
     async (
@@ -206,6 +226,23 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [items]);
 
+  const toggleSelected = useCallback((key: string) => {
+    setSelectedKeysSet((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const setSelectedKeys = useCallback((keys: string[]) => {
+    setSelectedKeysSet(new Set(keys));
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelectedKeysSet(new Set());
+  }, []);
+
   const count = useMemo(
     () => items.reduce((total, item) => total + item.quantity, 0),
     [items],
@@ -218,6 +255,10 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       count,
       loading,
       reload,
+      selectedKeys: Array.from(selectedKeysSet),
+      toggleSelected,
+      setSelectedKeys,
+      clearSelection,
       addItem,
       updateQuantity,
       removeItem,
@@ -226,12 +267,16 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     [
       addItem,
       cartId,
+      clearSelection,
       clearAllItems,
       count,
       items,
       loading,
       reload,
       removeItem,
+      selectedKeysSet,
+      setSelectedKeys,
+      toggleSelected,
       updateQuantity,
     ],
   );
