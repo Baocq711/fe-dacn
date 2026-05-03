@@ -1,4 +1,4 @@
-export type ClothType = 'upper' | 'lower' | 'overall';
+export type ClothType = 'upper' | 'overall';
 
 export type QualityPreset = 'fast' | 'balanced' | 'quality';
 

@@ -109,7 +109,7 @@ export default function RewardManagement() {
       setProducts(updatedProducts);
 
       toast.success('Cập nhật cài đặt rewards thành công');
-    } catch (error) {
+    } catch {
       toast.error('Không thể cập nhật rewards');
     } finally {
       setSaving(false);

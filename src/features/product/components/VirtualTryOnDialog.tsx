@@ -169,6 +169,28 @@ export default function VirtualTryOnDialog({
     setErrorMessage('');
   };
 
+  const handleDownload = async () => {
+    if (!result?.resultImageUrl) return;
+    try {
+      const res = await fetch(result.resultImageUrl, { mode: 'cors' });
+      if (!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      const ext = blob.type.split('/')[1]?.split(';')[0] || 'jpg';
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = `vton-result-${Date.now()}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      // Fallback: open in new tab so user can save manually
+      window.open(result.resultImageUrl, '_blank', 'noopener,noreferrer');
+      toast.error('Không thể tải trực tiếp, đã mở ảnh ở tab mới');
+    }
+  };
+
   const isProcessing =
     dialogState === 'uploading' || dialogState === 'submitting';
   const canSubmit = !!personImageUrl && !!clothImageUrl && !isProcessing;
@@ -178,12 +200,17 @@ export default function VirtualTryOnDialog({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className='max-w-3xl gap-0 p-0'>
-        <DialogHeader className='border-b px-6 py-4'>
+      <DialogContent
+        className='flex max-h-[90vh] max-w-3xl flex-col gap-0 p-0'
+        style={{
+          minWidth: '48rem',
+        }}
+      >
+        <DialogHeader className='shrink-0 border-b px-6 py-4'>
           <DialogTitle>Thử đồ ảo — {productName}</DialogTitle>
         </DialogHeader>
 
-        <div className='grid gap-6 p-6 md:grid-cols-2'>
+        <div className='grid min-w-42 flex-1 gap-6 overflow-y-auto p-6 md:grid-cols-2'>
           {/* Left — Form */}
           <div className='flex flex-col gap-5'>
             {/* Person image upload */}
@@ -270,7 +297,6 @@ export default function VirtualTryOnDialog({
                 {(
                   [
                     { value: 'upper', label: 'Áo (phần trên)' },
-                    { value: 'lower', label: 'Quần / Váy (phần dưới)' },
                     { value: 'overall', label: 'Bộ liền / Váy dài' },
                   ] as const
                 ).map(({ value, label }) => (
@@ -304,7 +330,7 @@ export default function VirtualTryOnDialog({
                 onValueChange={(v) => {
                   if (v) setQualityPreset(v as QualityPreset);
                 }}
-                className='w-full'
+                className='flex w-full rounded-2xl'
               >
                 {(
                   [
@@ -316,7 +342,6 @@ export default function VirtualTryOnDialog({
                   <ToggleGroupItem
                     key={value}
                     value={value}
-                    className='flex-1'
                   >
                     {label}
                   </ToggleGroupItem>
@@ -396,18 +421,11 @@ export default function VirtualTryOnDialog({
                     Thử lại
                   </Button>
                   <Button
-                    asChild
                     className='flex-1'
+                    onClick={handleDownload}
                   >
-                    <a
-                      href={result.resultImageUrl}
-                      download='vton-result.jpg'
-                      target='_blank'
-                      rel='noreferrer'
-                    >
-                      <Download className='mr-2 h-4 w-4' />
-                      Tải xuống
-                    </a>
+                    <Download className='mr-2 h-4 w-4' />
+                    Tải xuống
                   </Button>
                 </div>
               </div>
