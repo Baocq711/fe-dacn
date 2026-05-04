@@ -206,6 +206,105 @@ export async function fetchRecentOrders(limit = 8): Promise<Order[]> {
   return (res as ListOrdersResponse).orders ?? [];
 }
 
+// ─── Revenue Report ───────────────────────────────────────────────────────────
+
+export interface RevenueReport {
+  grossRevenue: number;
+  refundedAmount: number;
+  netRevenue: number;
+  aov: number;
+  orderCount: number;
+  refundedCount: number;
+  trendData: RevenueTrendPoint[];
+  statusBreakdown: { status: string; count: number; revenue: number }[];
+}
+
+export async function fetchRevenueReport(days: number): Promise<RevenueReport> {
+  const fetchLimit = Math.min(days * 20, 500);
+
+  const [allOrdersRes, refundedRes] = await Promise.all([
+    apiRequest<ListOrdersResponse>('/orders/management', {
+      query: { limit: fetchLimit, page: 1, orderBy: 'createdAt', order: 0 },
+    }).catch(() => ({ orders: [], pagination: { totalItems: 0 } })),
+    apiRequest<ListOrdersResponse>('/orders/management', {
+      query: {
+        limit: fetchLimit,
+        page: 1,
+        status: 'refunded',
+        orderBy: 'createdAt',
+        order: 0,
+      },
+    }).catch(() => ({ orders: [], pagination: { totalItems: 0 } })),
+  ]);
+
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+
+  const allOrders = ((allOrdersRes as ListOrdersResponse).orders ?? []).filter(
+    (o) => o.createdAt && new Date(o.createdAt) >= cutoff,
+  );
+
+  const refundedOrders = (
+    (refundedRes as ListOrdersResponse).orders ?? []
+  ).filter((o) => o.createdAt && new Date(o.createdAt) >= cutoff);
+
+  const grossRevenue = allOrders.reduce(
+    (sum, o) => sum + (o.finalAmount ?? 0),
+    0,
+  );
+  const refundedAmount = refundedOrders.reduce(
+    (sum, o) => sum + (o.finalAmount ?? 0),
+    0,
+  );
+  const netRevenue = grossRevenue - refundedAmount;
+  const orderCount = allOrders.length;
+  const aov = orderCount > 0 ? grossRevenue / orderCount : 0;
+
+  // Build trend
+  const now = new Date();
+  const map = new Map<string, RevenueTrendPoint>();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    map.set(key, { date: label, revenue: 0, orders: 0 });
+  }
+  for (const order of allOrders) {
+    if (!order.createdAt) continue;
+    const key = new Date(order.createdAt).toISOString().slice(0, 10);
+    const point = map.get(key);
+    if (point) {
+      point.revenue += order.finalAmount ?? 0;
+      point.orders += 1;
+    }
+  }
+
+  // Status breakdown
+  const statusMap = new Map<string, { count: number; revenue: number }>();
+  for (const order of allOrders) {
+    const s = order.status ?? 'unknown';
+    const entry = statusMap.get(s) ?? { count: 0, revenue: 0 };
+    entry.count += 1;
+    entry.revenue += order.finalAmount ?? 0;
+    statusMap.set(s, entry);
+  }
+  const statusBreakdown = [...statusMap.entries()]
+    .map(([status, { count, revenue }]) => ({ status, count, revenue }))
+    .sort((a, b) => b.revenue - a.revenue);
+
+  return {
+    grossRevenue,
+    refundedAmount,
+    netRevenue,
+    aov,
+    orderCount,
+    refundedCount: refundedOrders.length,
+    trendData: [...map.values()],
+    statusBreakdown,
+  };
+}
+
 // ─── Product Statistics ───────────────────────────────────────────────────────
 
 export interface LowStockVariant {
