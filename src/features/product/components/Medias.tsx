@@ -1,197 +1,139 @@
 'use client';
 import * as React from 'react';
-import { Plus, Upload, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-
+import { Plus, X } from 'lucide-react';
 import Image from 'next/image';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import type { Product } from '@/features/product/types/product.types';
+import { uploadProductImagesAction } from '@/features/product/actions/upload-product-images.action';
+import { updateProductAction } from '@/features/product/actions/update-product.action';
 
-const MediasManagement = () => {
-  const [thumbnail, setThumbnail] = React.useState<string | null>(null);
-  const [gallery, setGallery] = React.useState<string[]>([]);
-  const thumbnailInputRef = React.useRef<HTMLInputElement>(null);
-  const galleryInputRef = React.useRef<HTMLInputElement>(null);
+interface MediasProps {
+  product: Product | null;
+  onImagesUpdated?: (images: string[]) => void;
+}
 
-  // Revoke object URLs when thumbnail changes to avoid leaks
+const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
+  const [images, setImages] = React.useState<string[]>([]);
+  const [uploading, setUploading] = React.useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
   React.useEffect(() => {
-    return () => {
-      if (thumbnail?.startsWith('blob:')) {
-        URL.revokeObjectURL(thumbnail);
-      }
-    };
-  }, [thumbnail]);
+    if (product) {
+      setImages(product.images ?? []);
+    }
+  }, [product]);
 
-  const handleThumbnailChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
+  const saveImages = async (newImages: string[]) => {
+    if (!product) return;
+    const result = await updateProductAction(product.productId, {
+      images: newImages,
+    });
+    if (result.success) {
+      toast.success('Cập nhật hình ảnh thành công');
+      onImagesUpdated?.(newImages);
+    } else {
+      toast.error(result.message);
+    }
+  };
+
+  const handleFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const objectUrl = URL.createObjectURL(file);
-    setThumbnail((prev) => {
-      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
-      return objectUrl;
-    });
-  };
-
-  const handleRemoveThumbnail = () => {
-    if (thumbnail?.startsWith('blob:')) {
-      URL.revokeObjectURL(thumbnail);
-    }
-    setThumbnail(null);
-    if (thumbnailInputRef.current) {
-      thumbnailInputRef.current.value = '';
-    }
-  };
-
-  const handleGalleryChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
+    const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
-
-    setGallery((prev) => {
-      const next: string[] = [...prev];
+    if (images.length + files.length > 10) {
+      toast.error('Tối đa 10 hình ảnh');
+      return;
+    }
+    setUploading(true);
+    try {
+      const formData = new FormData();
       for (const file of files) {
-        if (next.length >= 10) break;
-        next.push(URL.createObjectURL(file));
+        formData.append('files', file);
       }
-      return next;
-    });
-
-    if (galleryInputRef.current) {
-      galleryInputRef.current.value = '';
+      const result = await uploadProductImagesAction(formData);
+      if (result.success && result.data) {
+        const newImages = [...images, ...result.data];
+        setImages(newImages);
+        await saveImages(newImages);
+      } else {
+        toast.error(result.message);
+      }
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
-  const handleUpload = () => {
-    thumbnailInputRef.current?.click();
-  };
-
-  const handleRemoveGalleryImage = (index: number) => {
-    setGallery((prev) => {
-      const next = [...prev];
-      const [removed] = next.splice(index, 1);
-      if (removed?.startsWith('blob:')) URL.revokeObjectURL(removed);
-      return next;
-    });
+  const handleRemove = async (index: number) => {
+    const newImages = images.filter((_, i) => i !== index);
+    setImages(newImages);
+    await saveImages(newImages);
   };
 
   return (
-    <form>
-      <div className='flex flex-col gap-4'>
-        {/*First row - Media Thumbnail */}
-        <div className='flex flex-col gap-2'>
-          <label className='text-sm font-medium'>Thumbnail</label>
+    <div className='flex flex-col gap-4'>
+      <input
+        ref={fileInputRef}
+        type='file'
+        accept='image/*'
+        multiple
+        className='hidden'
+        onChange={handleFileChange}
+      />
 
-          <div className='group relative h-55 w-100 overflow-hidden rounded-lg border border-gray-200 bg-gray-50'>
-            {thumbnail ? (
-              <Image
-                src={thumbnail}
-                alt='Thumbnail preview'
-                fill
-                className='object-cover'
-                unoptimized
-              />
-            ) : (
-              <button
-                type='button'
-                onClick={handleUpload}
-                className='flex h-full w-full flex-col items-center justify-center gap-2 text-gray-400 transition hover:text-gray-600'
-              >
-                <Upload className='h-8 w-8' />
-                <span className='text-sm font-medium'>Upload Thumbnail</span>
-              </button>
-            )}
-
-            <div className='absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gray-500/60 px-4 py-3 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100'>
-              <button
-                type='button'
-                onClick={handleRemoveThumbnail}
-                className='rounded border border-white px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10'
-              >
-                Xóa
-              </button>
-              <button
-                type='button'
-                onClick={() => thumbnailInputRef.current?.click()}
-                className='rounded border border-white px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10'
-              >
-                Thay đổi
-              </button>
-            </div>
+      <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4'>
+        {images.map((url, index) => (
+          <div
+            key={index}
+            className='relative aspect-square overflow-hidden rounded-lg border bg-gray-50'
+          >
+            <Image
+              src={url}
+              alt={`Ảnh sản phẩm ${index + 1}`}
+              fill
+              className='object-cover'
+            />
+            <button
+              type='button'
+              onClick={() => handleRemove(index)}
+              className='absolute right-1 top-1 rounded-full bg-red-500 p-0.5 text-white hover:bg-red-600'
+            >
+              <X className='h-3 w-3' />
+            </button>
           </div>
-
-          <Input
-            ref={thumbnailInputRef}
-            type='file'
-            accept='image/*'
-            className='hidden'
-            onChange={handleThumbnailChange}
-          />
-        </div>
-        {/*Second row - Media Gallery */}
-        <div className='mt-6 flex flex-col gap-4'>
-          <div className='flex items-center justify-between'>
-            <div className='flex items-center gap-2'>
-              <label className='text-sm font-medium'>Album</label>
-              <span className='text-xs text-gray-500'>
-                {gallery.length} / 10 hình
-              </span>
-            </div>
-          </div>
-
-          {/* Gallery Grid */}
-          <div className='overflow-x-auto overflow-y-hidden'>
-            <div className='flex gap-3 pb-2'>
-              {gallery.map((image, index) => (
-                <div
-                  key={index}
-                  className='group relative aspect-square h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50'
-                >
-                  <Image
-                    src={image}
-                    alt={`Gallery item ${index + 1}`}
-                    fill
-                    className='object-cover'
-                    unoptimized
-                  />
-                  <div className='absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100'>
-                    <div className='text-center'>
-                      <div className='text-xs font-medium text-white'>
-                        {index + 1}/{gallery.length}
-                      </div>
-                      <button
-                        type='button'
-                        onClick={() => handleRemoveGalleryImage(index)}
-                        className='mt-1 rounded p-1 hover:bg-white/20'
-                      >
-                        <X className='h-4 w-4 text-white' />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {gallery.length < 10 && (
-                <button
-                  type='button'
-                  onClick={() => galleryInputRef.current?.click()}
-                  className='flex aspect-square h-24 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 transition hover:border-gray-400 hover:bg-gray-50'
-                >
-                  <Plus className='h-6 w-6 text-gray-400' />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <Input
-            ref={galleryInputRef}
-            type='file'
-            accept='image/*'
-            multiple
-            className='hidden'
-            onChange={handleGalleryChange}
-          />
-        </div>
+        ))}
+        {images.length < 10 && (
+          <button
+            type='button'
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className='flex aspect-square items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-gray-400 hover:border-orange-400 hover:text-orange-400 disabled:opacity-50'
+          >
+            <Plus className='h-8 w-8' />
+          </button>
+        )}
       </div>
-    </form>
+
+      {uploading && (
+        <p className='text-sm text-gray-500'>Đang upload hình ảnh...</p>
+      )}
+
+      <p className='text-xs text-gray-400'>
+        Tối đa 10 hình ảnh. Nhấn vào ảnh để xóa.
+      </p>
+
+      {images.length > 0 && (
+        <Button
+          type='button'
+          onClick={() => saveImages(images)}
+          className='w-fit bg-orange-500 hover:bg-orange-600'
+        >
+          Lưu hình ảnh
+        </Button>
+      )}
+    </div>
   );
 };
 

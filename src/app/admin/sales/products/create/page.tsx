@@ -1,52 +1,65 @@
 'use client';
 
-import AttributeForm from '@/features/product/components/attribute-form';
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
+import AttributeForm from '@/features/product/components/attribute-form';
 import DetailForm from '@/features/product/components/detail-form';
 import MediaForm from '@/features/product/components/media-form';
 import NavigatePanel from '@/features/product/components/navigate-panel';
 import ShippingForm from '@/features/product/components/shipping-form';
-import React, { useEffect, useRef, useState } from 'react';
+import { createProductAction } from '@/features/product/actions/create-product.action';
+import {
+  createProductSchema,
+  type CreateProductFormValues,
+} from '@/features/product/schemas/create-product.schema';
 
 const steps = [
-  { id: 'general', label: 'General Information', completed: true },
-  { id: 'media', label: 'Media', completed: true },
-  // { id: 'pricing', label: 'Pricing', completed: true },
-  { id: 'shipping', label: 'Shipping', completed: true },
-  { id: 'attributes', label: 'Attributes', completed: true },
+  { id: 'general', label: 'Thông tin chung', completed: false },
+  { id: 'media', label: 'Hình ảnh', completed: false },
+  { id: 'shipping', label: 'Vận chuyển', completed: false },
+  { id: 'attributes', label: 'Thuộc tính', completed: false },
 ];
 
 const AddProductPage = () => {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState<string>('general');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [attributes, setAttributes] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
 
   const generalRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
-  // const pricingRef = useRef<HTMLDivElement | null>(null);
   const shippingRef = useRef<HTMLDivElement | null>(null);
   const attributesRef = useRef<HTMLDivElement | null>(null);
 
+  const form = useForm<CreateProductFormValues>({
+    resolver: zodResolver(createProductSchema),
+    defaultValues: { name: '', description: '', basePrice: 0, categoryId: '' },
+  });
+
   const handleStepClick = (stepId: string) => {
     setCurrentStep(stepId);
-    // const target = sectionRefs[stepId]?.current;
-    let target: HTMLDivElement | null = null;
-    switch (stepId) {
-      case 'general':
-        target = generalRef.current;
-        break;
-      case 'media':
-        target = mediaRef.current;
-        break;
-      // case 'pricing':
-      //   target = pricingRef.current;
-      //   break;
-      case 'shipping':
-        target = shippingRef.current;
-        break;
-      case 'attributes':
-        target = attributesRef.current;
-        break;
-    }
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const map: Record<string, React.MutableRefObject<HTMLDivElement | null>> = {
+      general: generalRef,
+      media: mediaRef,
+      shipping: shippingRef,
+      attributes: attributesRef,
+    };
+    map[stepId]?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   useEffect(() => {
@@ -60,104 +73,145 @@ const AddProductPage = () => {
           if (id) setCurrentStep(id);
         }
       },
-      {
-        root: null,
-        rootMargin: '-120px 0px -60% 0px',
-        threshold: [0, 0.25, 0.5, 0.75, 1],
-      },
+      { rootMargin: '-120px 0px -60% 0px', threshold: [0, 0.25, 0.5] },
     );
-    // Object.entries(sectionRefs).forEach(([id, ref]) => {
-    //   if (ref.current) {
-    //     ref.current.dataset.stepId = id;
-    //     observer.observe(ref.current);
-    //   }
-    // });
-    if (generalRef.current) {
-      generalRef.current.dataset.stepId = 'general';
-      observer.observe(generalRef.current);
+
+    const pairs: Array<[React.MutableRefObject<HTMLDivElement | null>, string]> =
+      [
+        [generalRef, 'general'],
+        [mediaRef, 'media'],
+        [shippingRef, 'shipping'],
+        [attributesRef, 'attributes'],
+      ];
+
+    for (const [ref, id] of pairs) {
+      if (ref.current) {
+        ref.current.dataset.stepId = id;
+        observer.observe(ref.current);
+      }
     }
-    if (mediaRef.current) {
-      mediaRef.current.dataset.stepId = 'media';
-      observer.observe(mediaRef.current);
-    }
-    // if (pricingRef.current) {
-    //   pricingRef.current.dataset.stepId = 'pricing';
-    //   observer.observe(pricingRef.current);
-    // }
-    if (shippingRef.current) {
-      shippingRef.current.dataset.stepId = 'shipping';
-      observer.observe(shippingRef.current);
-    }
-    if (attributesRef.current) {
-      attributesRef.current.dataset.stepId = 'attributes';
-      observer.observe(attributesRef.current);
-    }
+
     return () => observer.disconnect();
   }, []);
 
+  const onSubmit = form.handleSubmit(async (values) => {
+    setSubmitting(true);
+    const result = await createProductAction({
+      name: values.name,
+      description: values.description || undefined,
+      basePrice: values.basePrice,
+      categoryId: values.categoryId || undefined,
+      images: imageUrls.length > 0 ? imageUrls : undefined,
+      attributes:
+        Object.keys(attributes).length > 0 ? attributes : undefined,
+    });
+    setSubmitting(false);
+
+    if (result.ok && result.data) {
+      toast.success(result.message);
+      router.push(`/admin/sales/products/${result.data.productId}`);
+    } else {
+      toast.error(result.message);
+    }
+  });
+
   return (
     <main className='max-w-8xl mx-auto mt-6 rounded-lg bg-white px-4 py-6 sm:px-6 lg:px-8'>
-      <div className='flex gap-6'>
-        <div className='flex-1 border-r pr-6'>
-          <div className='space-y-6'>
-            <div
-              ref={(el) => {
-                generalRef.current = el;
-              }}
-              data-step-id='general'
-              className='pb-9'
-            >
-              <DetailForm />
-            </div>
-            <div
-              ref={(el) => {
-                mediaRef.current = el;
-              }}
-              data-step-id='media'
-              // className='border-t'
-            >
-              <MediaForm />
-            </div>
-            {/* <div
-              ref={pricingRef}
-              data-step-id='pricing'
-            >
-              <ProductPricingForm />
-            </div> */}
-            <div
-              ref={(el) => {
-                shippingRef.current = el;
-              }}
-              data-step-id='shipping'
-            >
-              <ShippingForm />
-            </div>
-            <div
-              ref={(el) => {
-                attributesRef.current = el;
-              }}
-              data-step-id='attributes'
-            >
-              <AttributeForm />
-            </div>
-            <div className='flex justify-end'>
-              <Button
-                type='submit'
-                className='bg-primary text-primary-foreground hover:bg-primary/90'
+      <div className='mb-6 flex items-start justify-between'>
+        <div>
+          <h1 className='text-2xl font-bold text-gray-900'>
+            Thêm sản phẩm mới
+          </h1>
+          <p className='mt-1 text-sm text-gray-500'>
+            Điền thông tin để tạo sản phẩm mới trong hệ thống.
+          </p>
+        </div>
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink href='/admin/dashboard'>Admin</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink href='/admin/sales/products'>
+                Sản phẩm
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage className='font-semibold'>
+                Thêm mới
+              </BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+
+      <FormProvider {...form}>
+        <form onSubmit={onSubmit}>
+          <div className='flex gap-6'>
+            <div className='flex-1 space-y-0 border-r pr-6'>
+              <div
+                ref={(el) => {
+                  generalRef.current = el;
+                }}
+                data-step-id='general'
+                className='pb-6'
               >
-                Save Product
-              </Button>
+                <DetailForm />
+              </div>
+
+              <div
+                ref={(el) => {
+                  mediaRef.current = el;
+                }}
+                data-step-id='media'
+              >
+                <MediaForm value={imageUrls} onChange={setImageUrls} />
+              </div>
+
+              <div
+                ref={(el) => {
+                  shippingRef.current = el;
+                }}
+                data-step-id='shipping'
+              >
+                <ShippingForm />
+              </div>
+
+              <div
+                ref={(el) => {
+                  attributesRef.current = el;
+                }}
+                data-step-id='attributes'
+              >
+                <AttributeForm value={attributes} onChange={setAttributes} />
+              </div>
+
+              <div className='flex justify-end py-6'>
+                <Button
+                  type='submit'
+                  disabled={submitting}
+                  className='bg-primary px-8 text-primary-foreground hover:bg-primary/90'
+                >
+                  {submitting && (
+                    <Loader2 className='mr-2 size-4 animate-spin' />
+                  )}
+                  Tạo sản phẩm
+                </Button>
+              </div>
+            </div>
+
+            <div className='sticky top-24 w-48 shrink-0 self-start'>
+              <NavigatePanel
+                steps={steps}
+                currentStep={currentStep}
+                onStepClick={handleStepClick}
+              />
             </div>
           </div>
-        </div>
-        <div className='sticky top-24 w-48 shrink-0 self-start'>
-          <NavigatePanel
-            steps={steps}
-            currentStep={currentStep}
-            onStepClick={handleStepClick}
-          />
-        </div>
-      </div>
+        </form>
+      </FormProvider>
     </main>
   );
 };
