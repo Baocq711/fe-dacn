@@ -107,26 +107,23 @@ const OrderCustomer = () => {
     [router, pathname],
   );
 
-  const fetchOrders = useCallback(
-    async (status: OrderStatus, pg: number) => {
-      setLoading(true);
-      try {
-        const params = {
-          page: pg,
-          limit: LIMIT,
-          ...(status !== 'ALL' ? { status } : {}),
-        };
-        const res = await listMyOrders(params);
-        setOrders(res.orders ?? []);
-        setPagination(res.pagination ?? null);
-      } catch {
-        toast.error('Không thể tải danh sách đơn hàng');
-      } finally {
-        setLoading(false);
-      }
-    },
-    [],
-  );
+  const fetchOrders = useCallback(async (status: OrderStatus, pg: number) => {
+    setLoading(true);
+    try {
+      const params = {
+        page: pg,
+        limit: LIMIT,
+        ...(status !== 'ALL' ? { status } : {}),
+      };
+      const res = await listMyOrders(params);
+      setOrders(res.orders ?? []);
+      setPagination(res.pagination ?? null);
+    } catch {
+      toast.error('Không thể tải danh sách đơn hàng');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // sync URL → state when back/forward
   useEffect(() => {
@@ -184,15 +181,22 @@ const OrderCustomer = () => {
               className='inline-flex items-center gap-2'
             >
               <FilterIcon className='h-4 w-4' />
-              <span>{STATUS_TABS.find((t) => t.value === activeTab)?.label}</span>
+              <span>
+                {STATUS_TABS.find((t) => t.value === activeTab)?.label}
+              </span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align='start' className='w-52'>
+          <DropdownMenuContent
+            align='start'
+            className='w-52'
+          >
             {STATUS_TABS.map((tab) => (
               <DropdownMenuItem
                 key={tab.value}
                 onClick={() => handleTabChange(tab.value)}
-                className={activeTab === tab.value ? 'text-primary font-medium' : ''}
+                className={
+                  activeTab === tab.value ? 'text-primary font-medium' : ''
+                }
               >
                 {tab.label}
               </DropdownMenuItem>
@@ -244,7 +248,11 @@ const OrderCustomer = () => {
                     <PaginationPrevious
                       onClick={() => handlePageChange(Math.max(1, page - 1))}
                       aria-disabled={page <= 1}
-                      className={page <= 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                      className={
+                        page <= 1
+                          ? 'pointer-events-none opacity-50'
+                          : 'cursor-pointer'
+                      }
                     />
                   </PaginationItem>
                   <PaginationItem>
@@ -255,7 +263,9 @@ const OrderCustomer = () => {
                   <PaginationItem>
                     <PaginationNext
                       onClick={() =>
-                        handlePageChange(Math.min(pagination.totalPages, page + 1))
+                        handlePageChange(
+                          Math.min(pagination.totalPages, page + 1),
+                        )
                       }
                       aria-disabled={page >= pagination.totalPages}
                       className={
@@ -290,13 +300,15 @@ const OrderRow = ({ order }: OrderRowProps) => {
           {order.orderId}
         </Link>
       </TableCell>
-      <TableCell className='whitespace-nowrap text-sm text-gray-600'>
-        {order.createdAt ? new Date(order.createdAt).toLocaleDateString('vi-VN') : '—'}
+      <TableCell className='text-sm whitespace-nowrap text-gray-600'>
+        {order.createdAt
+          ? new Date(order.createdAt).toLocaleDateString('vi-VN')
+          : '—'}
       </TableCell>
       <TableCell className='text-sm text-gray-600'>
         {order.orderType ?? '—'}
       </TableCell>
-      <TableCell className='whitespace-nowrap text-sm font-medium'>
+      <TableCell className='text-sm font-medium whitespace-nowrap'>
         {order.finalAmount != null
           ? order.finalAmount.toLocaleString('vi-VN') + ' ₫'
           : '—'}
@@ -322,7 +334,10 @@ const OrderActions = ({ order }: { order: Order }) => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className='rounded p-1 hover:bg-gray-100'>
-          <MoreVertical className='h-5 w-5 text-gray-600' aria-hidden />
+          <MoreVertical
+            className='h-5 w-5 text-gray-600'
+            aria-hidden
+          />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
@@ -346,4 +361,3 @@ const OrderActions = ({ order }: { order: Order }) => {
 };
 
 export default OrderCustomer;
-
