@@ -149,9 +149,11 @@ const ProductReviewPage = () => {
       <div className='flex flex-1 flex-col gap-6'>
         <div className='flex flex-row items-center justify-between px-4'>
           <div className='whitespace-nowrap'>
-            <h1 className='p-2 text-2xl font-bold'>Product Review Page</h1>
+            <h1 className='p-2 text-2xl font-bold'>
+              Quản Lí Đánh Giá Sản Phẩm
+            </h1>
             <p className='ml-2 text-gray-600'>
-              This is where you can manage product reviews.
+              Duyệt và quản lý đánh giá của khách hàng về sản phẩm.
             </p>
           </div>
           <Breadcrumb>
@@ -164,12 +166,12 @@ const ProductReviewPage = () => {
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbLink href='/admin/sales/products'>
-                  Products &gt;
+                  Sản phẩm &gt;
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbPage className='text-primary font-semibold'>
-                  Reviews Management
+                  Quản lí đánh giá
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
@@ -181,7 +183,7 @@ const ProductReviewPage = () => {
             <Search className='absolute top-3 left-6 ml-2 h-4 w-4 text-gray-400' />
             <Input
               type='text'
-              placeholder='Search reviews...'
+              placeholder='Tìm kiếm đánh giá...'
               value={filters.query}
               onChange={(e) =>
                 setFilters((f) => ({ ...f, query: e.target.value }))
@@ -210,7 +212,7 @@ const ProductReviewPage = () => {
                   }
                   className='cursor-pointer'
                 >
-                  Approved Reviews
+                  Đã duyệt
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
@@ -218,13 +220,13 @@ const ProductReviewPage = () => {
                   }
                   className='cursor-pointer'
                 >
-                  Rejected Reviews
+                  Bị từ chối
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setFilters((f) => ({ ...f, status: null }))}
                   className='cursor-pointer'
                 >
-                  All Reviews
+                  Tất cả
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -235,21 +237,23 @@ const ProductReviewPage = () => {
               onClick={() => handleBulkModerate(false)}
               disabled={selectedIds.length === 0}
             >
-              Reject Selected
+              Từ chối đã chọn
             </button>
             <button
               className='rounded-md bg-[#ff786cff] px-4 py-2 text-white transition-colors hover:bg-[#ff786cff]/90'
               onClick={() => handleBulkModerate(true)}
               disabled={selectedIds.length === 0}
             >
-              Approve Selected
+              Duyệt đã chọn
             </button>
           </div>
         </div>
 
         <div className='flex-1 px-4'>
           {loadingData ? (
-            <p className='py-8 text-center text-gray-500'>Loading reviews...</p>
+            <p className='py-8 text-center text-gray-500'>
+              Đang tải đánh giá...
+            </p>
           ) : (
             <Table>
               <TableHeader>
@@ -271,14 +275,14 @@ const ProductReviewPage = () => {
                       }
                     />
                   </TableHead>
-                  <TableHead>Review ID</TableHead>
-                  <TableHead>Product ID</TableHead>
-                  <TableHead>User ID</TableHead>
-                  <TableHead>Comment</TableHead>
-                  <TableHead className='text-center'>Rating</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>ID Đánh Giá</TableHead>
+                  <TableHead>ID Sản Phẩm</TableHead>
+                  <TableHead>ID Người Dùng</TableHead>
+                  <TableHead>Bình Luận</TableHead>
+                  <TableHead className='text-center'>Xếp Hạng</TableHead>
+                  <TableHead>Trạng Thái</TableHead>
+                  <TableHead>Ngày</TableHead>
+                  <TableHead>Hành Động</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -341,15 +345,15 @@ const ProductReviewPage = () => {
                     <TableCell>
                       {getStatus(review) === 'pending' ? (
                         <span className='rounded-xl bg-yellow-100 px-2 py-1 text-xs text-yellow-600'>
-                          Pending
+                          Đang chờ
                         </span>
                       ) : getStatus(review) === 'approved' ? (
                         <span className='rounded-xl bg-green-100 px-2 py-1 text-xs text-green-500'>
-                          Approved
+                          Đã duyệt
                         </span>
                       ) : (
                         <span className='rounded-xl bg-red-100 px-2 py-1 text-xs text-red-500'>
-                          Rejected
+                          Bị từ chối
                         </span>
                       )}
                     </TableCell>
@@ -383,7 +387,7 @@ const ProductReviewPage = () => {
                               }}
                             >
                               <Eye className='mr-1 h-4 w-4 text-gray-400' />
-                              View review
+                              Xem chi tiết
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onSelect={() =>
@@ -392,7 +396,7 @@ const ProductReviewPage = () => {
                               className='text-green-500'
                             >
                               <Check className='mr-1 h-4 w-4 text-green-400' />
-                              Approve
+                              Duyệt
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onSelect={() =>
@@ -401,14 +405,14 @@ const ProductReviewPage = () => {
                               className='text-red-500'
                             >
                               <X className='mr-1 h-4 w-4 text-red-400' />
-                              Reject
+                              Từ chối
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onSelect={() => handleDelete(review.reviewId)}
                               className='text-red-600'
                             >
                               <Trash2 className='mr-1 h-4 w-4' />
-                              Delete
+                              Xóa
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

@@ -136,7 +136,10 @@ const CategoriesManagementPage = () => {
   const [slug, setSlug] = useState('');
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState('');
-  const [showCategoryInfo, setShowCategoryInfo] = useState(false);
+  const [isActive, setIsActive] = useState(true);
+  const [showCategoryInfoInForm, setShowCategoryInfoInForm] = useState(false);
+  const [showCategoryDetailDialog, setShowCategoryDetailDialog] =
+    useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deleteAction, setDeleteAction] = useState<
     'reassign' | 'delete' | null
@@ -164,26 +167,28 @@ const CategoriesManagementPage = () => {
         name: name.trim(),
         slug: autoGenerate ? generatedSlug : slug,
         parentId: parentId || null,
+        isActive: isActive,
       };
       if (selectedCategory) {
         await updateCategory(selectedCategory, payload);
-        toast.success('Category updated successfully');
+        toast.success('Cập nhật danh mục thành công');
       } else {
         await createCategory(payload);
-        toast.success('Category created successfully');
+        toast.success('Danh mục được tạo thành công');
       }
       setIsAddEditDialogOpen(false);
       setName('');
       setSlug('');
       setParentId('');
+      setIsActive(true);
       setAutoGenerate(true);
       setSelectedCategory(null);
       await loadCategories();
     } catch {
       toast.error(
         selectedCategory
-          ? 'Failed to update category'
-          : 'Failed to create category',
+          ? 'Cập nhật danh mục thất bại'
+          : 'Tạo danh mục thất bại',
       );
     } finally {
       setSubmitting(false);
@@ -193,27 +198,27 @@ const CategoriesManagementPage = () => {
   const handleDeleteCategory = async (categoryId: string) => {
     try {
       await deleteCategory(categoryId);
-      toast.success('Category deleted successfully');
+      toast.success('Danh mục đã được xóa thành công');
       setShowDeleteConfirmation(false);
       setSelectedCategory(null);
       await loadCategories();
     } catch {
-      toast.error('Failed to delete category');
+      toast.error('Xóa danh mục thất bại');
     }
   };
 
   return (
     <div className='mt-6 flex flex-col gap-6 rounded-lg bg-white px-2 py-4 shadow'>
       <div className='w-full'>
-        <div className='flex w-full items-center justify-between pr-4'>
+        <div className='flex w-full flex-col-reverse gap-4 pr-4 md:flex-row md:items-center md:justify-between'>
           <div className='whitespace-nowrap'>
-            <h1 className='p-4 text-2xl font-bold'>Categories Management</h1>
-            <p className='ml-4 text-gray-600'>
-              This is where you can manage product categories.
+            <h1 className='p-4 text-2xl font-bold'>Quản Lí Danh Mục</h1>
+            <p className='ml-4 text-sm text-gray-600'>
+              Đây là nơi bạn có thể quản lí các danh mục sản phẩm.
             </p>
           </div>
 
-          <Breadcrumb>
+          <Breadcrumb className='mx-4 mt-3 md:mx-0'>
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbLink href='/'>Home &gt;</BreadcrumbLink>
@@ -223,12 +228,12 @@ const CategoriesManagementPage = () => {
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbLink href='/admin/sales/products'>
-                  Products &gt;
+                  Sản phẩm &gt;
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbPage className='text-primary font-semibold'>
-                  Categories Management
+                  Quản lí danh mục
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
@@ -272,7 +277,7 @@ const CategoriesManagementPage = () => {
                   }
                   className='cursor-pointer'
                 >
-                  Active Categories
+                  Đang hoạt động
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
@@ -280,13 +285,13 @@ const CategoriesManagementPage = () => {
                   }
                   className='cursor-pointer'
                 >
-                  Inactive Categories
+                  Không hoạt động
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setFilters((f) => ({ ...f, status: null }))}
                   className='cursor-pointer'
                 >
-                  Clear Filter
+                  Xóa bộ lọc
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -305,21 +310,28 @@ const CategoriesManagementPage = () => {
                 }}
               >
                 <Plus className='mr-1 h-4 w-4' />
-                Add Category
+                Thêm Danh Mục
               </Button>
               <Dialog
                 open={isAddEditDialogOpen}
-                onOpenChange={setIsAddEditDialogOpen}
+                onOpenChange={(open) => {
+                  setIsAddEditDialogOpen(open);
+                  if (!open) {
+                    setShowCategoryInfoInForm(false);
+                  }
+                }}
               >
                 <DialogContent className='max-h-[90vh] w-[50vw] max-w-[900px]'>
                   <DialogHeader>
                     <DialogTitle>
-                      {selectedCategory ? 'Edit Category' : 'Add New Category'}
+                      {selectedCategory
+                        ? 'Cập nhật Danh Mục'
+                        : 'Thêm Danh Mục Mới'}
                     </DialogTitle>
                     <DialogDescription>
                       {selectedCategory
-                        ? 'Edit the details of the category.'
-                        : 'Fill in the details to add a new category.'}
+                        ? 'Cập nhật thông tin của danh mục.'
+                        : 'Điền vào thông tin để tạo danh mục mới.'}
                     </DialogDescription>
                   </DialogHeader>
                   <div>
@@ -329,7 +341,7 @@ const CategoriesManagementPage = () => {
                           <span className='mr-1 inline-block gap-2 text-red-600'>
                             <Asterisk className='h-2 w-2' />
                           </span>
-                          Category Name
+                          Tên Danh Mục
                         </Label>
                       </div>
                       <Input
@@ -374,11 +386,13 @@ const CategoriesManagementPage = () => {
                     <div className='mb-4'>
                       <div className='mb-1 flex items-center gap-1'>
                         <Label className='mb-1 text-sm font-medium text-gray-700'>
-                          Parent Category
+                          Danh Mục Cha
                         </Label>
                         <button
                           type='button'
-                          onClick={() => setShowCategoryInfo((prev) => !prev)}
+                          onClick={() =>
+                            setShowCategoryInfoInForm((prev) => !prev)
+                          }
                         >
                           <CircleHelp className='h-4 w-4 text-gray-600' />
                         </button>
@@ -410,13 +424,45 @@ const CategoriesManagementPage = () => {
                             ))}
                         </SelectContent>
                       </Select>
-                      {showCategoryInfo && (
+                      {showCategoryInfoInForm && (
                         <div className='mt-2 rounded-md bg-[#ff786cff]/20 px-3 py-2 text-xs text-orange-700'>
-                          Categories can be organized hierarchically. Selecting
-                          <span className='font-semibold'> {'None'} </span>
-                          makes this a top-level category.
+                          Danh mục có cấu trúc phân cấp. Việc chọn{' '}
+                          <span className='font-semibold'>
+                            một danh mục cha{' '}
+                          </span>
+                          sẽ làm cho danh mục hiện tại trở thành một danh mục
+                          con của nó. Chọn{' '}
+                          <span className='font-semibold'>{'None'} </span>
+                          sẽ làm cho đây trở thành một danh mục cha.
                         </div>
                       )}
+                    </div>
+                    <div className='mb-4'>
+                      <Label className='mb-2 text-sm font-medium text-gray-700'>
+                        Trạng thái
+                      </Label>
+                      <Button
+                        type='button'
+                        aria-pressed={isActive}
+                        className='flex w-full items-center justify-between rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-left transition-colors hover:bg-gray-100'
+                        onClick={() => setIsActive(!isActive)}
+                      >
+                        <span className='text-sm font-medium text-gray-700'>
+                          {isActive ? 'Active' : 'Inactive'}
+                        </span>
+                        <span
+                          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                            isActive ? 'bg-[#ff786cff]' : 'bg-gray-300'
+                          }`}
+                          aria-hidden='true'
+                        >
+                          <span
+                            className={`absolute top-1/2 left-1 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow-sm transition-transform ${
+                              isActive ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </span>
+                      </Button>
                     </div>
                   </div>
                   <DialogFooter>
@@ -424,7 +470,7 @@ const CategoriesManagementPage = () => {
                       variant='outline'
                       onClick={() => setIsAddEditDialogOpen(false)}
                     >
-                      Cancel
+                      Hủy
                     </Button>
                     <Button
                       onClick={handleSaveCategory}
@@ -432,10 +478,10 @@ const CategoriesManagementPage = () => {
                       className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80'
                     >
                       {submitting
-                        ? 'Saving...'
+                        ? 'Đang lưu...'
                         : selectedCategory
-                          ? 'Update'
-                          : 'Create'}
+                          ? 'Cập nhật'
+                          : 'Tạo mới'}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
@@ -447,9 +493,7 @@ const CategoriesManagementPage = () => {
 
       <div className='w-full px-4'>
         {loadingData ? (
-          <p className='py-8 text-center text-gray-500'>
-            Loading categories...
-          </p>
+          <p className='py-8 text-center text-gray-500'>Đang tải danh mục...</p>
         ) : (
           <Table className='w-full'>
             <TableHeader>
@@ -475,7 +519,7 @@ const CategoriesManagementPage = () => {
                     </div>
                   </TableHead>
                 ))}
-                <TableHead>Actions</TableHead>
+                <TableHead>Hành động</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -525,12 +569,12 @@ const CategoriesManagementPage = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedCategory(category.categoryId);
-                            setShowCategoryInfo(true);
+                            setShowCategoryDetailDialog(true);
                           }}
                           className='cursor-pointer'
                         >
                           <Eye className='mr-2 h-4 w-4' />
-                          View Details
+                          Chi tiết
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={(e) => {
@@ -539,13 +583,14 @@ const CategoriesManagementPage = () => {
                             setName(category.name);
                             setSlug(category.slug);
                             setParentId(category.parentId ?? '');
+                            setIsActive(category.isActive ?? true);
                             setAutoGenerate(false);
                             setIsAddEditDialogOpen(true);
                           }}
                           className='cursor-pointer'
                         >
                           <Edit2Icon className='mr-2 h-4 w-4' />
-                          Edit
+                          Chỉnh sửa
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={(e) => {
@@ -557,7 +602,7 @@ const CategoriesManagementPage = () => {
                           className='cursor-pointer text-red-600'
                         >
                           <X className='mr-2 h-4 w-4' />
-                          Delete
+                          Xóa
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -570,20 +615,20 @@ const CategoriesManagementPage = () => {
 
         {/* Category Detail Dialog */}
         <Dialog
-          open={showCategoryInfo}
-          onOpenChange={setShowCategoryInfo}
+          open={showCategoryDetailDialog}
+          onOpenChange={setShowCategoryDetailDialog}
         >
           <DialogContent className='max-h-[90vh] w-[50vw] max-w-[900px]'>
             <DialogHeader>
-              <DialogTitle>Category Details</DialogTitle>
+              <DialogTitle>Chi tiết danh mục</DialogTitle>
               <DialogDescription>
-                Detailed information about this category.
+                Thông tin chi tiết về danh mục này.
               </DialogDescription>
             </DialogHeader>
             <div className='mt-2'>
               <div className='grid grid-cols-12 items-start gap-x-4 gap-y-3'>
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  Name:
+                  Tên danh mục:
                 </div>
                 <div className='col-span-9 text-sm text-gray-800'>
                   {selectedCategoryObj?.name ?? '—'}
@@ -597,7 +642,7 @@ const CategoriesManagementPage = () => {
                 </div>
 
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  Parent:
+                  Danh mục cha:
                 </div>
                 <div className='col-span-9 text-sm text-gray-800'>
                   {findParentCategory(selectedCategoryObj?.parentId) ??
@@ -621,9 +666,9 @@ const CategoriesManagementPage = () => {
             <DialogFooter>
               <Button
                 variant='outline'
-                onClick={() => setShowCategoryInfo(false)}
+                onClick={() => setShowCategoryDetailDialog(false)}
               >
-                Close
+                Đóng
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -634,13 +679,13 @@ const CategoriesManagementPage = () => {
           open={showDeleteConfirmation}
           onOpenChange={setShowDeleteConfirmation}
         >
-          <DialogContent className='w-[30vw] max-w-[600px]'>
+          <DialogContent className='w-[80vw] max-w-[600px]'>
             <DialogHeader>
-              <DialogTitle>Confirm Deletion</DialogTitle>
+              <DialogTitle>Xác nhận xóa</DialogTitle>
               <DialogDescription>
-                Are you sure you want to delete{' '}
-                <strong>{selectedCategoryObj?.name}</strong>? This action cannot
-                be undone.
+                Bạn có chắc chắn muốn xóa{' '}
+                <strong>{selectedCategoryObj?.name}</strong>? Hành động này
+                không thể được hoàn tác.
               </DialogDescription>
             </DialogHeader>
             <div>
@@ -657,7 +702,7 @@ const CategoriesManagementPage = () => {
                     id='delete-action-reassign'
                   />
                   <Label htmlFor='delete-action-reassign'>
-                    Reassign child categories to:
+                    Gán lại tất cả danh mục con cho:
                   </Label>
                   <Select
                     value={reassignTo || TOP_LEVEL_CATEGORY_VALUE}
@@ -693,14 +738,14 @@ const CategoriesManagementPage = () => {
                     id='delete-action-delete'
                   />
                   <Label htmlFor='delete-action-delete'>
-                    Delete permanently.
+                    Xóa vĩnh viễn tất cả danh mục con (không thể khôi phục).
                   </Label>
                 </div>
               </RadioGroup>
               <div className='flex items-center gap-2 text-sm text-gray-700'>
                 <Checkbox id='delete-confirmation' />
                 <Label htmlFor='delete-confirmation'>
-                  I understand that this action cannot be undone.
+                  Tôi hiểu rằng hành động này không thể hoàn tác.
                 </Label>
               </div>
             </div>
@@ -709,7 +754,7 @@ const CategoriesManagementPage = () => {
                 variant='outline'
                 onClick={() => setShowDeleteConfirmation(false)}
               >
-                Cancel
+                Hủy
               </Button>
               <Button
                 variant='destructive'
@@ -718,7 +763,7 @@ const CategoriesManagementPage = () => {
                 }
                 className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/90'
               >
-                Delete
+                Xóa
               </Button>
             </DialogFooter>
           </DialogContent>

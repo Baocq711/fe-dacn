@@ -140,12 +140,12 @@ export default function EditRolePage() {
 
   return (
     <div className='mt-6 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
-      <h1 className='mb-4 text-2xl font-bold md:col-span-4'>Edit Role</h1>
+      <h1 className='mb-4 text-2xl font-bold md:col-span-4'>Sửa Vai Trò</h1>
 
       <div className='flex-1 rounded-lg bg-gray-50 p-4 md:col-span-3'>
         {currentStep === 'general' && (
           <div className='space-y-4'>
-            <h2 className='mb-2 text-xl font-semibold'>General Information</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Thông Tin Tổng Quát</h2>
             <GeneralInfoForm
               value={generalInfo}
               onChange={setGeneralInfo}
@@ -154,9 +154,11 @@ export default function EditRolePage() {
         )}
         {currentStep === 'permissions' && (
           <div>
-            <h2 className='mb-2 text-xl font-semibold'>Permissions</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Quyền</h2>
             <p className='text-muted-foreground mb-4 text-sm'>
-              Update permissions for this role.
+              Cập nhật các quyền mà vai trò này có. Hãy cẩn thận khi thay đổi
+              quyền của vai trò, vì nó có thể ảnh hưởng đến những người dùng
+              đang có vai trò này.
             </p>
             <PermissionForm
               value={selectedPermissionIds}
@@ -166,9 +168,9 @@ export default function EditRolePage() {
         )}
         {currentStep === 'review' && (
           <div>
-            <h2 className='mb-2 text-xl font-semibold'>Review Details</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Xem lại Chi tiết</h2>
             <p className='text-muted-foreground mb-4 text-sm'>
-              Review your changes before saving.
+              Xem lại các thay đổi trước khi lưu.
             </p>
             <ReviewDetails
               general={generalInfo}
@@ -184,7 +186,7 @@ export default function EditRolePage() {
             disabled={stepOrder.indexOf(currentStep) === 0}
             className='rounded border border-gray-300 px-4 py-2 text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40'
           >
-            Back
+            Quay lại
           </button>
           {isLastStep ? (
             <button
@@ -192,14 +194,14 @@ export default function EditRolePage() {
               disabled={submitting}
               className='rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-orange-600 disabled:opacity-50'
             >
-              {submitting ? 'Saving...' : 'Save Changes'}
+              {submitting ? 'Đang lưu...' : 'Lưu Thay đổi'}
             </button>
           ) : (
             <button
               onClick={handleContinue}
               className='rounded bg-[#ff786cff] px-4 py-2 text-white transition-colors hover:bg-orange-600'
             >
-              Continue
+              Tiếp theo
             </button>
           )}
         </div>

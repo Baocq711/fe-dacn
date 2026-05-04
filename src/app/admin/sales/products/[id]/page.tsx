@@ -17,11 +17,11 @@ import {
 import ShippingDetails from '@/features/product/components/Shipping';
 
 const steps = [
-  { id: 'details', label: 'Basic Details', completed: true },
-  { id: 'media', label: 'Medias', completed: true },
-  { id: 'description', label: 'Description', completed: true },
-  { id: 'shipping', label: 'Shipping', completed: true },
-  { id: 'variants', label: 'Variants', completed: true },
+  { id: 'details', label: 'Thông tin cơ bản', completed: true },
+  { id: 'media', label: 'Hình ảnh', completed: true },
+  { id: 'description', label: 'Mô tả', completed: true },
+  { id: 'shipping', label: 'Vận chuyển', completed: true },
+  { id: 'variants', label: 'Biến thể', completed: true },
 ];
 
 const ProductDetailsPage = () => {
@@ -71,10 +71,10 @@ const ProductDetailsPage = () => {
   };
 
   return (
-    <div className='mt-6 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
+    <div className='mt-8 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
       <div className='flex w-full items-center justify-between md:col-span-4'>
         <h1 className='text-2xl font-bold whitespace-nowrap'>
-          Product Details
+          Chi tiết sản phẩm
         </h1>
         <div className='shrink-0'>
           <Breadcrumb>
@@ -87,12 +87,12 @@ const ProductDetailsPage = () => {
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbLink href='/admin/sales/products'>
-                  Products Management &gt;
+                  Sản phẩm &gt;
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbPage className='text-primary font-semibold'>
-                  Product Details
+                  Chi tiết sản phẩm
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
@@ -104,26 +104,26 @@ const ProductDetailsPage = () => {
           <div className='rounded-lg bg-white p-4'>
             {/* Form fields for role name, description, etc. */}
             <div className='space-y-4'>
-              <h2 className='mb-2 text-xl font-semibold'>Basic Details</h2>
+              <h2 className='mb-2 text-xl font-semibold'>Thông tin chi tiết</h2>
               <BasicDetail />
             </div>
           </div>
         )}
         {currentStep === 'media' && (
           <div className='rounded-lg bg-white p-4'>
-            <h2 className='mb-2 text-xl font-semibold'>Medias</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Hình ảnh sản phẩm</h2>
             <Medias />
           </div>
         )}
         {currentStep === 'description' && (
           <div className='h-auto rounded-lg bg-white p-4'>
-            <h2 className='mb-2 text-xl font-semibold'>Description</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Mô tả sản phẩm</h2>
             <DescriptionProduct />
           </div>
         )}
         {currentStep === 'shipping' && (
           <div className='rounded-lg bg-white p-4'>
-            <h2 className='mb-2 text-xl font-semibold'>Shipping</h2>
+            <h2 className='mb-2 text-xl font-semibold'>Thông tin vận chuyển</h2>
             <ShippingDetails />
           </div>
         )}
@@ -138,7 +138,7 @@ const ProductDetailsPage = () => {
             disabled={stepOrder.indexOf(currentStep) === 0}
             className={`rounded px-4 py-2 transition-colors ${stepOrder.indexOf(currentStep) === 0 ? 'cursor-not-allowed bg-gray-200 text-[#ff786cff]' : 'bg-white text-[#ff786cff] hover:bg-[#ff786cff]/90'}`}
           >
-            Back
+            Quay lại
           </button>
           {stepOrder.indexOf(currentStep) === stepOrder.length - 1 ? (
             productStatus === 'inactive' ? (
@@ -146,14 +146,14 @@ const ProductDetailsPage = () => {
                 onClick={handleActivate}
                 className='ml-4 rounded bg-green-600 px-4 py-2 text-white transition-colors hover:bg-green-700'
               >
-                Active
+                Kích hoạt sản phẩm
               </button>
             ) : (
               <button
                 onClick={handleSubmit}
                 className='ml-4 rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-[#ff786cff]'
               >
-                Save changes
+                Lưu thay đổi
               </button>
             )
           ) : (
@@ -162,7 +162,7 @@ const ProductDetailsPage = () => {
               disabled={stepOrder.indexOf(currentStep) === stepOrder.length - 1}
               className={`ml-4 rounded px-4 py-2 transition-colors ${stepOrder.indexOf(currentStep) === stepOrder.length - 1 ? 'cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-[#ff786cff] text-white hover:bg-[#ff786cff]/90'}`}
             >
-              Continue
+              Tiếp tục
             </button>
           )}
         </div>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { ShoppingCart, Zap, Star } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 
@@ -25,6 +26,7 @@ const slides = [
 
 const HeroBanner = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const route = useRouter();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -60,6 +62,9 @@ const HeroBanner = () => {
             <Button
               className='mt-6 gap-2 rounded-full bg-white px-8 py-3 font-semibold text-gray-900 shadow-lg transition-all hover:bg-gray-50 hover:shadow-xl'
               size='lg'
+              onClick={() => {
+                route.push('/products');
+              }}
             >
               <ShoppingCart className='h-5 w-5' />
               Shop now

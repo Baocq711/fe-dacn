@@ -128,9 +128,9 @@ const ProductListPage = () => {
     <main className='container mx-auto px-4 py-8'>
       {/* Page header */}
       <div className='mb-6'>
-        <h1 className='text-2xl font-bold text-gray-900'>Products</h1>
+        <h1 className='text-2xl font-bold text-gray-900'>Sản phẩm</h1>
         <p className='mt-1 text-sm text-gray-500'>
-          Browse our collection of products
+          Duyệt qua bộ sưu tập sản phẩm của chúng tôi.
         </p>
       </div>
 
@@ -214,7 +214,7 @@ const ProductListPage = () => {
                   </Button>
                 </DialogTrigger>
                 <DialogContent className='max-h-[80vh] overflow-y-auto border-0 bg-transparent p-0 shadow-none'>
-                  <DialogTitle className='sr-only'>Filter products</DialogTitle>
+                  <DialogTitle className='sr-only'>Lọc sản phẩm</DialogTitle>
                   <FilterPanelCustomer />
                 </DialogContent>
               </Dialog>
@@ -280,7 +280,7 @@ const ProductListPage = () => {
             </div>
           ) : products.length === 0 ? (
             <div className='flex flex-col items-center justify-center py-20'>
-              <p className='text-gray-500'>No products found.</p>
+              <p className='text-gray-500'>Không tìm thấy sản phẩm nào.</p>
             </div>
           ) : isGridView ? (
             <div className='mb-12 flex justify-end'>

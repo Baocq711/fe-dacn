@@ -160,8 +160,32 @@ const VariantQuickAddDialog = ({
       >
         <DialogContent
           className='max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg'
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => e.stopPropagation()}
+          onPointerDownCapture={(e) => {
+            e.stopPropagation();
+          }}
+          onClickCapture={(e) => {
+            e.stopPropagation();
+          }}
+          onPointerDownOutside={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+
+            // Prevent the next click event from reaching underlying elements
+            // (the dialog is unmounted immediately which can let the original
+            // click hit the product card). Add a one-time document capture
+            // listener to swallow the click.
+            const swallow = (ev: MouseEvent) => {
+              try {
+                ev.stopPropagation();
+                ev.preventDefault();
+              } catch {}
+            };
+            document.addEventListener('click', swallow, {
+              capture: true,
+              once: true,
+            });
+          }}
         >
           <div className='flex min-h-0 flex-col gap-4'>
             <DialogHeader className='shrink-0'>
@@ -271,13 +295,19 @@ const VariantQuickAddDialog = ({
               <Button
                 type='button'
                 variant='outline'
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setOpen(false);
+                }}
               >
                 Hủy
               </Button>
               <Button
                 type='button'
-                onClick={async () => {
+                onClick={async (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   if (!product || !selectedVariant) return;
 
                   try {

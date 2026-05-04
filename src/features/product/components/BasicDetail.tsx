@@ -11,7 +11,7 @@ import {
 
 type ProductFormValues = {
   title: string;
-  brand: string;
+  tag: string;
   category: string;
   description: string;
 };
@@ -31,7 +31,7 @@ const BasicDetail = () => {
   } = useForm<ProductFormValues>({
     defaultValues: {
       title: '',
-      brand: '',
+      tag: '',
       category: '',
       description: '',
     },
@@ -50,10 +50,10 @@ const BasicDetail = () => {
       <div className='flex flex-col gap-4'>
         {/* Product Title */}
         <div className='space-y-1'>
-          <Label className='text-gray-430'>Product Title</Label>
+          <Label className='text-gray-430'>Tên sản phẩm</Label>
           <Input
             {...register('title')}
-            placeholder='Enter product title'
+            placeholder='Nhập tên sản phẩm'
           />
           {errors.title && (
             <p className='text-sm text-red-500'>{errors.title.message}</p>
@@ -61,36 +61,36 @@ const BasicDetail = () => {
         </div>
 
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-          {/* Brand */}
+          {/* Tag */}
           <div className='space-y-1'>
-            <Label className='text-gray-430'>Brand</Label>
+            <Label className='text-gray-430'>Tag</Label>
             <Controller
               control={control}
-              name='brand'
+              name='tag'
               render={({ field }) => (
                 <Select
                   value={field.value || undefined}
                   onValueChange={field.onChange}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder='Select brand' />
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder='Select tag' />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='brand1'>Brand 1</SelectItem>
-                    <SelectItem value='brand2'>Brand 2</SelectItem>
-                    <SelectItem value='brand3'>Brand 3</SelectItem>
+                    <SelectItem value='tag1'>Tag 1</SelectItem>
+                    <SelectItem value='tag2'>Tag 2</SelectItem>
+                    <SelectItem value='tag3'>Tag 3</SelectItem>
                   </SelectContent>
                 </Select>
               )}
             />
-            {errors.brand && (
-              <p className='text-sm text-red-500'>{errors.brand.message}</p>
+            {errors.tag && (
+              <p className='text-sm text-red-500'>{errors.tag.message}</p>
             )}
           </div>
 
           {/* Category */}
           <div className='space-y-1'>
-            <Label className='text-gray-430'>Category</Label>
+            <Label className='text-gray-430'>Danh mục sản phẩm</Label>
             <Controller
               control={control}
               name='category'
@@ -99,8 +99,8 @@ const BasicDetail = () => {
                   value={field.value || undefined}
                   onValueChange={field.onChange}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder='Select category' />
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder='Chọn danh mục' />
                   </SelectTrigger>
                   <SelectContent>
                     {CATEGORY_OPTIONS.map((cat) => (

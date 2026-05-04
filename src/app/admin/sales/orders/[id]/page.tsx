@@ -153,8 +153,10 @@ const AdminOrderDetailsPage = () => {
       <div className='w-full'>
         <div className='flex w-full items-center justify-between pr-4'>
           <div className='whitespace-nowrap'>
-            <h1 className='p-4 text-2xl font-bold'>Order Details</h1>
-            <p className='ml-4 text-gray-600'>Manage order #{orderShortId}</p>
+            <h1 className='p-4 text-2xl font-bold'>Chi tiết đơn hàng</h1>
+            <p className='ml-4 text-gray-600'>
+              Quản lý đơn hàng #{orderShortId}
+            </p>
           </div>
 
           <Breadcrumb>
@@ -167,7 +169,7 @@ const AdminOrderDetailsPage = () => {
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbLink href='/admin/sales/orders'>
-                  Orders &gt;
+                  Đơn hàng &gt;
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
@@ -203,7 +205,7 @@ const AdminOrderDetailsPage = () => {
           onClick={handleBack}
           disabled={currentStep === stepOrder[0]}
         >
-          Back
+          Quay lại
         </Button>
         <div className='flex gap-2'>
           <Button
@@ -217,7 +219,7 @@ const AdminOrderDetailsPage = () => {
             onClick={handleContinue}
             disabled={currentStep === stepOrder[stepOrder.length - 1]}
           >
-            Continue
+            Tiếp theo
           </Button>
         </div>
       </div>

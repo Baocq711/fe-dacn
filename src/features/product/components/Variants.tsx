@@ -108,7 +108,7 @@ const VariantsManagement = () => {
   return (
     <div>
       <div>
-        <h2 className='mb-2 border-b pb-2 text-xl font-semibold'>Attribute</h2>
+        <h2 className='mb-2 border-b pb-2 text-xl font-semibold'>Thuộc tính</h2>
         {attributeList.map((attr) => (
           <div
             key={attr.name}
@@ -140,7 +140,7 @@ const VariantsManagement = () => {
                       className='mr-1 inline-block'
                       size={16}
                     />
-                    Add
+                    Thêm
                   </button>
                   <button
                     onClick={() => handleCancel(attr.name)}
@@ -150,7 +150,7 @@ const VariantsManagement = () => {
                       className='inline-block'
                       size={16}
                     />
-                    Cancel
+                    Hủy
                   </button>
                 </div>
               ) : (
@@ -162,7 +162,7 @@ const VariantsManagement = () => {
                     className='mr-1 inline-block'
                     size={16}
                   />
-                  Add {attr.name}
+                  Thêm {attr.name}
                 </button>
               )}
             </div>
@@ -171,7 +171,7 @@ const VariantsManagement = () => {
       </div>
       <div className='mt-8'>
         <div className='mb-4 flex items-center justify-between'>
-          <h2 className='mb-4 text-xl font-semibold'>Variant</h2>
+          <h2 className='mb-4 text-xl font-semibold'>Biến thể</h2>
           <button
             onClick={() => setShowVariantForm(true)}
             className='mb-4 rounded bg-[#ff786cff] px-3 py-1 text-white transition-colors hover:bg-[#ff786cff]/90'
@@ -180,18 +180,18 @@ const VariantsManagement = () => {
               className='mr-1 inline-block'
               size={16}
             />
-            Add Variant
+            Thêm Biến thể
           </button>
         </div>
         <Table className='w-full'>
           <TableHeader>
             <TableRow>
-              <TableHead>Variant SKU</TableHead>
-              <TableHead>Option</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Stock</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead>SKU</TableHead>
+              <TableHead>Tùy chọn</TableHead>
+              <TableHead>Giá</TableHead>
+              <TableHead>Tồn kho</TableHead>
+              <TableHead>Trạng thái</TableHead>
+              <TableHead>Hành động</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -207,7 +207,7 @@ const VariantsManagement = () => {
                       }
                     >
                       <SelectTrigger className='w-36'>
-                        <SelectValue placeholder='Select color' />
+                        <SelectValue placeholder='Chọn màu' />
                       </SelectTrigger>
                       <SelectContent>
                         {attributeList
@@ -229,7 +229,7 @@ const VariantsManagement = () => {
                       }
                     >
                       <SelectTrigger className='w-36'>
-                        <SelectValue placeholder='Select size' />
+                        <SelectValue placeholder='Chọn size' />
                       </SelectTrigger>
                       <SelectContent>
                         {attributeList
@@ -261,7 +261,7 @@ const VariantsManagement = () => {
                     onChange={(e) =>
                       setVariantForm((s) => ({ ...s, stock: e.target.value }))
                     }
-                    placeholder='Stock'
+                    placeholder='Tồn kho'
                   />
                 </TableCell>
                 <TableCell>
@@ -272,7 +272,7 @@ const VariantsManagement = () => {
                     }
                   >
                     <SelectTrigger className='w-36'>
-                      <SelectValue placeholder='Select status' />
+                      <SelectValue placeholder='Chọn trạng thái' />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value='active'>Active</SelectItem>
@@ -344,7 +344,7 @@ const VariantsManagement = () => {
                   colSpan={6}
                   className='py-6 text-center text-gray-500'
                 >
-                  No variants yet.
+                  Chưa có biến thể nào.
                 </TableCell>
               </TableRow>
             ) : (
@@ -475,7 +475,7 @@ const VariantsManagement = () => {
                           onClick={() => setEditingRowId(null)}
                           className='px-3 py-1 text-gray-600 hover:underline'
                         >
-                          Cancel
+                          Hủy
                         </button>
                       </div>
                     </TableCell>
@@ -524,7 +524,7 @@ const VariantsManagement = () => {
                               )
                             }
                           >
-                            Delete
+                            Xóa
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

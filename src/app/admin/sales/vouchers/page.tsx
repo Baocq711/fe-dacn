@@ -244,9 +244,9 @@ const VoucherManagementPage = () => {
       <div className='w-full'>
         <div className='flex w-full items-center justify-between pr-4'>
           <div className='whitespace-nowrap'>
-            <h1 className='p-4 text-2xl font-bold'>Vouchers Management</h1>
+            <h1 className='p-4 text-2xl font-bold'>Quản lí voucher</h1>
             <p className='ml-4 text-gray-600'>
-              This is where you can manage product vouchers.
+              Tạo và quản lý các voucher khuyến mãi cho khách hàng
             </p>
           </div>
 
@@ -265,7 +265,7 @@ const VoucherManagementPage = () => {
                         </BreadcrumbItem> */}
               <BreadcrumbItem>
                 <BreadcrumbPage className='text-primary font-semibold'>
-                  Vouchers Management
+                  Quản lí voucher
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
@@ -307,7 +307,7 @@ const VoucherManagementPage = () => {
                   }
                   className='cursor-pointer'
                 >
-                  Applied Vouchers
+                  Vouchers Đã Áp Dụng
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
@@ -315,13 +315,13 @@ const VoucherManagementPage = () => {
                   }
                   className='cursor-pointer'
                 >
-                  Inactive Vouchers
+                  Vouchers Không Hoạt Động
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setFilters((f) => ({ ...f, status: null }))}
                   className='cursor-pointer'
                 >
-                  Clear Filter
+                  Xóa Bộ Lọc
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -337,7 +337,7 @@ const VoucherManagementPage = () => {
                 }}
               >
                 <Plus className='mr-1 h-4 w-4' />
-                Add Voucher
+                Thêm Voucher
               </Button>
             </div>
           </div>
@@ -477,7 +477,7 @@ const VoucherManagementPage = () => {
                         className='cursor-pointer'
                       >
                         <Eye className='mr-2 h-4 w-4' />
-                        View Details
+                        Xem Chi Tiết
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={(e) => {
@@ -501,7 +501,7 @@ const VoucherManagementPage = () => {
                         className='cursor-pointer'
                       >
                         <Edit2Icon className='mr-2 h-4 w-4' />
-                        Edit
+                        Sửa
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={(e) => {
@@ -510,7 +510,7 @@ const VoucherManagementPage = () => {
                         }}
                         className='cursor-pointer text-red-600'
                       >
-                        Delete
+                        Xóa
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -540,13 +540,13 @@ const VoucherManagementPage = () => {
             {/* Code + Type */}
             <div className='grid grid-cols-1 gap-5 md:grid-cols-3'>
               <div className='flex flex-col gap-2'>
-                <label className='text-sm font-medium'>Voucher Code</label>
+                <label className='text-sm font-medium'>Mã Voucher</label>
                 <div className='flex items-center gap-3'>
                   <Input
                     value={autoGenerate ? generatedCode : code}
                     onChange={(e) => setCode(e.target.value)}
                     disabled={autoGenerate}
-                    placeholder='Enter voucher code'
+                    placeholder='Nhập mã voucher'
                     className={
                       autoGenerate ? 'cursor-not-allowed bg-gray-100' : ''
                     }
@@ -573,7 +573,9 @@ const VoucherManagementPage = () => {
                   </button>
                 </div>
                 <p className='text-xs text-gray-500'>
-                  Toggle to auto-generate voucher code
+                  {autoGenerate
+                    ? 'Mã voucher sẽ được tự động tạo khi lưu.'
+                    : 'Tắt chế độ tự động để nhập mã tùy chỉnh.'}
                 </p>
               </div>
               <div className='flex flex-col gap-2'>
@@ -582,12 +584,12 @@ const VoucherManagementPage = () => {
                   type='number'
                   value={minOrder}
                   onChange={(e) => setMinOrder(Number(e.target.value))}
-                  placeholder='Enter minimum order value'
+                  placeholder='Nhập giá trị đơn hàng tối thiểu'
                 />
               </div>
 
               <div className='flex flex-col gap-2'>
-                <label className='text-sm font-medium'>Type</label>
+                <label className='text-sm font-medium'>Loại Voucher</label>
                 <Select
                   value={type}
                   onValueChange={setType}
@@ -596,8 +598,8 @@ const VoucherManagementPage = () => {
                     <SelectValue placeholder='Select type' />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='percentage'>Percentage (%)</SelectItem>
-                    <SelectItem value='fixed'>Fixed Amount (₫)</SelectItem>
+                    <SelectItem value='percentage'>Phần trăm (%)</SelectItem>
+                    <SelectItem value='fixed'>Số tiền cố định (₫)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -606,18 +608,18 @@ const VoucherManagementPage = () => {
             {/* Discount + Status */}
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div className='flex flex-col gap-2'>
-                <label className='text-sm font-medium'>Discount Value</label>
+                <label className='text-sm font-medium'>Giá Trị Giảm Giá</label>
                 <Input
                   type='number'
                   value={amount}
                   onChange={(e) => setAmount(Number(e.target.value))}
-                  placeholder='Enter discount value'
+                  placeholder='Nhập giá trị giảm giá'
                   className='h-9'
                 />
               </div>
 
               <div className='flex flex-col gap-2'>
-                <label className='text-sm font-medium'>Status</label>
+                <label className='text-sm font-medium'>Trạng Thái</label>
                 <Select
                   value={status}
                   onValueChange={setStatus}
@@ -626,9 +628,9 @@ const VoucherManagementPage = () => {
                     <SelectValue placeholder='Select status' />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='active'>Active</SelectItem>
-                    <SelectItem value='inactive'>Inactive</SelectItem>
-                    <SelectItem value='expired'>Expired</SelectItem>
+                    <SelectItem value='active'>Hoạt động</SelectItem>
+                    <SelectItem value='inactive'>Không hoạt động</SelectItem>
+                    <SelectItem value='expired'>Hết hạn</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -637,7 +639,7 @@ const VoucherManagementPage = () => {
             {/* Valid date */}
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div className='flex flex-col gap-2'>
-                <label className='text-sm font-medium'>Valid From</label>
+                <label className='text-sm font-medium'>Hiệu lực từ</label>
                 <Input
                   type='date'
                   value={validFrom}
@@ -646,7 +648,7 @@ const VoucherManagementPage = () => {
               </div>
 
               <div className='flex flex-col gap-2'>
-                <label className='text-sm font-medium'>Valid To</label>
+                <label className='text-sm font-medium'>Hiệu lực đến</label>
                 <Input
                   type='date'
                   value={validTo}
@@ -657,13 +659,13 @@ const VoucherManagementPage = () => {
 
             {/* Description */}
             <div className='flex flex-col gap-2'>
-              <label className='text-sm font-medium'>Description</label>
+              <label className='text-sm font-medium'>Mô tả</label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className='w-full rounded-md border px-3 py-2'
                 rows={4}
-                placeholder='Enter voucher description'
+                placeholder='Nhập mô tả voucher'
               />
             </div>
           </div>
@@ -673,13 +675,13 @@ const VoucherManagementPage = () => {
               variant='outline'
               onClick={() => setIsAddEditDialogOpen(false)}
             >
-              Cancel
+              Hủy
             </Button>
             <Button
               className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/80'
               onClick={handleSaveVoucher}
             >
-              {selectedVoucher ? 'Save Changes' : 'Add Voucher'}
+              {selectedVoucher ? 'Lưu Thay Đổi' : 'Thêm Voucher'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -701,35 +703,38 @@ const VoucherManagementPage = () => {
                 'Voucher Information'}
             </DialogTitle>
             <DialogDescription>
-              View voucher details, discount type, validity period, and status.
+              Thông tin chi tiết về voucher. Bạn có thể chỉnh sửa hoặc xóa
+              voucher này từ trang quản lý.
             </DialogDescription>
           </DialogHeader>
 
           <div className='mt-4 mb-4 grid grid-cols-12 gap-x-4 gap-y-4 border-b pb-4'>
             <div className='col-span-3 font-medium text-gray-600'>
-              Voucher Code:
+              Mã Voucher:
             </div>
             <div className='col-span-9'>
               {selectedVoucherObj?.couponCode || 'N/A'}
             </div>
 
-            <div className='col-span-3 font-medium text-gray-600'>Name:</div>
+            <div className='col-span-3 font-medium text-gray-600'>
+              Tên Voucher:
+            </div>
             <div className='col-span-9'>
               {selectedVoucherObj?.name || 'N/A'}
             </div>
 
-            <div className='col-span-3 font-medium text-gray-600'>
-              Description:
-            </div>
+            <div className='col-span-3 font-medium text-gray-600'>Mô tả:</div>
             <div className='col-span-9'>
               {selectedVoucherObj?.description || 'No description'}
             </div>
 
-            <div className='col-span-3 font-medium text-gray-600'>Type:</div>
+            <div className='col-span-3 font-medium text-gray-600'>
+              Loại Giảm Giá:
+            </div>
             <div className='col-span-9 capitalize'>
               {selectedVoucherObj?.discountType === 'percentage'
-                ? 'Percentage (%)'
-                : 'Fixed Amount (₫)'}
+                ? 'Phần trăm (%)'
+                : 'Số tiền cố định (₫)'}
             </div>
 
             <div className='col-span-3 font-medium text-gray-600'>
@@ -742,7 +747,7 @@ const VoucherManagementPage = () => {
             </div>
 
             <div className='col-span-3 font-medium text-gray-600'>
-              Validity:
+              Hiệu lực đến:
             </div>
             <div className='col-span-9'>
               {selectedVoucherObj?.startDate
@@ -754,7 +759,9 @@ const VoucherManagementPage = () => {
                 : '—'}
             </div>
 
-            <div className='col-span-3 font-medium text-gray-600'>Status:</div>
+            <div className='col-span-3 font-medium text-gray-600'>
+              Trạng thái:
+            </div>
             <div className='col-span-9'>
               {(() => {
                 if (!selectedVoucherObj) return null;
@@ -802,7 +809,7 @@ const VoucherManagementPage = () => {
             {selectedVoucherObj?.usageLimit != null && (
               <>
                 <div className='col-span-3 font-medium text-gray-600'>
-                  Usage Limit:
+                  Giới hạn Sử dụng:
                 </div>
                 <div className='col-span-9'>
                   {selectedVoucherObj.usageLimit}
@@ -816,7 +823,7 @@ const VoucherManagementPage = () => {
               variant='outline'
               onClick={() => setShowVoucherInfo(false)}
             >
-              Close
+              Đóng
             </Button>
           </DialogFooter>
         </DialogContent>

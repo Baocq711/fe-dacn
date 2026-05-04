@@ -129,7 +129,9 @@ const AccountPage = () => {
 
   return (
     <div className='mt-8 rounded-lg bg-white px-6 py-6 shadow'>
-      <h2 className='mb-4 text-2xl font-semibold text-gray-800'>My Account</h2>
+      <h2 className='mb-4 text-2xl font-semibold text-gray-800'>
+        Tài khoản của tôi
+      </h2>
       <div className='mb-6 flex items-center gap-4'>
         <Image
           src={avatarPreview}
@@ -160,7 +162,7 @@ const AccountPage = () => {
 
       <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
         <div>
-          <Label className='text-md mb-2 block text-gray-700'>Name</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Tên</Label>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -178,7 +180,9 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='text-md mb-2 block text-gray-700'>Phone</Label>
+          <Label className='text-md mb-2 block text-gray-700'>
+            Số điện thoại
+          </Label>
           <Input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -187,9 +191,7 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='text-md mb-2 block text-gray-700'>
-            Date of Birth
-          </Label>
+          <Label className='text-md mb-2 block text-gray-700'>Ngày sinh</Label>
           <Input
             type='date'
             value={dateOfBirth}
@@ -198,7 +200,7 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='text-md mb-2 block text-gray-700'>Gender</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Giới tính</Label>
           <Input
             value={gender}
             onChange={(e) => setGender(e.target.value)}
@@ -207,7 +209,7 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='text-md mb-2 block text-gray-700'>Role</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Vai trò</Label>
           <Input
             value={profile?.role?.name ?? '—'}
             readOnly
@@ -216,7 +218,7 @@ const AccountPage = () => {
         </div>
 
         <div>
-          <Label className='text-md mb-2 block text-gray-700'>Password</Label>
+          <Label className='text-md mb-2 block text-gray-700'>Mật khẩu</Label>
           <div className='flex items-center gap-2'>
             <div className='relative flex-1'>
               <Input
@@ -246,7 +248,7 @@ const AccountPage = () => {
               className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/90'
             >
               <RefreshCcw className='mr-2 h-4 w-4' />
-              Change Password
+              Đổi mật khẩu
             </Button>
           </div>
         </div>
@@ -258,7 +260,7 @@ const AccountPage = () => {
           variant='secondary'
           onClick={handleCancel}
         >
-          Cancel
+          Hủy
         </Button>
         <Button
           type='button'
@@ -266,7 +268,7 @@ const AccountPage = () => {
           onClick={handleSave}
           disabled={saving}
         >
-          {saving ? 'Saving...' : 'Save Changes'}
+          {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
         </Button>
       </div>
 
@@ -276,7 +278,7 @@ const AccountPage = () => {
       >
         <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
           <DialogHeader>
-            <DialogTitle>Change Password</DialogTitle>
+            <DialogTitle>Đổi mật khẩu</DialogTitle>
           </DialogHeader>
           <ChangePasswordForm
             onSuccess={(newPwd) => {

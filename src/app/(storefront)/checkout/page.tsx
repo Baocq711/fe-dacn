@@ -656,7 +656,7 @@ const CheckoutPage = () => {
         onOpenChange={handleSuccessDialogOpenChange}
       >
         <DialogContent className='max-h-[80vh] overflow-auto sm:max-w-md'>
-          <DialogTitle className='sr-only'>Dat hang thanh cong</DialogTitle>
+          <DialogTitle className='sr-only'>Đặt hàng thành công</DialogTitle>
           <ConfirmOrderModal
             orderId={createdOrderId}
             customerName={name.trim()}

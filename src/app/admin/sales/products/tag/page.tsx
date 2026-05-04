@@ -32,7 +32,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import {
   Table,
   TableBody,
@@ -68,6 +67,8 @@ interface TagFormState {
   isActive: boolean;
 }
 
+const DEFAULT_TAG_COLOR = '#ff786c';
+
 const EMPTY_FORM: TagFormState = {
   name: '',
   description: '',
@@ -92,6 +93,9 @@ const TagManagementPage = () => {
   // Delete state
   const [deleteTarget, setDeleteTarget] = useState<Tag | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const colorPickerValue = /^#([0-9a-f]{6})$/i.test(form.color.trim())
+    ? form.color.trim()
+    : DEFAULT_TAG_COLOR;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -413,24 +417,53 @@ const TagManagementPage = () => {
                   placeholder='#hex or color name'
                   className='flex-1'
                 />
-                {form.color && (
+                <label
+                  className='relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-full border border-gray-200 shadow-sm transition-transform hover:scale-105'
+                  title='Open color palette'
+                >
                   <span
-                    className='h-8 w-8 shrink-0 rounded-full border border-gray-200'
-                    style={{ backgroundColor: form.color }}
+                    className='absolute inset-0'
+                    style={{
+                      backgroundColor: form.color.trim() || DEFAULT_TAG_COLOR,
+                    }}
                   />
-                )}
+                  <input
+                    type='color'
+                    value={colorPickerValue}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, color: e.target.value }))
+                    }
+                    aria-label='Choose tag color'
+                    className='absolute inset-0 h-full w-full cursor-pointer opacity-0'
+                  />
+                </label>
               </div>
             </div>
             {editingTag && (
-              <div className='flex items-center gap-3'>
-                <Label>Active</Label>
-                <Switch
-                  checked={form.isActive}
-                  onCheckedChange={(v) =>
-                    setForm((f) => ({ ...f, isActive: v }))
-                  }
-                />
-              </div>
+              <button
+                type='button'
+                aria-pressed={form.isActive}
+                className='flex items-center justify-between rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-left transition-colors hover:bg-gray-100'
+                onClick={() =>
+                  setForm((f) => ({ ...f, isActive: !f.isActive }))
+                }
+              >
+                <Label className='cursor-pointer text-sm font-medium text-gray-700'>
+                  Active
+                </Label>
+                <span
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                    form.isActive ? 'bg-[#ff786cff]' : 'bg-gray-300'
+                  }`}
+                  aria-hidden='true'
+                >
+                  <span
+                    className={`absolute top-1/2 left-1 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow-sm transition-transform ${
+                      form.isActive ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </span>
+              </button>
             )}
           </div>
           <DialogFooter>
