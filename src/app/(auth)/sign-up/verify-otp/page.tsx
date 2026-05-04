@@ -216,6 +216,7 @@ const VerifyOtpPage = () => {
           src='/pexels-photo-4723162.jpeg'
           alt='Friends'
           fill
+          sizes='1'
           className='object-cover'
           priority
         />

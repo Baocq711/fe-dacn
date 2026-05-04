@@ -103,6 +103,7 @@ const SignUpForm = () => {
               placeholder='Nhập họ và tên'
               className='pl-10'
               disabled={isPending}
+              autoComplete='name'
               {...form.register('fullName')}
             />
           </div>
@@ -121,6 +122,7 @@ const SignUpForm = () => {
               placeholder='example@gmail.com'
               className='pl-10'
               disabled={isPending}
+              autoComplete='email'
               {...form.register('email')}
             />
           </div>
@@ -140,6 +142,7 @@ const SignUpForm = () => {
               placeholder='Nhập ít nhất 8 ký tự'
               className='pr-10 pl-10'
               disabled={isPending}
+              autoComplete='new-password'
               {...form.register('password')}
             />
             <button
@@ -172,6 +175,7 @@ const SignUpForm = () => {
               placeholder='Nhập lại mật khẩu'
               className='pr-10 pl-10'
               disabled={isPending}
+              autoComplete='new-password'
               {...form.register('confirmPassword')}
             />
           </div>

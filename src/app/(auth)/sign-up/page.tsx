@@ -13,6 +13,7 @@ const SignUpPage = () => {
           src='/pexels-photo-3419692.jpeg'
           alt='Celebration'
           fill
+          sizes='1'
           className='object-cover'
           priority
         />

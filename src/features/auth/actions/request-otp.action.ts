@@ -1,9 +1,7 @@
 // src/features/auth/actions/request-otp.action.ts
 'use server';
 
-import { createFormAction, ok } from '@/lib/actions/safe-action';
-import { ApiClientError } from '@/lib/api/errors';
-import type { ApiEnvelope } from '@/lib/api/types';
+import { createFormAction, fail, ok } from '@/lib/actions/safe-action';
 import { requestOtpSchema } from '../schemas/request-otp.schema';
 import { API_URL } from '@/lib/env';
 
@@ -20,12 +18,13 @@ export const requestOtpAction = createFormAction(
       cache: 'no-store',
     });
 
-    const envelope = (await response.json()) as ApiEnvelope<null>;
-
-    if (!response.ok || envelope.error) {
-      throw ApiClientError.fromEnvelope(envelope, response.status);
+    if (!response.ok) {
+      throw fail({
+        statusCode: response.status,
+        message: 'Yêu cầu OTP thất bại',
+      });
     }
 
-    return ok(envelope.message || 'Mã OTP đã được gửi đến email của bạn');
+    return ok('Mã OTP đã được gửi đến email của bạn');
   },
 );
