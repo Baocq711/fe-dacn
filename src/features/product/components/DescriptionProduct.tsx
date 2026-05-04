@@ -1,33 +1,58 @@
+'use client';
 import * as React from 'react';
+import { toast } from 'sonner';
 import RichTextEditor from '@/components/ui/rich-text-editor';
+import { Button } from '@/components/ui/button';
+import type { Product } from '@/features/product/types/product.types';
+import { updateProductAction } from '@/features/product/actions/update-product.action';
 
-const description = `
-✨ SẢN PHẨM MỚI ĐÃ CÓ MẶT! ✨
+interface DescriptionProductProps {
+  product: Product | null;
+}
 
-👕 Áo Thun Basic Premium Cotton
-- Chất liệu: 100% cotton mềm mại, thoáng mát
-- Form unisex trẻ trung, dễ phối đồ
-- Màu sắc: Đen / Trắng / Xám
-- Size: S, M, L, XL
-- Phù hợp đi học, đi làm, đi chơi
+const DescriptionProduct = ({ product }: DescriptionProductProps) => {
+  const [value, setValue] = React.useState('');
+  const [saving, setSaving] = React.useState(false);
 
-💰 Giá ưu đãi: 199.000đ
-🎁 Giảm thêm 10% cho đơn đầu tiên
-🚚 Hỗ trợ giao hàng toàn quốc
+  React.useEffect(() => {
+    if (product) {
+      setValue(product.description ?? '');
+    }
+  }, [product]);
 
-📌 Số lượng có hạn – inbox ngay để được tư vấn size phù hợp!
+  const handleSave = async () => {
+    if (!product) return;
+    setSaving(true);
+    try {
+      const result = await updateProductAction(product.productId, {
+        description: value,
+      });
+      if (result.success) {
+        toast.success(result.message);
+      } else {
+        toast.error(result.message);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
 
-#AoThun #Fashion #NewArrival #Sale
-`;
-
-const DescriptionProduct = () => {
   return (
-    <form className='flex h-auto'>
+    <div className='flex h-auto flex-col gap-4'>
       <RichTextEditor
         className='h-full w-full whitespace-pre-line'
-        value={description}
+        value={value}
+        onChange={setValue}
       />
-    </form>
+      <Button
+        type='button'
+        onClick={handleSave}
+        disabled={saving}
+        className='w-fit bg-orange-500 hover:bg-orange-600'
+      >
+        {saving ? 'Đang lưu...' : 'Lưu mô tả'}
+      </Button>
+    </div>
   );
 };
 

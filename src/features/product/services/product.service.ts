@@ -135,3 +135,59 @@ export async function updateCategory(
 export async function deleteCategory(categoryId: string): Promise<void> {
   await apiRequest<void>(`/categories/id/${categoryId}`, { method: 'DELETE' });
 }
+
+// ─── Variant operations ───────────────────────────────────────────────────────
+
+export interface VariantListResponse {
+  variants: Variant[];
+}
+
+export interface CreateVariantPayload {
+  sku: string;
+  name: string;
+  price: number;
+  images?: string[];
+  attributes?: Record<string, string>;
+  stock?: number;
+  lowStockThreshold?: number;
+  allowPreOrder?: boolean;
+}
+
+export async function fetchVariantsByProductId(
+  productId: string,
+): Promise<Variant[]> {
+  try {
+    const res = await apiRequest<VariantListResponse>(
+      `/products/id/${productId}/variants`,
+    );
+    return res.variants ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function createVariant(
+  productId: string,
+  payload: CreateVariantPayload,
+): Promise<Variant> {
+  const res = await apiRequest<{ variant: Variant }>(
+    `/products/id/${productId}/variants`,
+    { method: 'POST', body: payload },
+  );
+  return res.variant;
+}
+
+export async function updateVariant(
+  variantId: string,
+  payload: Partial<CreateVariantPayload> & { isActive?: boolean },
+): Promise<Variant> {
+  const res = await apiRequest<{ variant: Variant }>(
+    `/variants/id/${variantId}`,
+    { method: 'PATCH', body: payload },
+  );
+  return res.variant;
+}
+
+export async function deleteVariant(variantId: string): Promise<void> {
+  await apiRequest<void>(`/variants/id/${variantId}`, { method: 'DELETE' });
+}

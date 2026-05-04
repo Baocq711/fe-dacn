@@ -1,6 +1,13 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -8,134 +15,137 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import type { Product, Category } from '@/features/product/types/product.types';
+import { fetchCategories } from '@/features/product/services/product.service';
+import { updateProductAction } from '@/features/product/actions/update-product.action';
 
-type ProductFormValues = {
-  title: string;
-  tag: string;
-  category: string;
-  description: string;
-};
+const schema = z.object({
+  name: z.string().min(2, 'Tên sản phẩm tối thiểu 2 ký tự').max(200),
+  basePrice: z.coerce
+    .number({ invalid_type_error: 'Giá không hợp lệ' })
+    .min(0, 'Giá phải >= 0'),
+  categoryId: z.string().optional(),
+});
 
-const CATEGORY_OPTIONS = [
-  { id: 'cat-1', name: 'Category 1' },
-  { id: 'cat-2', name: 'Category 2' },
-  { id: 'cat-3', name: 'Category 3' },
-];
+type FormValues = z.infer<typeof schema>;
 
-const BasicDetail = () => {
+interface BasicDetailProps {
+  product: Product | null;
+}
+
+const BasicDetail = ({ product }: BasicDetailProps) => {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [saving, setSaving] = useState(false);
+
   const {
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors },
-  } = useForm<ProductFormValues>({
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
-      title: '',
-      tag: '',
-      category: '',
-      description: '',
+      name: '',
+      basePrice: 0,
+      categoryId: undefined,
     },
   });
 
-  const onSubmit = (data: ProductFormValues) => {
-    console.log('FORM DATA:', data);
+  useEffect(() => {
+    fetchCategories({ limit: 100 }).then((res) =>
+      setCategories(res.categories ?? []),
+    );
+  }, []);
+
+  useEffect(() => {
+    if (product) {
+      reset({
+        name: product.name,
+        basePrice: product.basePrice,
+        categoryId: product.categoryId ?? undefined,
+      });
+    }
+  }, [product, reset]);
+
+  const onSubmit = async (values: FormValues) => {
+    if (!product) return;
+    setSaving(true);
+    try {
+      const result = await updateProductAction(product.productId, {
+        name: values.name,
+        basePrice: values.basePrice,
+        categoryId: values.categoryId || undefined,
+      });
+      if (result.success) {
+        toast.success(result.message);
+      } else {
+        toast.error(result.message);
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className='flex flex-col gap-4 rounded-lg p-6'
+      className='flex flex-col gap-4 rounded-lg p-2'
     >
-      {/* Header */}
-      <div className='flex flex-col gap-4'>
-        {/* Product Title */}
-        <div className='space-y-1'>
-          <Label className='text-gray-430'>Tên sản phẩm</Label>
-          <Input
-            {...register('title')}
-            placeholder='Nhập tên sản phẩm'
-          />
-          {errors.title && (
-            <p className='text-sm text-red-500'>{errors.title.message}</p>
-          )}
-        </div>
-
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-          {/* Tag */}
-          <div className='space-y-1'>
-            <Label className='text-gray-430'>Tag</Label>
-            <Controller
-              control={control}
-              name='tag'
-              render={({ field }) => (
-                <Select
-                  value={field.value || undefined}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger className='w-full'>
-                    <SelectValue placeholder='Select tag' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='tag1'>Tag 1</SelectItem>
-                    <SelectItem value='tag2'>Tag 2</SelectItem>
-                    <SelectItem value='tag3'>Tag 3</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.tag && (
-              <p className='text-sm text-red-500'>{errors.tag.message}</p>
-            )}
-          </div>
-
-          {/* Category */}
-          <div className='space-y-1'>
-            <Label className='text-gray-430'>Danh mục sản phẩm</Label>
-            <Controller
-              control={control}
-              name='category'
-              render={({ field }) => (
-                <Select
-                  value={field.value || undefined}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger className='w-full'>
-                    <SelectValue placeholder='Chọn danh mục' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CATEGORY_OPTIONS.map((cat) => (
-                      <SelectItem
-                        key={cat.id}
-                        value={cat.id}
-                      >
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {errors.category && (
-              <p className='text-sm text-red-500'>{errors.category.message}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Description (Controlled component) */}
-        {/* <div className='space-y-1'>
-                <Label>Description</Label>
-                <Controller
-                control={control}
-                name='description'
-                render={({ field }) => (
-                    <RichTextEditor
-                    value={field.value}
-                    onChange={field.onChange}
-                    />
-                )}
-                />
-            </div> */}
+      <div className='space-y-1'>
+        <Label>Tên sản phẩm</Label>
+        <Input {...register('name')} placeholder='Nhập tên sản phẩm' />
+        {errors.name && (
+          <p className='text-sm text-red-500'>{errors.name.message}</p>
+        )}
       </div>
+
+      <div className='space-y-1'>
+        <Label>Giá cơ bản (VNĐ)</Label>
+        <Input
+          type='number'
+          min={0}
+          {...register('basePrice')}
+          placeholder='Nhập giá cơ bản'
+        />
+        {errors.basePrice && (
+          <p className='text-sm text-red-500'>{errors.basePrice.message}</p>
+        )}
+      </div>
+
+      <div className='space-y-1'>
+        <Label>Danh mục</Label>
+        <Controller
+          control={control}
+          name='categoryId'
+          render={({ field }) => (
+            <Select
+              value={field.value ?? ''}
+              onValueChange={(v) => field.onChange(v === '__none' ? undefined : v)}
+            >
+              <SelectTrigger className='w-full'>
+                <SelectValue placeholder='Chọn danh mục' />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='__none'>Không có danh mục</SelectItem>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.categoryId} value={cat.categoryId}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+      </div>
+
+      <Button
+        type='submit'
+        disabled={saving}
+        className='w-fit bg-orange-500 hover:bg-orange-600'
+      >
+        {saving ? 'Đang lưu...' : 'Lưu thông tin'}
+      </Button>
     </form>
   );
 };
