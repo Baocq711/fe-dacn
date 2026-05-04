@@ -22,7 +22,7 @@ import { updateProductAction } from '@/features/product/actions/update-product.a
 const schema = z.object({
   name: z.string().min(2, 'Tên sản phẩm tối thiểu 2 ký tự').max(200),
   basePrice: z.coerce
-    .number({ invalid_type_error: 'Giá không hợp lệ' })
+    .number({ error: 'Giá không hợp lệ' })
     .min(0, 'Giá phải >= 0'),
   categoryId: z.string().optional(),
 });
@@ -43,7 +43,7 @@ const BasicDetail = ({ product }: BasicDetailProps) => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({
+  } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       name: '',
@@ -77,7 +77,7 @@ const BasicDetail = ({ product }: BasicDetailProps) => {
         basePrice: values.basePrice,
         categoryId: values.categoryId || undefined,
       });
-      if (result.success) {
+      if (result.ok) {
         toast.success(result.message);
       } else {
         toast.error(result.message);
@@ -94,7 +94,10 @@ const BasicDetail = ({ product }: BasicDetailProps) => {
     >
       <div className='space-y-1'>
         <Label>Tên sản phẩm</Label>
-        <Input {...register('name')} placeholder='Nhập tên sản phẩm' />
+        <Input
+          {...register('name')}
+          placeholder='Nhập tên sản phẩm'
+        />
         {errors.name && (
           <p className='text-sm text-red-500'>{errors.name.message}</p>
         )}
@@ -121,7 +124,9 @@ const BasicDetail = ({ product }: BasicDetailProps) => {
           render={({ field }) => (
             <Select
               value={field.value ?? ''}
-              onValueChange={(v) => field.onChange(v === '__none' ? undefined : v)}
+              onValueChange={(v) =>
+                field.onChange(v === '__none' ? undefined : v)
+              }
             >
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder='Chọn danh mục' />
@@ -129,7 +134,10 @@ const BasicDetail = ({ product }: BasicDetailProps) => {
               <SelectContent>
                 <SelectItem value='__none'>Không có danh mục</SelectItem>
                 {categories.map((cat) => (
-                  <SelectItem key={cat.categoryId} value={cat.categoryId}>
+                  <SelectItem
+                    key={cat.categoryId}
+                    value={cat.categoryId}
+                  >
                     {cat.name}
                   </SelectItem>
                 ))}

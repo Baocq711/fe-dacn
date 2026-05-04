@@ -117,7 +117,10 @@ export default function DetailForm() {
                     </SelectTrigger>
                     <SelectContent>
                       {categories.map((c) => (
-                        <SelectItem key={c.categoryId} value={c.categoryId}>
+                        <SelectItem
+                          key={c.categoryId}
+                          value={c.categoryId}
+                        >
                           {c.name}
                         </SelectItem>
                       ))}

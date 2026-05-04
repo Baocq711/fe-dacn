@@ -27,7 +27,7 @@ const DescriptionProduct = ({ product }: DescriptionProductProps) => {
       const result = await updateProductAction(product.productId, {
         description: value,
       });
-      if (result.success) {
+      if (result.ok) {
         toast.success(result.message);
       } else {
         toast.error(result.message);

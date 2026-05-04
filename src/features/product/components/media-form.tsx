@@ -2,7 +2,13 @@
 
 import Image from 'next/image';
 import { useRef, useState, useTransition } from 'react';
-import { CheckCircle2, ChevronDown, Loader2, Trash2, Upload } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  Loader2,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadProductImagesAction } from '../actions/upload-product-images.action';
 
@@ -51,7 +57,9 @@ export default function MediaForm({ value, onChange }: MediaFormProps) {
       <div className='flex items-center justify-between font-medium'>
         <div className='flex items-center gap-2'>
           Hình ảnh sản phẩm
-          {value.length > 0 && <CheckCircle2 className='size-6 text-green-600' />}
+          {value.length > 0 && (
+            <CheckCircle2 className='size-6 text-green-600' />
+          )}
         </div>
         <button
           type='button'
@@ -84,12 +92,12 @@ export default function MediaForm({ value, onChange }: MediaFormProps) {
                   <button
                     type='button'
                     onClick={() => removeImage(idx)}
-                    className='absolute right-1 top-1 hidden rounded-full bg-red-500 p-0.5 text-white group-hover:block'
+                    className='absolute top-1 right-1 hidden rounded-full bg-red-500 p-0.5 text-white group-hover:block'
                   >
                     <Trash2 className='size-3' />
                   </button>
                   {idx === 0 && (
-                    <span className='absolute bottom-0 left-0 right-0 bg-black/50 py-0.5 text-center text-xs text-white'>
+                    <span className='absolute right-0 bottom-0 left-0 bg-black/50 py-0.5 text-center text-xs text-white'>
                       Chính
                     </span>
                   )}
@@ -118,7 +126,7 @@ export default function MediaForm({ value, onChange }: MediaFormProps) {
                 <Upload className='size-8 text-gray-400' />
                 <span>
                   Kéo thả ảnh vào đây hoặc{' '}
-                  <span className='font-medium text-primary'>chọn file</span>
+                  <span className='text-primary font-medium'>chọn file</span>
                 </span>
                 <span className='text-xs text-gray-400'>
                   PNG, JPG, WEBP • Tối đa 10 ảnh

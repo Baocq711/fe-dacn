@@ -62,7 +62,10 @@ export default function AttributeForm({ value, onChange }: AttributeFormProps) {
           </p>
 
           {entries.map(([k, v]) => (
-            <div key={k} className='flex items-end gap-2'>
+            <div
+              key={k}
+              className='flex items-end gap-2'
+            >
               <div className='flex-1 space-y-1'>
                 <Label className='text-xs text-gray-500'>Tên thuộc tính</Label>
                 <Input
@@ -89,7 +92,12 @@ export default function AttributeForm({ value, onChange }: AttributeFormProps) {
             </div>
           ))}
 
-          <Button type='button' variant='outline' size='sm' onClick={add}>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={add}
+          >
             <Plus className='mr-1 size-4' />
             Thêm thuộc tính
           </Button>

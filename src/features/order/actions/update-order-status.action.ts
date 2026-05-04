@@ -19,7 +19,13 @@ export async function updateOrderStatusAction(
       `/api/v1/orders/management/id/${orderId}/status`,
       { method: 'PATCH', body: { status, ...(reason ? { reason } : {}) } },
     );
-    return ok('Cập nhật trạng thái thành công', res.order);
+    if (!res.data) {
+      return fail({
+        statusCode: 500,
+        message: 'Không nhận được dữ liệu đơn hàng sau khi cập nhật',
+      });
+    }
+    return ok('Cập nhật trạng thái thành công', res.data.order);
   } catch (e: unknown) {
     const err = e as { message?: string };
     return fail({

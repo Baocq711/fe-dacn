@@ -27,9 +27,7 @@ import {
 const variantSchema = z.object({
   sku: z.string().min(1, 'SKU không được trống'),
   name: z.string().min(1, 'Tên biến thể không được trống'),
-  price: z.coerce
-    .number({ invalid_type_error: 'Giá không hợp lệ' })
-    .min(0, 'Giá phải >= 0'),
+  price: z.coerce.number({ error: 'Giá không hợp lệ' }).min(0, 'Giá phải >= 0'),
   stock: z.coerce.number().min(0).optional(),
 });
 
@@ -56,7 +54,7 @@ const VariantsManagement = ({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<VariantFormValues>({
+  } = useForm({
     resolver: zodResolver(variantSchema),
     defaultValues: { sku: '', name: '', price: 0, stock: 0 },
   });
@@ -78,7 +76,7 @@ const VariantsManagement = ({
         price: values.price,
         stock: values.stock ?? 0,
       });
-      if (result.success && result.data) {
+      if (result.ok && result.data) {
         const newVariant: Variant = {
           variantId: result.data.variantId,
           name: values.name,
@@ -124,11 +122,9 @@ const VariantsManagement = ({
         price: editForm.price,
         stock: editForm.stock ?? 0,
       });
-      if (result.success) {
+      if (result.ok) {
         const updated = localVariants.map((v) =>
-          v.variantId === variantId
-            ? { ...v, ...editForm }
-            : v,
+          v.variantId === variantId ? { ...v, ...editForm } : v,
         );
         setLocalVariants(updated);
         onVariantsChanged?.(updated);
@@ -146,7 +142,7 @@ const VariantsManagement = ({
     setSaving(true);
     try {
       const result = await deleteVariantAction(variantId);
-      if (result.success) {
+      if (result.ok) {
         const updated = localVariants.filter((v) => v.variantId !== variantId);
         setLocalVariants(updated);
         onVariantsChanged?.(updated);
@@ -187,7 +183,9 @@ const VariantsManagement = ({
                 placeholder='SKU'
               />
               {errors.sku && (
-                <p className='mt-1 text-xs text-red-500'>{errors.sku.message}</p>
+                <p className='mt-1 text-xs text-red-500'>
+                  {errors.sku.message}
+                </p>
               )}
             </div>
             <div>
@@ -196,7 +194,9 @@ const VariantsManagement = ({
                 placeholder='Tên biến thể'
               />
               {errors.name && (
-                <p className='mt-1 text-xs text-red-500'>{errors.name.message}</p>
+                <p className='mt-1 text-xs text-red-500'>
+                  {errors.name.message}
+                </p>
               )}
             </div>
             <div>
@@ -207,7 +207,9 @@ const VariantsManagement = ({
                 placeholder='Giá'
               />
               {errors.price && (
-                <p className='mt-1 text-xs text-red-500'>{errors.price.message}</p>
+                <p className='mt-1 text-xs text-red-500'>
+                  {errors.price.message}
+                </p>
               )}
             </div>
             <div>
@@ -356,9 +358,7 @@ const VariantsManagement = ({
                               : 'default'
                           }
                         >
-                          {variant.isActive === false
-                            ? 'Ẩn'
-                            : 'Hoạt động'}
+                          {variant.isActive === false ? 'Ẩn' : 'Hoạt động'}
                         </Badge>
                       </TableCell>
                       <TableCell className='text-right'>

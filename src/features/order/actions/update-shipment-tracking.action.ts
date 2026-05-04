@@ -19,7 +19,13 @@ export async function updateShipmentTrackingAction(
       `/api/v1/shipments/management/id/${shipmentId}/tracking`,
       { method: 'PATCH', body: { carrier, trackingNumber } },
     );
-    return ok('Cập nhật thông tin vận chuyển thành công', res.shipment);
+    if (!res.data) {
+      return fail({
+        statusCode: 500,
+        message: 'Không nhận được dữ liệu vận chuyển sau khi cập nhật',
+      });
+    }
+    return ok('Cập nhật thông tin vận chuyển thành công', res.data.shipment);
   } catch (e: unknown) {
     const err = e as { message?: string };
     return fail({

@@ -22,10 +22,7 @@ import MediaForm from '@/features/product/components/media-form';
 import NavigatePanel from '@/features/product/components/navigate-panel';
 import ShippingForm from '@/features/product/components/shipping-form';
 import { createProductAction } from '@/features/product/actions/create-product.action';
-import {
-  createProductSchema,
-  type CreateProductFormValues,
-} from '@/features/product/schemas/create-product.schema';
+import { createProductSchema } from '@/features/product/schemas/create-product.schema';
 
 const steps = [
   { id: 'general', label: 'Thông tin chung', completed: false },
@@ -46,7 +43,7 @@ const AddProductPage = () => {
   const shippingRef = useRef<HTMLDivElement | null>(null);
   const attributesRef = useRef<HTMLDivElement | null>(null);
 
-  const form = useForm<CreateProductFormValues>({
+  const form = useForm({
     resolver: zodResolver(createProductSchema),
     defaultValues: { name: '', description: '', basePrice: 0, categoryId: '' },
   });
@@ -59,7 +56,10 @@ const AddProductPage = () => {
       shipping: shippingRef,
       attributes: attributesRef,
     };
-    map[stepId]?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    map[stepId]?.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
   };
 
   useEffect(() => {
@@ -76,13 +76,14 @@ const AddProductPage = () => {
       { rootMargin: '-120px 0px -60% 0px', threshold: [0, 0.25, 0.5] },
     );
 
-    const pairs: Array<[React.MutableRefObject<HTMLDivElement | null>, string]> =
-      [
-        [generalRef, 'general'],
-        [mediaRef, 'media'],
-        [shippingRef, 'shipping'],
-        [attributesRef, 'attributes'],
-      ];
+    const pairs: Array<
+      [React.MutableRefObject<HTMLDivElement | null>, string]
+    > = [
+      [generalRef, 'general'],
+      [mediaRef, 'media'],
+      [shippingRef, 'shipping'],
+      [attributesRef, 'attributes'],
+    ];
 
     for (const [ref, id] of pairs) {
       if (ref.current) {
@@ -102,8 +103,7 @@ const AddProductPage = () => {
       basePrice: values.basePrice,
       categoryId: values.categoryId || undefined,
       images: imageUrls.length > 0 ? imageUrls : undefined,
-      attributes:
-        Object.keys(attributes).length > 0 ? attributes : undefined,
+      attributes: Object.keys(attributes).length > 0 ? attributes : undefined,
     });
     setSubmitting(false);
 
@@ -167,7 +167,10 @@ const AddProductPage = () => {
                 }}
                 data-step-id='media'
               >
-                <MediaForm value={imageUrls} onChange={setImageUrls} />
+                <MediaForm
+                  value={imageUrls}
+                  onChange={setImageUrls}
+                />
               </div>
 
               <div
@@ -185,14 +188,17 @@ const AddProductPage = () => {
                 }}
                 data-step-id='attributes'
               >
-                <AttributeForm value={attributes} onChange={setAttributes} />
+                <AttributeForm
+                  value={attributes}
+                  onChange={setAttributes}
+                />
               </div>
 
               <div className='flex justify-end py-6'>
                 <Button
                   type='submit'
                   disabled={submitting}
-                  className='bg-primary px-8 text-primary-foreground hover:bg-primary/90'
+                  className='bg-primary text-primary-foreground hover:bg-primary/90 px-8'
                 >
                   {submitting && (
                     <Loader2 className='mr-2 size-4 animate-spin' />

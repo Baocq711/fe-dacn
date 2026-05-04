@@ -4,7 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus, Search, Trash2, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Trash2,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -36,7 +43,10 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-import { fetchProducts, fetchCategories } from '@/features/product/services/product.service';
+import {
+  fetchProducts,
+  fetchCategories,
+} from '@/features/product/services/product.service';
 import { deleteProductAction } from '@/features/product/actions/delete-product.action';
 import type { Category, Product } from '@/features/product/types/product.types';
 import type { PaginationResponse } from '@/features/common/types/api.types';
@@ -132,33 +142,40 @@ export default function ProductTable() {
     }
   };
 
-  const totalPages = pagination ? Math.max(1, Math.ceil(pagination.total / LIMIT)) : 1;
+  const totalPages = pagination
+    ? Math.max(1, Math.ceil(pagination.totalItems / LIMIT))
+    : 1;
 
   return (
-    <div className="w-full space-y-4">
+    <div className='w-full space-y-4'>
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-56 flex-1">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+      <div className='flex flex-wrap items-center gap-2'>
+        <div className='relative min-w-56 flex-1'>
+          <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
           <Input
-            placeholder="Tìm kiếm sản phẩm..."
+            placeholder='Tìm kiếm sản phẩm...'
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="pl-9"
+            className='pl-9'
           />
         </div>
 
         <Select
           value={urlCategoryId || 'all'}
-          onValueChange={(v) => pushQuery({ categoryId: v === 'all' ? '' : v, page: 1 })}
+          onValueChange={(v) =>
+            pushQuery({ categoryId: v === 'all' ? '' : v, page: 1 })
+          }
         >
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="Danh mục" />
+          <SelectTrigger className='w-44'>
+            <SelectValue placeholder='Danh mục' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tất cả danh mục</SelectItem>
+            <SelectItem value='all'>Tất cả danh mục</SelectItem>
             {categories.map((c) => (
-              <SelectItem key={c.categoryId} value={c.categoryId}>
+              <SelectItem
+                key={c.categoryId}
+                value={c.categoryId}
+              >
                 {c.name}
               </SelectItem>
             ))}
@@ -169,22 +186,22 @@ export default function ProductTable() {
           value={urlStatus}
           onValueChange={(v) => pushQuery({ status: v, page: 1 })}
         >
-          <SelectTrigger className="w-36">
-            <SelectValue placeholder="Trạng thái" />
+          <SelectTrigger className='w-36'>
+            <SelectValue placeholder='Trạng thái' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tất cả</SelectItem>
-            <SelectItem value="active">Đang bán</SelectItem>
-            <SelectItem value="inactive">Ẩn</SelectItem>
+            <SelectItem value='all'>Tất cả</SelectItem>
+            <SelectItem value='active'>Đang bán</SelectItem>
+            <SelectItem value='inactive'>Ẩn</SelectItem>
           </SelectContent>
         </Select>
 
         <Button
           asChild
-          className="ml-auto bg-[#ff786c] text-white hover:bg-[#ff786c]/80"
+          className='ml-auto bg-[#ff786c] text-white hover:bg-[#ff786c]/80'
         >
-          <Link href="/admin/sales/products/create">
-            <Plus className="mr-1.5 h-4 w-4" />
+          <Link href='/admin/sales/products/create'>
+            <Plus className='mr-1.5 h-4 w-4' />
             Thêm sản phẩm
           </Link>
         </Button>
@@ -192,35 +209,40 @@ export default function ProductTable() {
 
       {/* Table */}
       {loading ? (
-        <div className="space-y-2">
+        <div className='space-y-2'>
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full rounded-md" />
+            <Skeleton
+              key={i}
+              className='h-12 w-full rounded-md'
+            />
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="py-16 text-center text-sm text-gray-500">
+        <div className='py-16 text-center text-sm text-gray-500'>
           Không có sản phẩm nào.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-100">
+        <div className='overflow-x-auto rounded-lg border border-gray-100'>
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="w-14" />
+              <TableRow className='bg-gray-50'>
+                <TableHead className='w-14' />
                 <TableHead>Sản phẩm</TableHead>
                 <TableHead>Danh mục</TableHead>
-                <TableHead className="text-right">Giá gốc</TableHead>
-                <TableHead className="text-center">Trạng thái</TableHead>
-                <TableHead className="text-center">Ngày tạo</TableHead>
-                <TableHead className="w-20 text-center">Thao tác</TableHead>
+                <TableHead className='text-right'>Giá gốc</TableHead>
+                <TableHead className='text-center'>Trạng thái</TableHead>
+                <TableHead className='text-center'>Ngày tạo</TableHead>
+                <TableHead className='w-20 text-center'>Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {products.map((product) => (
                 <TableRow
                   key={product.productId}
-                  className="cursor-pointer hover:bg-gray-50"
-                  onClick={() => router.push(`/admin/sales/products/${product.productId}`)}
+                  className='cursor-pointer hover:bg-gray-50'
+                  onClick={() =>
+                    router.push(`/admin/sales/products/${product.productId}`)
+                  }
                 >
                   <TableCell>
                     {product.images?.[0] ? (
@@ -229,57 +251,61 @@ export default function ProductTable() {
                         alt={product.name}
                         width={40}
                         height={40}
-                        className="h-10 w-10 rounded-md object-cover"
+                        className='h-10 w-10 rounded-md object-cover'
                         unoptimized
                       />
                     ) : (
-                      <div className="h-10 w-10 rounded-md bg-gray-100" />
+                      <div className='h-10 w-10 rounded-md bg-gray-100' />
                     )}
                   </TableCell>
                   <TableCell>
-                    <p className="max-w-56 truncate font-medium text-gray-900">
+                    <p className='max-w-56 truncate font-medium text-gray-900'>
                       {product.name}
                     </p>
-                    <p className="text-xs text-gray-400">{product.productId.slice(0, 8)}…</p>
+                    <p className='text-xs text-gray-400'>
+                      {product.productId.slice(0, 8)}…
+                    </p>
                   </TableCell>
-                  <TableCell className="text-sm text-gray-600">
+                  <TableCell className='text-sm text-gray-600'>
                     {product.categoryId
-                      ? (categories.find((c) => c.categoryId === product.categoryId)?.name ?? '—')
+                      ? (categories.find(
+                          (c) => c.categoryId === product.categoryId,
+                        )?.name ?? '—')
                       : '—'}
                   </TableCell>
-                  <TableCell className="text-right text-sm font-medium">
+                  <TableCell className='text-right text-sm font-medium'>
                     {product.basePrice != null
                       ? product.basePrice.toLocaleString('vi-VN') + ' ₫'
                       : '—'}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className='text-center'>
                     {product.isActive !== false ? (
-                      <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                      <span className='rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800'>
                         Đang bán
                       </span>
                     ) : (
-                      <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                      <span className='rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600'>
                         Ẩn
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-center text-sm text-gray-500">
+                  <TableCell className='text-center text-sm text-gray-500'>
                     {product.createdAt
                       ? new Date(product.createdAt).toLocaleDateString('vi-VN')
                       : '—'}
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className='text-center'>
                     <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-red-500 hover:bg-red-50 hover:text-red-700"
+                      variant='ghost'
+                      size='icon'
+                      className='text-red-500 hover:bg-red-50 hover:text-red-700'
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeleteId(product.productId);
                       }}
-                      aria-label="Xóa sản phẩm"
+                      aria-label='Xóa sản phẩm'
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className='h-4 w-4' />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -291,34 +317,39 @@ export default function ProductTable() {
 
       {/* Pagination */}
       {!loading && totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2">
-          <p className="text-sm text-gray-500">
+        <div className='flex items-center justify-between pt-2'>
+          <p className='text-sm text-gray-500'>
             Trang {page} / {totalPages}
-            {pagination && ` · ${pagination.total} sản phẩm`}
+            {pagination && ` · ${pagination.totalItems} sản phẩm`}
           </p>
-          <div className="flex gap-1">
+          <div className='flex gap-1'>
             <Button
-              variant="outline"
-              size="sm"
+              variant='outline'
+              size='sm'
               disabled={page <= 1}
               onClick={() => pushQuery({ page: page - 1 })}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className='h-4 w-4' />
             </Button>
             <Button
-              variant="outline"
-              size="sm"
+              variant='outline'
+              size='sm'
               disabled={page >= totalPages}
               onClick={() => pushQuery({ page: page + 1 })}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className='h-4 w-4' />
             </Button>
           </div>
         </div>
       )}
 
       {/* Delete confirmation */}
-      <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open) setDeleteId(null); }}>
+      <AlertDialog
+        open={!!deleteId}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Xóa sản phẩm?</AlertDialogTitle>
@@ -331,9 +362,9 @@ export default function ProductTable() {
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
-              className="bg-red-600 hover:bg-red-700"
+              className='bg-red-600 hover:bg-red-700'
             >
-              {deleting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+              {deleting && <Loader2 className='mr-1.5 h-4 w-4 animate-spin' />}
               Xóa
             </AlertDialogAction>
           </AlertDialogFooter>

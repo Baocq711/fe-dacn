@@ -27,9 +27,7 @@ import {
 } from '@/components/ui/table';
 import { adjustPointsAction } from '@/features/loyalty/actions/adjust-points.action';
 import { lookupUserLoyalty } from '@/features/loyalty/services/loyalty.service';
-import {
-  createInitialActionState,
-} from '@/lib/actions/safe-action';
+import { createInitialActionState } from '@/lib/actions/safe-action';
 import type {
   PointHistoryResponse,
   PointTransaction,
@@ -89,10 +87,12 @@ function LookupTab() {
     setLoading(true);
     setPage(newPage);
     try {
-      const { getPointHistory } = await import(
-        '@/features/loyalty/services/loyalty.service'
-      );
-      const hist = await getPointHistory(userId, { page: newPage, perPage: 20 });
+      const { getPointHistory } =
+        await import('@/features/loyalty/services/loyalty.service');
+      const hist = await getPointHistory(userId, {
+        page: newPage,
+        perPage: 20,
+      });
       setHistory(hist);
     } catch {
       toast.error('Không thể tải trang tiếp theo');
@@ -378,7 +378,9 @@ function ConfigTab() {
                 <TableCell>
                   <Badge variant='secondary'>{c.value}</Badge>
                 </TableCell>
-                <TableCell className='text-sm text-gray-500'>{c.desc}</TableCell>
+                <TableCell className='text-sm text-gray-500'>
+                  {c.desc}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

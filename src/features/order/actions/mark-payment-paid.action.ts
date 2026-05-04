@@ -17,7 +17,15 @@ export async function markPaymentPaidAction(
       `/api/v1/payments/management/id/${paymentId}/status`,
       { method: 'PATCH', body: { status: 'paid' } },
     );
-    return ok('Đã đánh dấu thanh toán thành công', res.payment);
+
+    if (!res.data) {
+      return fail({
+        statusCode: 500,
+        message: 'Không nhận được dữ liệu thanh toán sau khi cập nhật',
+      });
+    }
+
+    return ok('Đã đánh dấu thanh toán thành công', res.data.payment);
   } catch (e: unknown) {
     const err = e as { message?: string };
     return fail({

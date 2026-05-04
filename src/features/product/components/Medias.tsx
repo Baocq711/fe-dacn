@@ -29,7 +29,7 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
     const result = await updateProductAction(product.productId, {
       images: newImages,
     });
-    if (result.success) {
+    if (result.ok) {
       toast.success('Cập nhật hình ảnh thành công');
       onImagesUpdated?.(newImages);
     } else {
@@ -37,9 +37,7 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
     }
   };
 
-  const handleFileChange = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
     if (images.length + files.length > 10) {
@@ -53,7 +51,7 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
         formData.append('files', file);
       }
       const result = await uploadProductImagesAction(formData);
-      if (result.success && result.data) {
+      if (result.ok && result.data) {
         const newImages = [...images, ...result.data];
         setImages(newImages);
         await saveImages(newImages);
@@ -98,7 +96,7 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
             <button
               type='button'
               onClick={() => handleRemove(index)}
-              className='absolute right-1 top-1 rounded-full bg-red-500 p-0.5 text-white hover:bg-red-600'
+              className='absolute top-1 right-1 rounded-full bg-red-500 p-0.5 text-white hover:bg-red-600'
             >
               <X className='h-3 w-3' />
             </button>

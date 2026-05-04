@@ -82,7 +82,7 @@ function ProductDetailsContent({ productId }: { productId: string }) {
     const result = await updateProductAction(product.productId, {
       isActive: true,
     });
-    if (result.success) {
+    if (result.ok) {
       toast.success('Sản phẩm đã được kích hoạt');
       setProduct((p) => (p ? { ...p, isActive: true } : p));
     } else {
@@ -95,7 +95,7 @@ function ProductDetailsContent({ productId }: { productId: string }) {
     const result = await updateProductAction(product.productId, {
       isActive: false,
     });
-    if (result.success) {
+    if (result.ok) {
       toast.success('Sản phẩm đã bị ẩn');
       setProduct((p) => (p ? { ...p, isActive: false } : p));
     } else {

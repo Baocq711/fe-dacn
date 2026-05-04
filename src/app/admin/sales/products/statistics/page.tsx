@@ -427,4 +427,3 @@ const ProductStatisticsPage = () => {
 };
 
 export default ProductStatisticsPage;
-

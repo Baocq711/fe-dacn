@@ -183,8 +183,8 @@ const RevenuePage = () => {
             Báo cáo doanh thu
           </h1>
           <p className='mt-1 text-sm text-gray-500'>
-            Theo dõi tăng trưởng doanh thu, phương thức thanh toán và tình
-            trạng đơn hàng.
+            Theo dõi tăng trưởng doanh thu, phương thức thanh toán và tình trạng
+            đơn hàng.
           </p>
         </div>
         <Breadcrumb>
@@ -332,11 +332,13 @@ const RevenuePage = () => {
                   width={48}
                 />
                 <Tooltip
-                  formatter={(value: number, name: string) =>
-                    name === 'revenue'
-                      ? [formatVND(value), 'Doanh thu']
-                      : [value, 'Đơn hàng']
-                  }
+                  formatter={(value: any, name: any) => {
+                    const safeValue = typeof value === 'number' ? value : 0;
+                    const safeName = typeof name === 'string' ? name : '';
+                    return safeName === 'revenue'
+                      ? [formatVND(safeValue), 'Doanh thu']
+                      : [safeValue, 'Đơn hàng'];
+                  }}
                 />
                 <Area
                   type='monotone'
@@ -384,11 +386,18 @@ const RevenuePage = () => {
                   {paymentMethods.map((entry, i) => (
                     <Cell
                       key={entry.name}
-                      fill={entry.color ?? PAYMENT_COLORS[i % PAYMENT_COLORS.length]}
+                      fill={
+                        entry.color ?? PAYMENT_COLORS[i % PAYMENT_COLORS.length]
+                      }
                     />
                   ))}
                 </Pie>
-                <Tooltip formatter={(v: number) => [v, 'Đơn']} />
+                <Tooltip
+                  formatter={(v: any) => {
+                    const safeValue = typeof v === 'number' ? v : 0;
+                    return [safeValue, 'Đơn'];
+                  }}
+                />
                 <Legend
                   iconType='circle'
                   iconSize={8}
@@ -451,16 +460,12 @@ const RevenuePage = () => {
                     <TableRow key={row.status}>
                       <TableCell>
                         <Badge
-                          variant={
-                            STATUS_VARIANT[row.status] ?? 'secondary'
-                          }
+                          variant={STATUS_VARIANT[row.status] ?? 'secondary'}
                         >
                           {STATUS_LABELS[row.status] ?? row.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className='text-right'>
-                        {row.count}
-                      </TableCell>
+                      <TableCell className='text-right'>{row.count}</TableCell>
                       <TableCell className='text-right font-mono text-sm'>
                         {formatVND(row.revenue)}
                       </TableCell>
