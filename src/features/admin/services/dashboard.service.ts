@@ -3,8 +3,12 @@ import type {
   ListOrdersResponse,
   Order,
 } from '@/features/order/types/order.types';
-import type { ProductListResponse } from '@/features/product/types/product.types';
-import type { CategoryListResponse } from '@/features/product/types/product.types';
+import type {
+  ProductListResponse,
+  CategoryListResponse,
+  Product,
+  Category,
+} from '@/features/product/types/product.types';
 
 export interface OrderStatusCounts {
   total: number;
@@ -200,4 +204,100 @@ export async function fetchRecentOrders(limit = 8): Promise<Order[]> {
     query: { limit, page: 1, orderBy: 'createdAt', order: 0 },
   }).catch(() => ({ orders: [], pagination: { totalItems: 0 } }));
   return (res as ListOrdersResponse).orders ?? [];
+}
+
+// ─── Product Statistics ───────────────────────────────────────────────────────
+
+export interface LowStockVariant {
+  variantId: string;
+  productId?: string;
+  sku?: string;
+  name: string;
+  stock: number;
+  lowStockThreshold: number;
+  productName?: string;
+}
+
+export interface LowStockVariantsResponse {
+  variants: LowStockVariant[];
+  pagination: { totalItems: number; totalPages: number; currentPage: number };
+}
+
+export interface CategoryWithCount extends Category {
+  productCount: number;
+}
+
+export interface ProductStatistics {
+  totalProducts: number;
+  activeProducts: number;
+  totalCategories: number;
+  lowStockCount: number;
+  recentProducts: Product[];
+  categoriesWithCount: CategoryWithCount[];
+  lowStockVariants: LowStockVariant[];
+}
+
+export async function fetchLowStockVariants(
+  limit = 10,
+): Promise<{ variants: LowStockVariant[]; total: number }> {
+  try {
+    const res = await apiRequest<LowStockVariantsResponse>(
+      '/inventory/management/low-stock-variants',
+      { query: { limit, page: 1 } },
+    );
+    const variants = (res as LowStockVariantsResponse).variants ?? [];
+    const total =
+      (res as LowStockVariantsResponse).pagination?.totalItems ??
+      variants.length;
+    return { variants, total };
+  } catch {
+    return { variants: [], total: 0 };
+  }
+}
+
+export async function fetchProductStatistics(): Promise<ProductStatistics> {
+  const [productsRes, categoriesRes, lowStockRes] = await Promise.all([
+    apiRequest<ProductListResponse>('/products', {
+      query: { limit: 10, page: 1, orderBy: 'createdAt', order: 0 },
+    }).catch(() => ({ products: [], pagination: { totalItems: 0 } })),
+    apiRequest<CategoryListResponse>('/categories', {
+      query: { limit: 20, page: 1 },
+    }).catch(() => ({ categories: [], pagination: { totalItems: 0 } })),
+    fetchLowStockVariants(10),
+  ]);
+
+  const products = (productsRes as ProductListResponse).products ?? [];
+  const totalProducts =
+    (productsRes as ProductListResponse).pagination?.totalItems ?? 0;
+  const activeProducts = products.filter((p) => p.isActive).length;
+
+  const categories = (categoriesRes as CategoryListResponse).categories ?? [];
+  const totalCategories =
+    (categoriesRes as CategoryListResponse).pagination?.totalItems ?? 0;
+
+  // Fetch product count per category (top 8 categories)
+  const topCategories = categories.slice(0, 8);
+  const countResults = await Promise.all(
+    topCategories.map((cat) =>
+      apiRequest<ProductListResponse>('/products', {
+        query: { limit: 1, page: 1, categoryId: cat.categoryId },
+      })
+        .then((r) => (r as ProductListResponse).pagination?.totalItems ?? 0)
+        .catch(() => 0),
+    ),
+  );
+
+  const categoriesWithCount: CategoryWithCount[] = topCategories.map(
+    (cat, i) => ({ ...cat, productCount: countResults[i] }),
+  );
+
+  return {
+    totalProducts,
+    activeProducts,
+    totalCategories,
+    lowStockCount: lowStockRes.total,
+    recentProducts: products,
+    categoriesWithCount,
+    lowStockVariants: lowStockRes.variants,
+  };
 }
