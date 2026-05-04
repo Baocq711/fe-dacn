@@ -117,19 +117,32 @@ export interface AdminDashboardStats {
   pendingOrders: number;
   completedOrders: number;
   returnedOrders: number;
+  totalProducts: number;
+  totalCategories: number;
 }
 
 export async function fetchAdminDashboardStats(): Promise<AdminDashboardStats> {
-  const [total, pending, completed, returned] = await Promise.all([
-    getOrderCount(),
-    getOrderCount('pending'),
-    getOrderCount('completed'),
-    getOrderCount('returned'),
-  ]);
+  const [total, pending, completed, returned, productsRes, categoriesRes] =
+    await Promise.all([
+      getOrderCount(),
+      getOrderCount('pending'),
+      getOrderCount('completed'),
+      getOrderCount('returned'),
+      apiRequest<ProductListResponse>('/products', {
+        query: { limit: 1, page: 1 },
+      }).catch(() => ({ products: [], pagination: { totalItems: 0 } })),
+      apiRequest<CategoryListResponse>('/categories', {
+        query: { limit: 1, page: 1 },
+      }).catch(() => ({ categories: [], pagination: { totalItems: 0 } })),
+    ]);
   return {
     totalOrders: total,
     pendingOrders: pending,
     completedOrders: completed,
     returnedOrders: returned,
+    totalProducts:
+      (productsRes as ProductListResponse).pagination?.totalItems ?? 0,
+    totalCategories:
+      (categoriesRes as CategoryListResponse).pagination?.totalItems ?? 0,
   };
 }
