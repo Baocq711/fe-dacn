@@ -30,9 +30,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-import { listMyOrders, getOrder } from '@/features/order/services/order.service';
+import {
+  listMyOrders,
+  getOrder,
+} from '@/features/order/services/order.service';
 import { createReturnAction } from '@/features/order/actions/create-return.action';
-import type { Order, OrderDetail, OrderItem } from '@/features/order/types/order.types';
+import type {
+  Order,
+  OrderDetail,
+  OrderItem,
+} from '@/features/order/types/order.types';
 
 const RETURN_STATUS_COLORS: Record<string, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
@@ -73,10 +80,13 @@ const RefundsCustomer = () => {
   // --- Create tab state ---
   const [completedOrders, setCompletedOrders] = useState<Order[]>([]);
   const [loadingCompleted, setLoadingCompleted] = useState(false);
-  const [selectedOrderId, setSelectedOrderId] = useState<string>(preselectedOrderId);
+  const [selectedOrderId, setSelectedOrderId] =
+    useState<string>(preselectedOrderId);
   const [orderDetail, setOrderDetail] = useState<OrderDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [itemQuantities, setItemQuantities] = useState<Record<string, number>>({});
+  const [itemQuantities, setItemQuantities] = useState<Record<string, number>>(
+    {},
+  );
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -201,7 +211,10 @@ const RefundsCustomer = () => {
         <p className='text-gray-600'>Quản lý các yêu cầu hoàn trả của bạn.</p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+      >
         <TabsList>
           <TabsTrigger value='list'>Yêu cầu của tôi</TabsTrigger>
           <TabsTrigger value='create'>
@@ -299,7 +312,8 @@ const RefundsCustomer = () => {
             {/* Order selection */}
             <div>
               <label className='mb-1 block text-sm font-medium'>
-                Chọn đơn hàng đã hoàn thành <span className='text-red-500'>*</span>
+                Chọn đơn hàng đã hoàn thành{' '}
+                <span className='text-red-500'>*</span>
               </label>
               {loadingCompleted ? (
                 <div className='flex items-center gap-2 text-sm text-gray-500'>
@@ -320,7 +334,10 @@ const RefundsCustomer = () => {
                   </SelectTrigger>
                   <SelectContent>
                     {completedOrders.map((o) => (
-                      <SelectItem key={o.orderId} value={o.orderId}>
+                      <SelectItem
+                        key={o.orderId}
+                        value={o.orderId}
+                      >
                         {o.orderId} —{' '}
                         {o.createdAt
                           ? new Date(o.createdAt).toLocaleDateString('vi-VN')
@@ -360,10 +377,15 @@ const RefundsCustomer = () => {
                       >
                         <div>
                           <p className='font-medium'>
-                            {item.productName ?? item.variantName ?? item.sku ?? '—'}
+                            {item.productName ??
+                              item.variantName ??
+                              item.sku ??
+                              '—'}
                           </p>
                           {item.variantName && item.productName && (
-                            <p className='text-xs text-gray-500'>{item.variantName}</p>
+                            <p className='text-xs text-gray-500'>
+                              {item.variantName}
+                            </p>
                           )}
                         </div>
                         <div className='flex items-center gap-3'>
@@ -406,7 +428,7 @@ const RefundsCustomer = () => {
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}
                 maxLength={500}
-                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
                 placeholder='Nhập lý do hoàn trả...'
               />
               <p className='mt-0.5 text-right text-xs text-gray-400'>
@@ -424,7 +446,7 @@ const RefundsCustomer = () => {
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 maxLength={500}
-                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
                 placeholder='Thêm ghi chú...'
               />
             </div>
@@ -453,7 +475,10 @@ const RefundsCustomer = () => {
       </Tabs>
 
       {/* Detail dialog */}
-      <Dialog open={openDetail} onOpenChange={setOpenDetail}>
+      <Dialog
+        open={openDetail}
+        onOpenChange={setOpenDetail}
+      >
         <DialogContent className='max-h-[80vh] w-full overflow-auto sm:max-w-lg'>
           <DialogTitle>Chi tiết yêu cầu hoàn trả</DialogTitle>
           {selectedReturn ? (
@@ -465,14 +490,17 @@ const RefundsCustomer = () => {
               </Row>
               <Row label='Ngày tạo'>
                 {selectedReturn.createdAt
-                  ? new Date(selectedReturn.createdAt).toLocaleDateString('vi-VN')
+                  ? new Date(selectedReturn.createdAt).toLocaleDateString(
+                      'vi-VN',
+                    )
                   : '—'}
               </Row>
               <Row label='Trạng thái'>
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-medium ${RETURN_STATUS_COLORS[selectedReturn.status] ?? 'bg-gray-100 text-gray-700'}`}
                 >
-                  {RETURN_STATUS_LABELS[selectedReturn.status] ?? selectedReturn.status}
+                  {RETURN_STATUS_LABELS[selectedReturn.status] ??
+                    selectedReturn.status}
                 </span>
               </Row>
               <Row label='Tổng tiền'>
@@ -480,9 +508,14 @@ const RefundsCustomer = () => {
                   ? selectedReturn.finalAmount.toLocaleString('vi-VN') + ' ₫'
                   : '—'}
               </Row>
-              <Row label='Thanh toán'>{selectedReturn.paymentStatus ?? '—'}</Row>
+              <Row label='Thanh toán'>
+                {selectedReturn.paymentStatus ?? '—'}
+              </Row>
               <div className='mt-4 flex justify-end'>
-                <Button variant='outline' onClick={() => setOpenDetail(false)}>
+                <Button
+                  variant='outline'
+                  onClick={() => setOpenDetail(false)}
+                >
                   Đóng
                 </Button>
               </div>
@@ -510,4 +543,3 @@ const Row = ({
 );
 
 export default RefundsCustomer;
- 
