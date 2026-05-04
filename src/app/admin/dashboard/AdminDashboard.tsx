@@ -122,7 +122,12 @@ const AdminDashboard = () => {
         </div>
         <div className='flex flex-wrap gap-2'>
           {quickActions.map((action) => (
-            <Button key={action.href} asChild size='sm' variant='outline'>
+            <Button
+              key={action.href}
+              asChild
+              size='sm'
+              variant='outline'
+            >
               <Link href={action.href}>{action.label}</Link>
             </Button>
           ))}
@@ -140,7 +145,9 @@ const AdminDashboard = () => {
               className={`rounded-xl border border-gray-200 bg-linear-to-br ${item.bg} p-4 transition-shadow hover:shadow-md`}
             >
               <div className='flex items-center justify-between'>
-                <p className='text-sm font-medium text-gray-500'>{item.title}</p>
+                <p className='text-sm font-medium text-gray-500'>
+                  {item.title}
+                </p>
                 <Icon className={`h-5 w-5 ${item.color}`} />
               </div>
               {loadingStats ? (
@@ -167,8 +174,15 @@ const AdminDashboard = () => {
               8 đơn hàng mới nhất trong hệ thống
             </p>
           </div>
-          <Button asChild size='sm' variant='outline'>
-            <Link href='/admin/sales/orders' className='flex items-center gap-1'>
+          <Button
+            asChild
+            size='sm'
+            variant='outline'
+          >
+            <Link
+              href='/admin/sales/orders'
+              className='flex items-center gap-1'
+            >
               Xem tất cả
               <ArrowRight className='h-3.5 w-3.5' />
             </Link>
@@ -189,7 +203,10 @@ const AdminDashboard = () => {
             <TableBody>
               {loadingOrders ? (
                 <TableRow>
-                  <TableCell colSpan={5} className='py-8 text-center'>
+                  <TableCell
+                    colSpan={5}
+                    className='py-8 text-center'
+                  >
                     <Loader2 className='mx-auto h-5 w-5 animate-spin text-gray-400' />
                   </TableCell>
                 </TableRow>
@@ -204,7 +221,10 @@ const AdminDashboard = () => {
                 </TableRow>
               ) : (
                 recentOrders.map((order) => (
-                  <TableRow key={order.orderId} className='hover:bg-gray-50'>
+                  <TableRow
+                    key={order.orderId}
+                    className='hover:bg-gray-50'
+                  >
                     <TableCell>
                       <Link
                         href={`/admin/sales/orders/${order.orderId}`}
@@ -266,7 +286,9 @@ const AdminDashboard = () => {
             className='flex items-center justify-between rounded-xl border border-gray-200 p-4 transition-shadow hover:shadow-md'
           >
             <div>
-              <p className='text-sm font-semibold text-gray-800'>{item.title}</p>
+              <p className='text-sm font-semibold text-gray-800'>
+                {item.title}
+              </p>
               <p className='mt-0.5 text-xs text-gray-500'>{item.desc}</p>
             </div>
             <ArrowRight className='h-4 w-4 text-gray-400' />
@@ -278,7 +300,6 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
-
 
 import { Button } from '@/components/ui/button';
 import {
