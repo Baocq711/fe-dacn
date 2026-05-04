@@ -1,5 +1,8 @@
 import { apiRequest } from '@/lib/api/http';
-import type { ListOrdersResponse } from '@/features/order/types/order.types';
+import type {
+  ListOrdersResponse,
+  Order,
+} from '@/features/order/types/order.types';
 import type { ProductListResponse } from '@/features/product/types/product.types';
 import type { CategoryListResponse } from '@/features/product/types/product.types';
 
@@ -145,4 +148,56 @@ export async function fetchAdminDashboardStats(): Promise<AdminDashboardStats> {
     totalCategories:
       (categoriesRes as CategoryListResponse).pagination?.totalItems ?? 0,
   };
+}
+
+export interface RevenueTrendPoint {
+  date: string;
+  revenue: number;
+  orders: number;
+}
+
+export async function fetchRevenueTrend(
+  days: number,
+): Promise<RevenueTrendPoint[]> {
+  const fetchLimit = Math.min(days * 15, 300);
+  const res = await apiRequest<ListOrdersResponse>('/orders/management', {
+    query: { limit: fetchLimit, page: 1, orderBy: 'createdAt', order: 0 },
+  }).catch(() => ({ orders: [], pagination: { totalItems: 0 } }));
+
+  const orders = (res as ListOrdersResponse).orders ?? [];
+  const now = new Date();
+
+  // Pre-fill all days in the period (oldest → newest)
+  const map = new Map<string, RevenueTrendPoint>();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    map.set(key, { date: label, revenue: 0, orders: 0 });
+  }
+
+  const cutoff = new Date(now);
+  cutoff.setDate(cutoff.getDate() - days);
+
+  for (const order of orders) {
+    if (!order.createdAt) continue;
+    const d = new Date(order.createdAt);
+    if (d < cutoff) continue;
+    const key = d.toISOString().slice(0, 10);
+    const point = map.get(key);
+    if (point) {
+      point.revenue += order.finalAmount ?? 0;
+      point.orders += 1;
+    }
+  }
+
+  return [...map.values()];
+}
+
+export async function fetchRecentOrders(limit = 8): Promise<Order[]> {
+  const res = await apiRequest<ListOrdersResponse>('/orders/management', {
+    query: { limit, page: 1, orderBy: 'createdAt', order: 0 },
+  }).catch(() => ({ orders: [], pagination: { totalItems: 0 } }));
+  return (res as ListOrdersResponse).orders ?? [];
 }
