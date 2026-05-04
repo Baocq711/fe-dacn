@@ -161,10 +161,16 @@ const VariantQuickAddDialog = ({
         <DialogContent
           className='max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg'
           onPointerDownCapture={(e) => {
-            e.stopPropagation();
+            const target = e.target as HTMLElement;
+            if (!target.closest('button')) {
+              e.stopPropagation();
+            }
           }}
           onClickCapture={(e) => {
-            e.stopPropagation();
+            const target = e.target as HTMLElement;
+            if (!target.closest('button')) {
+              e.stopPropagation();
+            }
           }}
           onPointerDownOutside={(e) => {
             e.preventDefault();
@@ -264,22 +270,47 @@ const VariantQuickAddDialog = ({
                           <Button
                             type='button'
                             className='flex h-5 w-5 items-center justify-center bg-transparent text-gray-500 transition-colors hover:bg-gray-50 disabled:opacity-40'
-                            onClick={() =>
-                              setQuantity((current) => Math.max(1, current - 1))
-                            }
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setQuantity((current) =>
+                                Math.max(1, current - 1),
+                              );
+                            }}
                             disabled={quantity <= 1}
                           >
                             <Minus className='h-4 w-4' />
                           </Button>
-                          <div className='flex h-5 w-8 items-center justify-center border-x border-gray-200 text-sm font-medium'>
-                            {quantity}
-                          </div>
+                          <input
+                            type='text'
+                            inputMode='numeric'
+                            value={quantity}
+                            onChange={(e) => {
+                              const val = parseInt(e.target.value, 10);
+                              if (!isNaN(val) && val >= 1) {
+                                setQuantity(val);
+                              } else if (e.target.value === '') {
+                                setQuantity(1);
+                              }
+                            }}
+                            onBlur={(e) => {
+                              if (
+                                e.target.value === '' ||
+                                parseInt(e.target.value, 10) < 1
+                              ) {
+                                setQuantity(1);
+                              }
+                            }}
+                            className='h-5 w-8 border-x border-gray-200 bg-transparent text-center text-sm font-medium outline-none'
+                          />
                           <Button
                             type='button'
                             className='flex h-5 w-5 items-center justify-center bg-transparent text-gray-500 transition-colors hover:bg-gray-50'
-                            onClick={() =>
-                              setQuantity((current) => current + 1)
-                            }
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setQuantity((current) => current + 1);
+                            }}
                           >
                             <Plus className='h-4 w-4' />
                           </Button>

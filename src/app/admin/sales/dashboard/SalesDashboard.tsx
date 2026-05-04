@@ -291,7 +291,11 @@ const SalesDashboard = () => {
                 <button
                   key={opt.value}
                   onClick={() => setPeriod(opt.value)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${period === opt.value ? 'bg-sky-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    period === opt.value
+                      ? 'bg-sky-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
                 >
                   {opt.label}
                 </button>

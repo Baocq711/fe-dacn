@@ -14,7 +14,7 @@ const SettingCustomer = ({ user }: SettingCustomerProps) => {
         <p className='text-gray-500'>Quản lý thông tin cá nhân và bảo mật.</p>
       </div>
 
-      <ProfileInfoSection user={user} />
+      {/* <ProfileInfoSection user={user} /> */}
       <PasswordForm />
     </div>
   );

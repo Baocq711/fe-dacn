@@ -20,10 +20,10 @@ const ShippingForm = () => {
     React.useState<boolean>(false);
 
   return (
-    <form className='flex flex-col gap-4 rounded-lg bg-white p-6'>
+    <div className='flex flex-col gap-4 rounded-lg bg-white p-6'>
       <div className='mb-4 flex items-center justify-between font-medium'>
         <div className='flex items-center gap-2'>
-          Shipping
+          Vận chuyển
           <CheckCircle2 className='size-6 text-green-600' />
         </div>
         <button
@@ -43,7 +43,7 @@ const ShippingForm = () => {
         <div className='flex flex-col gap-4'>
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
             <div className='space-y-1'>
-              <Label>Weight</Label>
+              <Label>Khối lượng</Label>
               <Input
                 type='number'
                 className='h-10 w-full'
@@ -51,7 +51,7 @@ const ShippingForm = () => {
               />
             </div>
             <div className='space-y-1'>
-              <Label>Unit</Label>
+              <Label>Đơn vị</Label>
               <Select defaultValue='kg'>
                 <SelectTrigger className='h-10 w-full'>
                   <SelectValue placeholder='Select unit' />
@@ -72,32 +72,32 @@ const ShippingForm = () => {
                 }
               />
               <Label className='peer-checked:text-primary'>
-                Have COD shipping
+                Có hình thức COD
               </Label>
             </div>
           </div>
           <div className='grid grid-cols-1 gap-4 space-y-1 md:grid-cols-3'>
             <div className='w-10 space-y-1'>
-              <Label>Dimension</Label>
+              <Label>Kích thước</Label>
             </div>
             <div className='space-y-1'>
               <Input
                 type='text'
-                placeholder='Length'
+                placeholder='Chiều dài'
                 className='h-10 w-full'
               />
             </div>
             <div className='space-y-1'>
               <Input
                 type='text'
-                placeholder='Width'
+                placeholder='Chiều rộng'
                 className='h-10 w-full'
               />
             </div>
           </div>
         </div>
       )}
-    </form>
+    </div>
   );
 };
 

@@ -112,6 +112,13 @@ const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (isOpen && items.length > 10) {
+      onClose();
+      router.push('/cart');
+    }
+  }, [isOpen, items.length, onClose, router]);
+
   const total = items.reduce((sum, i) => sum + i.variant.price * i.quantity, 0);
 
   const selectedTotal = items.reduce((sum, i) => {

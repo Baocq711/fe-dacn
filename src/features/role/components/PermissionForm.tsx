@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Switch } from '@/components/ui/switch';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { listPermissions } from '@/features/role/services/permission.service';
@@ -73,14 +73,14 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
     displayed.every((p) => value.includes(p.permissionId));
 
   if (loading) {
-    return <div className='p-6 text-gray-500'>Loading permissions...</div>;
+    return <div className='p-6 text-gray-500'>Đang tải...</div>;
   }
 
   return (
     <div className='flex w-full flex-col gap-4 lg:flex-row'>
       {/* Resource sidebar */}
       <div className='w-full rounded-lg bg-white p-6 lg:w-1/3'>
-        <h3 className='mb-4 border-b pb-2 text-lg font-medium'>Resource</h3>
+        <h3 className='mb-4 border-b pb-2 text-lg font-medium'>Tài nguyên</h3>
         <div className='flex flex-col space-y-2'>
           {resources.map((resource) => {
             const count = permissions.filter(
@@ -114,14 +114,31 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
       <div className='w-full rounded-lg bg-white p-6 lg:w-2/3'>
         <div className='mb-4 flex items-center justify-between border-b pb-2'>
           <h3 className='text-lg font-medium capitalize'>
-            {activeResource || 'All'} Permissions
+            {activeResource || 'All'} Quyền
           </h3>
           <div className='flex items-center gap-2 text-sm'>
-            <span>Select All</span>
-            <Switch
-              checked={allSelected}
-              onCheckedChange={toggleAll}
-            />
+            <Button
+              type='button'
+              aria-pressed={allSelected}
+              className='flex items-center justify-between bg-transparent px-3 py-2 transition-colors hover:bg-transparent'
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleAll(!allSelected);
+              }}
+            >
+              <span
+                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                  allSelected ? 'bg-[#ff786cff]' : 'bg-gray-300'
+                }`}
+                aria-hidden='true'
+              >
+                <span
+                  className={`absolute top-1/2 left-1 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow-sm transition-transform ${
+                    allSelected ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </span>
+            </Button>
           </div>
         </div>
 
@@ -137,25 +154,46 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
 
         <div className='flex flex-col space-y-2'>
           {displayed.length === 0 ? (
-            <p className='text-sm text-gray-500'>No permissions found.</p>
+            <p className='text-sm text-gray-500'>Không tìm thấy quyền nào.</p>
           ) : (
-            displayed.map((perm) => (
-              <div
-                key={perm.permissionId}
-                className='flex items-center justify-between rounded px-4 py-2 hover:bg-gray-50'
-              >
-                <div>
-                  <p className='text-sm font-medium'>{perm.name}</p>
-                  <p className='font-mono text-xs text-gray-400'>{perm.code}</p>
+            displayed.map((perm) => {
+              const isActive = value.includes(perm.permissionId);
+              return (
+                <div
+                  key={perm.permissionId}
+                  className='flex items-center justify-between rounded px-4 py-2 hover:bg-gray-50'
+                >
+                  <div>
+                    <p className='text-sm font-medium'>{perm.name}</p>
+                    <p className='font-mono text-xs text-gray-400'>
+                      {perm.code}
+                    </p>
+                  </div>
+                  <Button
+                    type='button'
+                    aria-pressed={isActive}
+                    className='flex items-center justify-between bg-transparent px-3 py-2 transition-colors hover:bg-transparent'
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggle(perm.permissionId, !isActive);
+                    }}
+                  >
+                    <span
+                      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                        isActive ? 'bg-[#ff786cff]' : 'bg-gray-300'
+                      }`}
+                      aria-hidden='true'
+                    >
+                      <span
+                        className={`absolute top-1/2 left-1 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow-sm transition-transform ${
+                          isActive ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </span>
+                  </Button>
                 </div>
-                <Switch
-                  checked={value.includes(perm.permissionId)}
-                  onCheckedChange={(checked) =>
-                    toggle(perm.permissionId, checked)
-                  }
-                />
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

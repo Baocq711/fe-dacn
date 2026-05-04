@@ -120,30 +120,33 @@ export function DatePickerInput({
             align='end'
             alignOffset={-8}
             sideOffset={10}
-            onInteractOutside={(e) => e.preventDefault()}
-            onFocusOutside={(e) => e.preventDefault()}
           >
-            <Calendar
-              mode='single'
-              selected={selectedDate}
-              month={month}
-              onMonthChange={setMonth}
-              onSelect={(date) => {
-                if (date) {
-                  onChange?.(toYMD(date));
-                } else {
-                  onChange?.('');
-                }
-                setOpen(false);
-              }}
-              disabled={[
-                ...(minDate ? [{ before: minDate }] : []),
-                ...(maxDate ? [{ after: maxDate }] : []),
-              ]}
-              captionLayout='dropdown'
-              startMonth={minDate ?? new Date(startYear, 0)}
-              endMonth={maxDate ?? new Date(endYear, 11)}
-            />
+            <div
+              onClick={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <Calendar
+                mode='single'
+                selected={selectedDate}
+                month={month}
+                onMonthChange={setMonth}
+                onSelect={(date) => {
+                  if (date) {
+                    onChange?.(toYMD(date));
+                  } else {
+                    onChange?.('');
+                  }
+                  setOpen(false);
+                }}
+                disabled={[
+                  ...(minDate ? [{ before: minDate }] : []),
+                  ...(maxDate ? [{ after: maxDate }] : []),
+                ]}
+                captionLayout='dropdown'
+                startMonth={minDate ?? new Date(startYear, 0)}
+                endMonth={maxDate ?? new Date(endYear, 11)}
+              />
+            </div>
           </PopoverContent>
         </Popover>
       </InputGroupAddon>

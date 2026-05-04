@@ -12,9 +12,9 @@ import { createRole } from '@/features/role/services/role.service';
 import { listPermissions } from '@/features/role/services/permission.service';
 
 const steps = [
-  { id: 'general', label: 'General Information', completed: true },
-  { id: 'permissions', label: 'Permissions', completed: true },
-  { id: 'review', label: 'Review Details', completed: true },
+  { id: 'general', label: 'Thông tin chung', completed: true },
+  { id: 'permissions', label: 'Quyền hạn', completed: true },
+  { id: 'review', label: 'Xem lại chi tiết', completed: true },
 ];
 
 const DEFAULT_GENERAL: GeneralInfoValue = {
@@ -78,7 +78,7 @@ export default function AddRolePage() {
   const handleContinue = () => {
     if (currentStep === 'general') {
       if (!generalInfo.code.trim() || !generalInfo.name.trim()) {
-        toast.error('Role Code and Name are required');
+        toast.error('Mã và tên vai trò là bắt buộc');
         return;
       }
     }
@@ -88,7 +88,7 @@ export default function AddRolePage() {
 
   const handleSubmit = async () => {
     if (!generalInfo.code.trim() || !generalInfo.name.trim()) {
-      toast.error('Role Code and Name are required');
+      toast.error('Mã và tên vai trò là bắt buộc');
       setCurrentStep('general');
       return;
     }
@@ -101,10 +101,10 @@ export default function AddRolePage() {
         isActive: generalInfo.isActive,
         permissionIds: selectedPermissionIds,
       });
-      toast.success('Role created successfully');
+      toast.success('Vai trò đã được tạo thành công');
       router.push('/admin/roles');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create role');
+      toast.error(err instanceof Error ? err.message : 'Tạo vai trò thất bại');
     } finally {
       setSubmitting(false);
     }
@@ -130,7 +130,7 @@ export default function AddRolePage() {
           <div>
             <h2 className='mb-2 text-xl font-semibold'>Quyền</h2>
             <p className='text-muted-foreground mb-4 text-sm'>
-              Select permissions to assign to this role.
+              Chọn quyền hạn để gán cho vai trò này.
             </p>
             <PermissionForm
               value={selectedPermissionIds}

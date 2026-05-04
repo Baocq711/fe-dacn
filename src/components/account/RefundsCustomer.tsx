@@ -211,268 +211,287 @@ const RefundsCustomer = () => {
         <p className='text-gray-600'>Quản lý các yêu cầu hoàn trả của bạn.</p>
       </div>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-      >
-        <TabsList>
-          <TabsTrigger value='list'>Yêu cầu của tôi</TabsTrigger>
-          <TabsTrigger value='create'>
-            <Plus className='mr-1 h-4 w-4' />
-            Tạo yêu cầu mới
-          </TabsTrigger>
-        </TabsList>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
+        <aside className='lg:col-span-3'>
+          <div className='space-y-2'>
+            <Button
+              onClick={() => setActiveTab('list')}
+              className={`w-full rounded-md px-3 py-2 text-left ${
+                activeTab === 'list'
+                  ? 'bg-[#ff786cff] text-white'
+                  : 'border bg-white'
+              }`}
+            >
+              Yêu cầu của tôi
+            </Button>
+            <Button
+              onClick={() => setActiveTab('create')}
+              className={`inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-left ${
+                activeTab === 'create'
+                  ? 'bg-[#ff786cff] text-white'
+                  : 'border-gray bg-white text-gray-700'
+              }`}
+            >
+              <Plus className='h-4 w-4' />
+              Tạo yêu cầu mới
+            </Button>
+          </div>
+        </aside>
 
-        {/* ─── List tab ─── */}
-        <TabsContent value='list'>
-          {loadingList ? (
-            <div className='flex justify-center py-10'>
-              <Loader2 className='h-6 w-6 animate-spin text-gray-400' />
-            </div>
-          ) : returnOrders.length === 0 ? (
-            <div className='py-12 text-center'>
-              <RotateCcw className='mx-auto mb-3 h-12 w-12 text-gray-300' />
-              <p className='text-gray-500'>Chưa có yêu cầu hoàn trả nào.</p>
-              <Button
-                variant='outline'
-                className='mt-4'
-                onClick={() => setActiveTab('create')}
-              >
-                Tạo yêu cầu đầu tiên
-              </Button>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Mã đơn hàng</TableHead>
-                  <TableHead>Ngày tạo</TableHead>
-                  <TableHead>Tổng tiền</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Thanh toán</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {returnOrders.map((order) => (
-                  <TableRow
-                    key={order.orderId}
-                    className='cursor-pointer hover:bg-gray-50'
-                    onClick={() => {
-                      setSelectedReturn(order);
-                      setOpenDetail(true);
-                    }}
-                  >
-                    <TableCell className='font-mono text-sm text-orange-500'>
-                      {order.orderId}
-                    </TableCell>
-                    <TableCell className='text-sm text-gray-600'>
-                      {order.createdAt
-                        ? new Date(order.createdAt).toLocaleDateString('vi-VN')
-                        : '—'}
-                    </TableCell>
-                    <TableCell className='text-sm font-medium'>
-                      {order.finalAmount != null
-                        ? order.finalAmount.toLocaleString('vi-VN') + ' ₫'
-                        : '—'}
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${RETURN_STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-700'}`}
-                      >
-                        {RETURN_STATUS_LABELS[order.status] ?? order.status}
-                      </span>
-                    </TableCell>
-                    <TableCell className='text-sm text-gray-600'>
-                      {order.paymentStatus ?? '—'}
-                    </TableCell>
-                    <TableCell>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedReturn(order);
-                          setOpenDetail(true);
-                        }}
-                        className='rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-800'
-                        aria-label='Xem chi tiết'
-                      >
-                        <MoreVertical className='h-4 w-4' />
-                      </button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </TabsContent>
-
-        {/* ─── Create tab ─── */}
-        <TabsContent value='create'>
-          <div className='mx-auto max-w-xl space-y-5 py-2'>
-            {/* Order selection */}
-            <div>
-              <label className='mb-1 block text-sm font-medium'>
-                Chọn đơn hàng đã hoàn thành{' '}
-                <span className='text-red-500'>*</span>
-              </label>
-              {loadingCompleted ? (
-                <div className='flex items-center gap-2 text-sm text-gray-500'>
-                  <Loader2 className='h-4 w-4 animate-spin' />
-                  Đang tải...
-                </div>
-              ) : completedOrders.length === 0 ? (
-                <p className='text-sm text-gray-500'>
-                  Không có đơn hàng nào đủ điều kiện hoàn trả.
-                </p>
-              ) : (
-                <Select
-                  value={selectedOrderId}
-                  onValueChange={setSelectedOrderId}
-                >
-                  <SelectTrigger className='w-full'>
-                    <SelectValue placeholder='Chọn đơn hàng...' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {completedOrders.map((o) => (
-                      <SelectItem
-                        key={o.orderId}
-                        value={o.orderId}
-                      >
-                        {o.orderId} —{' '}
-                        {o.createdAt
-                          ? new Date(o.createdAt).toLocaleDateString('vi-VN')
-                          : ''}
-                        {o.finalAmount != null
-                          ? ` — ${o.finalAmount.toLocaleString('vi-VN')} ₫`
-                          : ''}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-
-            {/* Items selection */}
-            {loadingDetail && (
-              <div className='flex justify-center py-4'>
-                <Loader2 className='h-5 w-5 animate-spin text-gray-400' />
+        <section className='lg:col-span-9'>
+          {activeTab === 'list' ? (
+            loadingList ? (
+              <div className='flex justify-center py-10'>
+                <Loader2 className='h-6 w-6 animate-spin text-gray-400' />
               </div>
-            )}
-
-            {!loadingDetail && orderItems.length > 0 && (
+            ) : returnOrders.length === 0 ? (
+              <div className='py-12 text-center'>
+                <RotateCcw className='mx-auto mb-3 h-12 w-12 text-gray-300' />
+                <p className='text-gray-500'>Chưa có yêu cầu hoàn trả nào.</p>
+                <Button
+                  variant='outline'
+                  className='mt-4'
+                  onClick={() => setActiveTab('create')}
+                >
+                  Tạo yêu cầu đầu tiên
+                </Button>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Mã đơn hàng</TableHead>
+                    <TableHead>Ngày tạo</TableHead>
+                    <TableHead>Tổng tiền</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                    <TableHead>Thanh toán</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {returnOrders.map((order) => (
+                    <TableRow
+                      key={order.orderId}
+                      className='cursor-pointer hover:bg-gray-50'
+                      onClick={() => {
+                        setSelectedReturn(order);
+                        setOpenDetail(true);
+                      }}
+                    >
+                      <TableCell className='font-mono text-sm text-orange-500'>
+                        {order.orderId}
+                      </TableCell>
+                      <TableCell className='text-sm text-gray-600'>
+                        {order.createdAt
+                          ? new Date(order.createdAt).toLocaleDateString(
+                              'vi-VN',
+                            )
+                          : '—'}
+                      </TableCell>
+                      <TableCell className='text-sm font-medium'>
+                        {order.finalAmount != null
+                          ? order.finalAmount.toLocaleString('vi-VN') + ' ₫'
+                          : '—'}
+                      </TableCell>
+                      <TableCell>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${RETURN_STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-700'}`}
+                        >
+                          {RETURN_STATUS_LABELS[order.status] ?? order.status}
+                        </span>
+                      </TableCell>
+                      <TableCell className='text-sm text-gray-600'>
+                        {order.paymentStatus ?? '—'}
+                      </TableCell>
+                      <TableCell>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedReturn(order);
+                            setOpenDetail(true);
+                          }}
+                          className='rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-800'
+                          aria-label='Xem chi tiết'
+                        >
+                          <MoreVertical className='h-4 w-4' />
+                        </button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )
+          ) : (
+            <div className='mx-auto max-w-xl space-y-5 py-2'>
+              {/* Order selection */}
               <div>
                 <label className='mb-1 block text-sm font-medium'>
-                  Sản phẩm cần hoàn trả <span className='text-red-500'>*</span>
+                  Chọn đơn hàng đã hoàn thành{' '}
+                  <span className='text-red-500'>*</span>
                 </label>
-                <div className='flex flex-col gap-2'>
-                  {orderItems.map((item) => {
-                    const key = item.variantId ?? item.orderItemId ?? '';
-                    const currentQty = item.variantId
-                      ? (itemQuantities[item.variantId] ?? 0)
-                      : 0;
-                    return (
-                      <div
-                        key={key}
-                        className='flex items-center justify-between rounded border p-3 text-sm'
-                      >
-                        <div>
-                          <p className='font-medium'>
-                            {item.productName ??
-                              item.variantName ??
-                              item.sku ??
-                              '—'}
-                          </p>
-                          {item.variantName && item.productName && (
-                            <p className='text-xs text-gray-500'>
-                              {item.variantName}
-                            </p>
-                          )}
-                        </div>
-                        <div className='flex items-center gap-3'>
-                          <span className='text-xs text-gray-500'>
-                            Đã mua: {item.quantity}
-                          </span>
-                          <Input
-                            type='number'
-                            min={0}
-                            max={item.quantity}
-                            value={currentQty}
-                            className='h-8 w-16 text-center'
-                            onChange={(e) => {
-                              if (!item.variantId) return;
-                              const val = Math.max(
-                                0,
-                                Math.min(Number(e.target.value), item.quantity),
-                              );
-                              setItemQuantities((prev) => ({
-                                ...prev,
-                                [item.variantId!]: val,
-                              }));
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Reason */}
-            <div>
-              <label className='mb-1 block text-sm font-medium'>
-                Lý do hoàn trả <span className='text-red-500'>*</span>
-              </label>
-              <textarea
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                rows={3}
-                maxLength={500}
-                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
-                placeholder='Nhập lý do hoàn trả...'
-              />
-              <p className='mt-0.5 text-right text-xs text-gray-400'>
-                {reason.length}/500
-              </p>
-            </div>
-
-            {/* Note */}
-            <div>
-              <label className='mb-1 block text-sm font-medium'>
-                Ghi chú thêm (tuỳ chọn)
-              </label>
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={2}
-                maxLength={500}
-                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
-                placeholder='Thêm ghi chú...'
-              />
-            </div>
-
-            {/* Actions */}
-            <div className='flex justify-end gap-2'>
-              <Button
-                variant='outline'
-                onClick={resetCreateForm}
-                disabled={submitting}
-              >
-                Đặt lại
-              </Button>
-              <Button
-                onClick={handleSubmitReturn}
-                disabled={submitting || !selectedOrderId}
-              >
-                {submitting && (
-                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                {loadingCompleted ? (
+                  <div className='flex items-center gap-2 text-sm text-gray-500'>
+                    <Loader2 className='h-4 w-4 animate-spin' />
+                    Đang tải...
+                  </div>
+                ) : completedOrders.length === 0 ? (
+                  <p className='text-sm text-gray-500'>
+                    Không có đơn hàng nào đủ điều kiện hoàn trả.
+                  </p>
+                ) : (
+                  <Select
+                    value={selectedOrderId}
+                    onValueChange={setSelectedOrderId}
+                  >
+                    <SelectTrigger className='w-full'>
+                      <SelectValue placeholder='Chọn đơn hàng...' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {completedOrders.map((o) => (
+                        <SelectItem
+                          key={o.orderId}
+                          value={o.orderId}
+                        >
+                          {o.orderId} —{' '}
+                          {o.createdAt
+                            ? new Date(o.createdAt).toLocaleDateString('vi-VN')
+                            : ''}
+                          {o.finalAmount != null
+                            ? ` — ${o.finalAmount.toLocaleString('vi-VN')} ₫`
+                            : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 )}
-                Gửi yêu cầu
-              </Button>
+              </div>
+
+              {/* Items selection */}
+              {loadingDetail && (
+                <div className='flex justify-center py-4'>
+                  <Loader2 className='h-5 w-5 animate-spin text-gray-400' />
+                </div>
+              )}
+
+              {!loadingDetail && orderItems.length > 0 && (
+                <div>
+                  <label className='mb-1 block text-sm font-medium'>
+                    Sản phẩm cần hoàn trả{' '}
+                    <span className='text-red-500'>*</span>
+                  </label>
+                  <div className='flex flex-col gap-2'>
+                    {orderItems.map((item) => {
+                      const key = item.variantId ?? item.orderItemId ?? '';
+                      const currentQty = item.variantId
+                        ? (itemQuantities[item.variantId] ?? 0)
+                        : 0;
+                      return (
+                        <div
+                          key={key}
+                          className='flex items-center justify-between rounded border p-3 text-sm'
+                        >
+                          <div>
+                            <p className='font-medium'>
+                              {item.productName ??
+                                item.variantName ??
+                                item.sku ??
+                                '—'}
+                            </p>
+                            {item.variantName && item.productName && (
+                              <p className='text-xs text-gray-500'>
+                                {item.variantName}
+                              </p>
+                            )}
+                          </div>
+                          <div className='flex items-center gap-3'>
+                            <span className='text-xs text-gray-500'>
+                              Đã mua: {item.quantity}
+                            </span>
+                            <Input
+                              type='number'
+                              min={0}
+                              max={item.quantity}
+                              value={currentQty}
+                              className='h-8 w-16 text-center'
+                              onChange={(e) => {
+                                if (!item.variantId) return;
+                                const val = Math.max(
+                                  0,
+                                  Math.min(
+                                    Number(e.target.value),
+                                    item.quantity,
+                                  ),
+                                );
+                                setItemQuantities((prev) => ({
+                                  ...prev,
+                                  [item.variantId!]: val,
+                                }));
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Reason */}
+              <div>
+                <label className='mb-1 block text-sm font-medium'>
+                  Lý do hoàn trả <span className='text-red-500'>*</span>
+                </label>
+                <textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  rows={3}
+                  maxLength={500}
+                  className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
+                  placeholder='Nhập lý do hoàn trả...'
+                />
+                <p className='mt-0.5 text-right text-xs text-gray-400'>
+                  {reason.length}/500
+                </p>
+              </div>
+
+              {/* Note */}
+              <div>
+                <label className='mb-1 block text-sm font-medium'>
+                  Ghi chú thêm (tuỳ chọn)
+                </label>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={2}
+                  maxLength={500}
+                  className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
+                  placeholder='Thêm ghi chú...'
+                />
+              </div>
+
+              {/* Actions */}
+              <div className='flex justify-end gap-2'>
+                <Button
+                  variant='outline'
+                  onClick={resetCreateForm}
+                  disabled={submitting}
+                >
+                  Đặt lại
+                </Button>
+                <Button
+                  onClick={handleSubmitReturn}
+                  disabled={submitting || !selectedOrderId}
+                >
+                  {submitting && (
+                    <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                  )}
+                  Gửi yêu cầu
+                </Button>
+              </div>
             </div>
-          </div>
-        </TabsContent>
-      </Tabs>
+          )}
+        </section>
+      </div>
 
       {/* Detail dialog */}
       <Dialog

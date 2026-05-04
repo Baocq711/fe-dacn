@@ -145,8 +145,8 @@ const ProductReviewPage = () => {
   };
 
   return (
-    <div className='mt-6 flex gap-6 rounded-lg bg-white px-2 py-4 shadow'>
-      <div className='flex flex-1 flex-col gap-6'>
+    <div className='container mx-auto mt-6 rounded-lg bg-white px-6 py-6 shadow'>
+      <div className='flex flex-col gap-6'>
         <div className='flex flex-row items-center justify-between px-4'>
           <div className='whitespace-nowrap'>
             <h1 className='p-2 text-2xl font-bold'>
@@ -178,7 +178,7 @@ const ProductReviewPage = () => {
           </Breadcrumb>
         </div>
 
-        <div className='flex items-start justify-between gap-4 px-4'>
+        <div className='flex items-start justify-between gap-4'>
           <div className='relative mb-4 flex flex-row justify-end px-4'>
             <Search className='absolute top-3 left-6 ml-2 h-4 w-4 text-gray-400' />
             <Input
@@ -249,7 +249,7 @@ const ProductReviewPage = () => {
           </div>
         </div>
 
-        <div className='flex-1 px-4'>
+        <div className='flex-1'>
           {loadingData ? (
             <p className='py-8 text-center text-gray-500'>
               Đang tải đánh giá...
@@ -282,7 +282,7 @@ const ProductReviewPage = () => {
                   <TableHead className='text-center'>Xếp Hạng</TableHead>
                   <TableHead>Trạng Thái</TableHead>
                   <TableHead>Ngày</TableHead>
-                  <TableHead>Hành Động</TableHead>
+                  <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -432,30 +432,30 @@ const ProductReviewPage = () => {
         >
           <DialogContent className='max-h-[90vh] w-[50vw] max-w-225 overflow-y-auto'>
             <DialogHeader>
-              <DialogTitle className='text-2xl'>Review Detail</DialogTitle>
+              <DialogTitle className='text-2xl'>Chi Tiết Đánh Giá</DialogTitle>
               <DialogDescription>
-                Review ID: {selectedReview?.reviewId}
+                ID: {selectedReview?.reviewId}
               </DialogDescription>
             </DialogHeader>
 
             <div className='mt-4 space-y-4'>
               <div className='grid grid-cols-12 gap-x-4 gap-y-3'>
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  Product ID:
+                  ID sản phẩm:
                 </div>
                 <div className='col-span-9 font-mono text-sm'>
                   {selectedReview?.productId ?? '—'}
                 </div>
 
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  User ID:
+                  ID người dùng:
                 </div>
                 <div className='col-span-9 font-mono text-sm'>
                   {selectedReview?.userId ?? '—'}
                 </div>
 
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  Rating:
+                  Xếp hạng:
                 </div>
                 <div className='col-span-9'>
                   <div className='flex gap-1'>
@@ -469,27 +469,27 @@ const ProductReviewPage = () => {
                 </div>
 
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  Status:
+                  Trạng thái:
                 </div>
                 <div className='col-span-9 text-sm'>
                   {selectedReview &&
                     (getStatus(selectedReview) === 'approved' ? (
                       <span className='rounded-xl bg-green-100 px-2 py-1 text-xs text-green-500'>
-                        Approved
+                        Đã duyệt
                       </span>
                     ) : getStatus(selectedReview) === 'rejected' ? (
                       <span className='rounded-xl bg-red-100 px-2 py-1 text-xs text-red-500'>
-                        Rejected
+                        Bị từ chối
                       </span>
                     ) : (
                       <span className='rounded-xl bg-yellow-100 px-2 py-1 text-xs text-yellow-600'>
-                        Pending
+                        Đang chờ
                       </span>
                     ))}
                 </div>
 
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  Date:
+                  Ngày tạo:
                 </div>
                 <div className='col-span-9 text-sm'>
                   {selectedReview?.createdAt
@@ -498,7 +498,7 @@ const ProductReviewPage = () => {
                 </div>
 
                 <div className='col-span-3 text-sm font-medium text-gray-600'>
-                  Comment:
+                  Bình luận:
                 </div>
                 <div className='col-span-9 text-sm whitespace-pre-wrap'>
                   {selectedReview?.comment ?? '—'}
@@ -507,7 +507,7 @@ const ProductReviewPage = () => {
 
               {selectedReview?.images && selectedReview.images.length > 0 && (
                 <div>
-                  <h3 className='mb-2 text-base font-semibold'>Images</h3>
+                  <h3 className='mb-2 text-base font-semibold'>Hình Ảnh</h3>
                   <div className='flex flex-wrap gap-2'>
                     {selectedReview.images.map((img, idx) => (
                       <Image
@@ -525,12 +525,12 @@ const ProductReviewPage = () => {
 
               <div>
                 <h3 className='mb-2 text-base font-semibold'>
-                  Moderation Notes
+                  Ghi Chú Kiểm Duyệt
                 </h3>
                 <div className='rounded bg-gray-100 p-3'>
                   <Input
                     type='text'
-                    placeholder='Add a moderation reason (optional)...'
+                    placeholder='Thêm lý do kiểm duyệt (tùy chọn)...'
                     value={moderationNote}
                     onChange={(e) => setModerationNote(e.target.value)}
                     className='h-12 w-full border-0 bg-transparent shadow-none focus-visible:ring-0'
@@ -544,36 +544,52 @@ const ProductReviewPage = () => {
                 variant='secondary'
                 onClick={() => setOpenReview(false)}
               >
-                Close
+                Đóng
               </Button>
-              <Button
-                className='bg-red-600 text-white hover:bg-red-700'
-                onClick={() =>
-                  selectedReviewId &&
-                  handleModerate(
-                    selectedReviewId,
-                    false,
-                    moderationNote || undefined,
-                  )
-                }
-              >
-                <X className='mr-1 h-4 w-4 text-white' />
-                Reject
-              </Button>
-              <Button
-                className='bg-green-600 text-white hover:bg-green-700'
-                onClick={() =>
-                  selectedReviewId &&
-                  handleModerate(
-                    selectedReviewId,
-                    true,
-                    moderationNote || undefined,
-                  )
-                }
-              >
-                <Check className='mr-1 h-4 w-4 text-white' />
-                Approve
-              </Button>
+              {(() => {
+                const status = selectedReview
+                  ? getStatus(selectedReview)
+                  : 'pending';
+                const showApprove = status !== 'approved';
+                const showReject = status !== 'rejected';
+                return (
+                  <>
+                    {showReject && (
+                      <Button
+                        className='bg-red-600 text-white hover:bg-red-700'
+                        onClick={() =>
+                          selectedReviewId &&
+                          handleModerate(
+                            selectedReviewId,
+                            false,
+                            moderationNote || undefined,
+                          )
+                        }
+                      >
+                        <X className='mr-1 h-4 w-4 text-white' />
+                        Từ chối
+                      </Button>
+                    )}
+
+                    {showApprove && (
+                      <Button
+                        className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/90'
+                        onClick={() =>
+                          selectedReviewId &&
+                          handleModerate(
+                            selectedReviewId,
+                            true,
+                            moderationNote || undefined,
+                          )
+                        }
+                      >
+                        <Check className='mr-1 h-4 w-4 text-white' />
+                        Chấp nhận
+                      </Button>
+                    )}
+                  </>
+                );
+              })()}
             </DialogFooter>
           </DialogContent>
         </Dialog>

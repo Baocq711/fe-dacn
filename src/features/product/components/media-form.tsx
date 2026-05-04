@@ -21,6 +21,8 @@ export default function MediaForm({ value, onChange }: MediaFormProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [isPending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -79,8 +81,33 @@ export default function MediaForm({ value, onChange }: MediaFormProps) {
             <div className='grid grid-cols-3 gap-3 sm:grid-cols-5'>
               {value.map((url, idx) => (
                 <div
-                  key={idx}
-                  className='group relative aspect-square overflow-hidden rounded-lg border border-gray-200'
+                  key={url + String(idx)}
+                  draggable
+                  onDragStart={(e) => {
+                    setDragIndex(idx);
+                    e.dataTransfer.effectAllowed = 'move';
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverIndex(idx);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragIndex === null) return;
+                    const next = [...value];
+                    const [moved] = next.splice(dragIndex, 1);
+                    next.splice(idx, 0, moved);
+                    setDragIndex(null);
+                    setDragOverIndex(null);
+                    onChange(next);
+                  }}
+                  onDragEnd={() => {
+                    setDragIndex(null);
+                    setDragOverIndex(null);
+                  }}
+                  className={`group relative aspect-square overflow-hidden rounded-lg border border-gray-200 transition-opacity ${
+                    dragIndex === idx ? 'opacity-50' : ''
+                  } ${dragOverIndex === idx && dragIndex !== null ? 'ring-primary/40 ring-2' : ''}`}
                 >
                   <Image
                     src={url}
