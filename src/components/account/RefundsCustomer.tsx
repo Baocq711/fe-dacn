@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Plus, Loader2, MoreVertical } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { Plus, Loader2, MoreVertical, RotateCcw } from 'lucide-react';
+import { toast } from 'sonner';
+
 import {
   Table,
   TableHeader,
@@ -9,77 +12,103 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from '../ui/table';
+} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
-} from '../ui/dialog';
-import { Input } from '../ui/input';
-import { Button } from '../ui/button';
+} from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../ui/select';
-import { toast } from 'sonner';
-import {
-  listMyOrders,
-  getOrder,
-  createReturn,
-} from '@/features/order/services/order.service';
-import type {
-  Order,
-  OrderDetail,
-  OrderItem,
-} from '@/features/order/types/order.types';
+} from '@/components/ui/select';
 
-const STATUS_COLORS: Record<string, string> = {
+import { listMyOrders, getOrder } from '@/features/order/services/order.service';
+import { createReturnAction } from '@/features/order/actions/create-return.action';
+import type { Order, OrderDetail, OrderItem } from '@/features/order/types/order.types';
+
+const RETURN_STATUS_COLORS: Record<string, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
   CONFIRMED: 'bg-blue-100 text-blue-800',
   COMPLETED: 'bg-green-100 text-green-800',
   REJECTED: 'bg-red-100 text-red-800',
   REFUNDED: 'bg-orange-100 text-orange-800',
   RETURNED: 'bg-purple-100 text-purple-800',
+  CANCELLED: 'bg-gray-100 text-gray-700',
+};
+
+const RETURN_STATUS_LABELS: Record<string, string> = {
+  PENDING: 'Chờ xử lý',
+  CONFIRMED: 'Đã xác nhận',
+  COMPLETED: 'Hoàn thành',
+  REJECTED: 'Bị từ chối',
+  REFUNDED: 'Đã hoàn tiền',
+  RETURNED: 'Đã hoàn trả',
+  CANCELLED: 'Đã hủy',
 };
 
 const RefundsCustomer = () => {
-  const [returnOrders, setReturnOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [openDetail, setOpenDetail] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [openNewRequest, setOpenNewRequest] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
-  // New return form state
+  const preselectedOrderId = searchParams.get('orderId') ?? '';
+
+  const [activeTab, setActiveTab] = useState<string>(
+    preselectedOrderId ? 'create' : 'list',
+  );
+
+  // --- List tab state ---
+  const [returnOrders, setReturnOrders] = useState<Order[]>([]);
+  const [loadingList, setLoadingList] = useState(true);
+  const [selectedReturn, setSelectedReturn] = useState<Order | null>(null);
+  const [openDetail, setOpenDetail] = useState(false);
+
+  // --- Create tab state ---
   const [completedOrders, setCompletedOrders] = useState<Order[]>([]);
-  const [selectedOrderId, setSelectedOrderId] = useState<string>('');
+  const [loadingCompleted, setLoadingCompleted] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState<string>(preselectedOrderId);
   const [orderDetail, setOrderDetail] = useState<OrderDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [itemQuantities, setItemQuantities] = useState<Record<string, number>>(
-    {},
-  );
+  const [itemQuantities, setItemQuantities] = useState<Record<string, number>>({});
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    setLoading(true);
-    listMyOrders({ orderType: 'return' })
-      .then((res) => setReturnOrders(res.orders ?? []))
-      .catch(() => toast.error('Khong the tai danh sach yeu cau hoan tra'))
-      .finally(() => setLoading(false));
+  // Fetch return orders
+  const fetchReturnOrders = useCallback(async () => {
+    setLoadingList(true);
+    try {
+      const res = await listMyOrders({ orderType: 'RETURN' });
+      setReturnOrders(res.orders ?? []);
+    } catch {
+      toast.error('Không thể tải danh sách yêu cầu hoàn trả');
+    } finally {
+      setLoadingList(false);
+    }
   }, []);
 
   useEffect(() => {
-    if (!openNewRequest) return;
+    fetchReturnOrders();
+  }, [fetchReturnOrders]);
+
+  // Fetch completed orders when Create tab is active
+  useEffect(() => {
+    if (activeTab !== 'create') return;
+    setLoadingCompleted(true);
     listMyOrders({ status: 'COMPLETED' })
       .then((res) => setCompletedOrders(res.orders ?? []))
-      .catch(() => toast.error('Khong the tai danh sach don hang'));
-  }, [openNewRequest]);
+      .catch(() => toast.error('Không thể tải danh sách đơn hàng'))
+      .finally(() => setLoadingCompleted(false));
+  }, [activeTab]);
 
+  // Fetch order detail when an order is selected
   useEffect(() => {
     if (!selectedOrderId) {
       setOrderDetail(null);
@@ -97,49 +126,66 @@ const RefundsCustomer = () => {
         });
         setItemQuantities(initial);
       })
-      .catch(() => toast.error('Khong the tai chi tiet don hang'))
+      .catch(() => toast.error('Không thể tải chi tiết đơn hàng'))
       .finally(() => setLoadingDetail(false));
   }, [selectedOrderId]);
 
+  const resetCreateForm = () => {
+    setSelectedOrderId('');
+    setOrderDetail(null);
+    setItemQuantities({});
+    setReason('');
+    setNote('');
+    // remove ?orderId from URL
+    router.replace('/account/refunds', { scroll: false });
+  };
+
   const handleSubmitReturn = async () => {
     if (!selectedOrderId) {
-      toast.error('Vui long chon don hang');
+      toast.error('Vui lòng chọn đơn hàng');
       return;
     }
     if (!reason.trim()) {
-      toast.error('Vui long nhap ly do hoan tra');
+      toast.error('Vui lòng nhập lý do hoàn trả');
       return;
     }
+
     const items = Object.entries(itemQuantities)
       .filter(([, qty]) => qty > 0)
       .map(([variantId, quantity]) => ({ variantId, quantity }));
+
     if (items.length === 0) {
-      toast.error('Vui long chon it nhat 1 san pham');
+      toast.error('Vui lòng chọn ít nhất 1 sản phẩm cần hoàn trả');
       return;
     }
+
     const shipAddr = orderDetail?.shipmentAddress;
     if (!shipAddr) {
-      toast.error('Khong tim thay dia chi don hang');
+      toast.error('Không tìm thấy địa chỉ đơn hàng');
       return;
     }
 
     setSubmitting(true);
     try {
-      await createReturn(selectedOrderId, {
+      const result = await createReturnAction({
+        parentOrderId: selectedOrderId,
         reason: reason.trim(),
+        note: note.trim() || undefined,
         returnOrderItems: items,
         shipmentAddress: shipAddr,
-        note: note.trim() || undefined,
       });
-      toast.success('Yeu cau hoan tra da duoc gui');
-      setOpenNewRequest(false);
-      setReason('');
-      setNote('');
-      setSelectedOrderId('');
-      const res = await listMyOrders({ orderType: 'return' });
-      setReturnOrders(res.orders ?? []);
+
+      if (!result.ok) {
+        toast.error(result.message || 'Gửi yêu cầu hoàn trả thất bại');
+        return;
+      }
+
+      toast.success(result.message);
+      resetCreateForm();
+      setActiveTab('list');
+      fetchReturnOrders();
     } catch {
-      toast.error('Gui yeu cau hoan tra that bai');
+      toast.error('Gửi yêu cầu hoàn trả thất bại');
     } finally {
       setSubmitting(false);
     }
@@ -150,240 +196,196 @@ const RefundsCustomer = () => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
-        <div className='space-y-1'>
-          <h2 className='text-2xl font-semibold'>Yeu cau hoan tra</h2>
-          <p className='text-gray-600'>Quan ly cac yeu cau hoan tra cua ban</p>
-        </div>
-        <button
-          className='bg-primary hover:bg-primary/90 inline-flex h-8 shrink-0 items-center gap-2 rounded px-3 py-1 text-sm text-white'
-          onClick={() => {
-            setReason('');
-            setNote('');
-            setSelectedOrderId('');
-            setOrderDetail(null);
-            setOpenNewRequest(true);
-          }}
-        >
-          <Plus className='h-4 w-4' />
-          Yeu cau hoan tra moi
-        </button>
+      <div>
+        <h2 className='text-2xl font-semibold'>Yêu cầu hoàn trả</h2>
+        <p className='text-gray-600'>Quản lý các yêu cầu hoàn trả của bạn.</p>
       </div>
 
-      {loading ? (
-        <div className='flex justify-center py-10'>
-          <Loader2 className='h-6 w-6 animate-spin text-gray-400' />
-        </div>
-      ) : returnOrders.length === 0 ? (
-        <p className='py-10 text-center text-gray-500'>
-          Chua co yeu cau hoan tra nao.
-        </p>
-      ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Order ID</TableHead>
-              <TableHead>Ngay tao</TableHead>
-              <TableHead>Tong tien</TableHead>
-              <TableHead>Trang thai</TableHead>
-              <TableHead>Thanh toan</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {returnOrders.map((order) => (
-              <TableRow
-                key={order.orderId}
-                className='cursor-pointer'
-                onClick={() => {
-                  setSelectedOrder(order);
-                  setOpenDetail(true);
-                }}
-              >
-                <TableCell className='font-mono text-sm'>
-                  {order.orderId.slice(0, 8)}...
-                </TableCell>
-                <TableCell className='text-sm text-gray-600'>
-                  {order.createdAt
-                    ? new Date(order.createdAt).toLocaleDateString('vi-VN')
-                    : '-'}
-                </TableCell>
-                <TableCell>
-                  {order.finalAmount != null
-                    ? order.finalAmount.toLocaleString('vi-VN') + 'd'
-                    : '-'}
-                </TableCell>
-                <TableCell>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-700'}`}
-                  >
-                    {order.status}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <span className='text-sm text-gray-600'>
-                    {order.paymentStatus ?? '-'}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedOrder(order);
-                      setOpenDetail(true);
-                    }}
-                    className='text-gray-500 hover:text-gray-800'
-                  >
-                    <MoreVertical className='h-4 w-4' />
-                  </button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList>
+          <TabsTrigger value='list'>Yêu cầu của tôi</TabsTrigger>
+          <TabsTrigger value='create'>
+            <Plus className='mr-1 h-4 w-4' />
+            Tạo yêu cầu mới
+          </TabsTrigger>
+        </TabsList>
 
-      <Dialog
-        open={openDetail}
-        onOpenChange={setOpenDetail}
-      >
-        <DialogContent className='max-h-[80vh] w-full overflow-auto sm:max-w-lg'>
-          <DialogTitle>Chi tiet yeu cau hoan tra</DialogTitle>
-          {selectedOrder ? (
-            <div className='space-y-4 text-sm'>
-              <div className='flex items-center justify-between'>
-                <span className='text-gray-500'>Order ID</span>
-                <span className='font-mono font-medium'>
-                  {selectedOrder.orderId}
-                </span>
-              </div>
-              <div className='flex items-center justify-between'>
-                <span className='text-gray-500'>Ngay tao</span>
-                <span>
-                  {selectedOrder.createdAt
-                    ? new Date(selectedOrder.createdAt).toLocaleDateString(
-                        'vi-VN',
-                      )
-                    : '-'}
-                </span>
-              </div>
-              <div className='flex items-center justify-between'>
-                <span className='text-gray-500'>Trang thai</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[selectedOrder.status] ?? 'bg-gray-100 text-gray-700'}`}
-                >
-                  {selectedOrder.status}
-                </span>
-              </div>
-              <div className='flex items-center justify-between'>
-                <span className='text-gray-500'>Tong tien</span>
-                <span className='font-semibold'>
-                  {selectedOrder.finalAmount?.toLocaleString('vi-VN')}d
-                </span>
-              </div>
-              <div className='flex items-center justify-between'>
-                <span className='text-gray-500'>Thanh toan</span>
-                <span>{selectedOrder.paymentStatus ?? '-'}</span>
-              </div>
-              <div className='mt-4 flex justify-end'>
-                <Button
-                  variant='outline'
-                  onClick={() => setOpenDetail(false)}
-                >
-                  Dong
-                </Button>
-              </div>
+        {/* ─── List tab ─── */}
+        <TabsContent value='list'>
+          {loadingList ? (
+            <div className='flex justify-center py-10'>
+              <Loader2 className='h-6 w-6 animate-spin text-gray-400' />
+            </div>
+          ) : returnOrders.length === 0 ? (
+            <div className='py-12 text-center'>
+              <RotateCcw className='mx-auto mb-3 h-12 w-12 text-gray-300' />
+              <p className='text-gray-500'>Chưa có yêu cầu hoàn trả nào.</p>
+              <Button
+                variant='outline'
+                className='mt-4'
+                onClick={() => setActiveTab('create')}
+              >
+                Tạo yêu cầu đầu tiên
+              </Button>
             </div>
           ) : (
-            <DialogDescription>Chon yeu cau de xem chi tiet</DialogDescription>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Mã đơn hàng</TableHead>
+                  <TableHead>Ngày tạo</TableHead>
+                  <TableHead>Tổng tiền</TableHead>
+                  <TableHead>Trạng thái</TableHead>
+                  <TableHead>Thanh toán</TableHead>
+                  <TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {returnOrders.map((order) => (
+                  <TableRow
+                    key={order.orderId}
+                    className='cursor-pointer hover:bg-gray-50'
+                    onClick={() => {
+                      setSelectedReturn(order);
+                      setOpenDetail(true);
+                    }}
+                  >
+                    <TableCell className='font-mono text-sm text-orange-500'>
+                      {order.orderId}
+                    </TableCell>
+                    <TableCell className='text-sm text-gray-600'>
+                      {order.createdAt
+                        ? new Date(order.createdAt).toLocaleDateString('vi-VN')
+                        : '—'}
+                    </TableCell>
+                    <TableCell className='text-sm font-medium'>
+                      {order.finalAmount != null
+                        ? order.finalAmount.toLocaleString('vi-VN') + ' ₫'
+                        : '—'}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${RETURN_STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-700'}`}
+                      >
+                        {RETURN_STATUS_LABELS[order.status] ?? order.status}
+                      </span>
+                    </TableCell>
+                    <TableCell className='text-sm text-gray-600'>
+                      {order.paymentStatus ?? '—'}
+                    </TableCell>
+                    <TableCell>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedReturn(order);
+                          setOpenDetail(true);
+                        }}
+                        className='rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-800'
+                        aria-label='Xem chi tiết'
+                      >
+                        <MoreVertical className='h-4 w-4' />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
-        </DialogContent>
-      </Dialog>
+        </TabsContent>
 
-      <Dialog
-        open={openNewRequest}
-        onOpenChange={setOpenNewRequest}
-      >
-        <DialogContent className='max-h-[80vh] w-full overflow-auto sm:max-w-lg'>
-          <DialogTitle>Yeu cau hoan tra moi</DialogTitle>
-          <DialogDescription>
-            Chon don hang da hoan thanh va dien ly do hoan tra.
-          </DialogDescription>
-          <div className='flex flex-col gap-4'>
+        {/* ─── Create tab ─── */}
+        <TabsContent value='create'>
+          <div className='mx-auto max-w-xl space-y-5 py-2'>
+            {/* Order selection */}
             <div>
-              <label className='mb-1 block text-sm font-medium'>Don hang</label>
-              <Select
-                value={selectedOrderId}
-                onValueChange={setSelectedOrderId}
-              >
-                <SelectTrigger className='w-full'>
-                  <SelectValue placeholder='Chon don hang...' />
-                </SelectTrigger>
-                <SelectContent>
-                  {completedOrders.map((o) => (
-                    <SelectItem
-                      key={o.orderId}
-                      value={o.orderId}
-                    >
-                      {o.orderId.slice(0, 8)}... -{' '}
-                      {o.createdAt
-                        ? new Date(o.createdAt).toLocaleDateString('vi-VN')
-                        : ''}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <label className='mb-1 block text-sm font-medium'>
+                Chọn đơn hàng đã hoàn thành <span className='text-red-500'>*</span>
+              </label>
+              {loadingCompleted ? (
+                <div className='flex items-center gap-2 text-sm text-gray-500'>
+                  <Loader2 className='h-4 w-4 animate-spin' />
+                  Đang tải...
+                </div>
+              ) : completedOrders.length === 0 ? (
+                <p className='text-sm text-gray-500'>
+                  Không có đơn hàng nào đủ điều kiện hoàn trả.
+                </p>
+              ) : (
+                <Select
+                  value={selectedOrderId}
+                  onValueChange={setSelectedOrderId}
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder='Chọn đơn hàng...' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {completedOrders.map((o) => (
+                      <SelectItem key={o.orderId} value={o.orderId}>
+                        {o.orderId} —{' '}
+                        {o.createdAt
+                          ? new Date(o.createdAt).toLocaleDateString('vi-VN')
+                          : ''}
+                        {o.finalAmount != null
+                          ? ` — ${o.finalAmount.toLocaleString('vi-VN')} ₫`
+                          : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
+            {/* Items selection */}
             {loadingDetail && (
               <div className='flex justify-center py-4'>
                 <Loader2 className='h-5 w-5 animate-spin text-gray-400' />
               </div>
             )}
 
-            {orderItems.length > 0 && (
+            {!loadingDetail && orderItems.length > 0 && (
               <div>
                 <label className='mb-1 block text-sm font-medium'>
-                  San pham can hoan tra
+                  Sản phẩm cần hoàn trả <span className='text-red-500'>*</span>
                 </label>
                 <div className='flex flex-col gap-2'>
                   {orderItems.map((item) => {
                     const key = item.variantId ?? item.orderItemId ?? '';
+                    const currentQty = item.variantId
+                      ? (itemQuantities[item.variantId] ?? 0)
+                      : 0;
                     return (
                       <div
                         key={key}
-                        className='flex items-center justify-between rounded border p-2 text-sm'
+                        className='flex items-center justify-between rounded border p-3 text-sm'
                       >
-                        <span>
-                          {item.productName ??
-                            item.variantName ??
-                            item.variantId}
-                        </span>
-                        <div className='flex items-center gap-2'>
-                          <span className='text-gray-500'>
-                            Max: {item.quantity}
+                        <div>
+                          <p className='font-medium'>
+                            {item.productName ?? item.variantName ?? item.sku ?? '—'}
+                          </p>
+                          {item.variantName && item.productName && (
+                            <p className='text-xs text-gray-500'>{item.variantName}</p>
+                          )}
+                        </div>
+                        <div className='flex items-center gap-3'>
+                          <span className='text-xs text-gray-500'>
+                            Đã mua: {item.quantity}
                           </span>
                           <Input
                             type='number'
                             min={0}
                             max={item.quantity}
-                            value={
-                              item.variantId
-                                ? (itemQuantities[item.variantId] ?? 0)
-                                : 0
-                            }
-                            className='h-7 w-16 text-center'
+                            value={currentQty}
+                            className='h-8 w-16 text-center'
                             onChange={(e) => {
-                              const val = Math.min(
-                                Number(e.target.value),
-                                item.quantity,
+                              if (!item.variantId) return;
+                              const val = Math.max(
+                                0,
+                                Math.min(Number(e.target.value), item.quantity),
                               );
-                              if (item.variantId) {
-                                setItemQuantities((prev) => ({
-                                  ...prev,
-                                  [item.variantId!]: val,
-                                }));
-                              }
+                              setItemQuantities((prev) => ({
+                                ...prev,
+                                [item.variantId!]: val,
+                              }));
                             }}
                           />
                         </div>
@@ -394,55 +396,118 @@ const RefundsCustomer = () => {
               </div>
             )}
 
+            {/* Reason */}
             <div>
               <label className='mb-1 block text-sm font-medium'>
-                Ly do hoan tra *
+                Lý do hoàn trả <span className='text-red-500'>*</span>
               </label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}
-                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
-                placeholder='Nhap ly do hoan tra...'
+                maxLength={500}
+                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+                placeholder='Nhập lý do hoàn trả...'
               />
+              <p className='mt-0.5 text-right text-xs text-gray-400'>
+                {reason.length}/500
+              </p>
             </div>
 
+            {/* Note */}
             <div>
               <label className='mb-1 block text-sm font-medium'>
-                Ghi chu (tuy chon)
+                Ghi chú thêm (tuỳ chọn)
               </label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
-                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none'
-                placeholder='Them ghi chu...'
+                maxLength={500}
+                className='w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'
+                placeholder='Thêm ghi chú...'
               />
             </div>
 
+            {/* Actions */}
             <div className='flex justify-end gap-2'>
               <Button
                 variant='outline'
-                onClick={() => setOpenNewRequest(false)}
+                onClick={resetCreateForm}
                 disabled={submitting}
               >
-                Huy
+                Đặt lại
               </Button>
               <Button
                 onClick={handleSubmitReturn}
-                disabled={submitting}
+                disabled={submitting || !selectedOrderId}
               >
                 {submitting && (
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />
                 )}
-                Gui yeu cau
+                Gửi yêu cầu
               </Button>
             </div>
           </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Detail dialog */}
+      <Dialog open={openDetail} onOpenChange={setOpenDetail}>
+        <DialogContent className='max-h-[80vh] w-full overflow-auto sm:max-w-lg'>
+          <DialogTitle>Chi tiết yêu cầu hoàn trả</DialogTitle>
+          {selectedReturn ? (
+            <div className='space-y-3 text-sm'>
+              <Row label='Mã đơn hàng'>
+                <span className='font-mono text-orange-500'>
+                  {selectedReturn.orderId}
+                </span>
+              </Row>
+              <Row label='Ngày tạo'>
+                {selectedReturn.createdAt
+                  ? new Date(selectedReturn.createdAt).toLocaleDateString('vi-VN')
+                  : '—'}
+              </Row>
+              <Row label='Trạng thái'>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${RETURN_STATUS_COLORS[selectedReturn.status] ?? 'bg-gray-100 text-gray-700'}`}
+                >
+                  {RETURN_STATUS_LABELS[selectedReturn.status] ?? selectedReturn.status}
+                </span>
+              </Row>
+              <Row label='Tổng tiền'>
+                {selectedReturn.finalAmount != null
+                  ? selectedReturn.finalAmount.toLocaleString('vi-VN') + ' ₫'
+                  : '—'}
+              </Row>
+              <Row label='Thanh toán'>{selectedReturn.paymentStatus ?? '—'}</Row>
+              <div className='mt-4 flex justify-end'>
+                <Button variant='outline' onClick={() => setOpenDetail(false)}>
+                  Đóng
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <DialogDescription>Chọn yêu cầu để xem chi tiết</DialogDescription>
+          )}
         </DialogContent>
       </Dialog>
     </div>
   );
 };
 
+const Row = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) => (
+  <div className='flex items-center justify-between border-b pb-2'>
+    <span className='text-gray-500'>{label}</span>
+    <span className='font-medium'>{children}</span>
+  </div>
+);
+
 export default RefundsCustomer;
+ 
