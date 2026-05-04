@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   CalendarDays,
   Clock3,
@@ -77,8 +78,9 @@ const formatDateTime = (date?: string | null) => {
 const getOrderId = (orderDetail: OrderDetail | null) =>
   orderDetail?.order?.orderId ?? '';
 
-const OrderTrackingPage = () => {
-  const [query, setQuery] = useState('');
+const OrderTrackingContent = () => {
+  const searchParams = useSearchParams();
+
   const [activeOrderId, setActiveOrderId] = useState('');
   const [pendingLookup, setPendingLookup] = useState('');
   const [recaptchaVisible, setRecaptchaVisible] = useState(false);
@@ -89,6 +91,36 @@ const OrderTrackingPage = () => {
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
+  const lookupOrder = async (orderId: string) => {
+    setLoading(true);
+    setNotFound(false);
+
+    try {
+      const [orderData, shipmentData] = await Promise.all([
+        getOrder(orderId),
+        getShipmentByOrderId(orderId),
+      ]);
+
+      setActiveOrderId(orderId);
+      setOrderDetail(orderData);
+      setShipment(shipmentData);
+      setNotFound(!orderData);
+
+      setRecentLookups((prev) => {
+        const next = [orderId, ...prev.filter((item) => item !== orderId)];
+        return next.slice(0, 5);
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+  const [query, setQuery] = useState(() => {
+    const code = searchParams.get('code');
+    if (code) {
+      void lookupOrder(code);
+      return code;
+    }
+  });
   const order = orderDetail?.order ?? null;
   const currentOrderId = getOrderId(orderDetail) || activeOrderId;
 
@@ -129,32 +161,8 @@ const OrderTrackingPage = () => {
 
   const currentStep = order ? (STATUS_TO_STEP[order.status] ?? 0) : 0;
 
-  const lookupOrder = async (orderId: string) => {
-    setLoading(true);
-    setNotFound(false);
-
-    try {
-      const [orderData, shipmentData] = await Promise.all([
-        getOrder(orderId),
-        getShipmentByOrderId(orderId),
-      ]);
-
-      setActiveOrderId(orderId);
-      setOrderDetail(orderData);
-      setShipment(shipmentData);
-      setNotFound(!orderData);
-
-      setRecentLookups((prev) => {
-        const next = [orderId, ...prev.filter((item) => item !== orderId)];
-        return next.slice(0, 5);
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleLookup = () => {
-    const value = query.trim();
+    const value = query?.trim();
     if (!value) {
       toast.error('Vui lòng nhập mã đơn hàng.');
       return;
@@ -391,5 +399,17 @@ const OrderTrackingPage = () => {
     </div>
   );
 };
+
+const OrderTrackingPage = () => (
+  <Suspense
+    fallback={
+      <div className='flex min-h-[60vh] items-center justify-center'>
+        <Loader2 className='h-8 w-8 animate-spin text-gray-400' />
+      </div>
+    }
+  >
+    <OrderTrackingContent />
+  </Suspense>
+);
 
 export default OrderTrackingPage;
