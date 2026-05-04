@@ -76,8 +76,8 @@ export default function EditUserPage({
               <SelectContent>
                 {roles.map((r) => (
                   <SelectItem
-                    key={r.id}
-                    value={r.id}
+                    key={r.roleId}
+                    value={r.roleId}
                   >
                     {r.name}
                   </SelectItem>

@@ -167,7 +167,7 @@ export default function PermissionsPage() {
           description: formData.description,
           isActive: formData.isActive,
         };
-        await updatePermission(editTarget.id, payload);
+        await updatePermission(editTarget.permissionId, payload);
         toast.success('Permission updated');
       } else {
         await createPermission(formData);
@@ -193,7 +193,7 @@ export default function PermissionsPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await deletePermission(deleteTarget.id);
+      await deletePermission(deleteTarget.permissionId);
       toast.success('Permission deleted');
       setDeleteDialogOpen(false);
       setDeleteTarget(null);
@@ -209,7 +209,7 @@ export default function PermissionsPage() {
 
   const handleRestore = async (permission: Permission) => {
     try {
-      await restorePermission(permission.id);
+      await restorePermission(permission.permissionId);
       toast.success('Permission restored');
       fetchData();
     } catch (err) {
@@ -363,7 +363,7 @@ export default function PermissionsPage() {
               ) : (
                 permissions.map((p) => (
                   <TableRow
-                    key={p.id}
+                    key={p.permissionId}
                     className={p.deletedAt ? 'opacity-50' : ''}
                   >
                     <TableCell className='font-mono text-sm'>

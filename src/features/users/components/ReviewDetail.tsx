@@ -21,7 +21,7 @@ interface ReviewDetailProps {
 
 const ReviewDetail = ({ details, roleId, roles }: ReviewDetailProps) => {
   const [showPassword, setShowPassword] = React.useState(false);
-  const selectedRole = roles.find((r) => r.id === roleId);
+  const selectedRole = roles.find((r) => r.roleId === roleId);
 
   return (
     <div className='rounded-lg bg-white p-4 shadow-sm'>

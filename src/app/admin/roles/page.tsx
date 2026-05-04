@@ -133,7 +133,7 @@ export default function RoleManagementPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await deleteRole(deleteTarget.id);
+      await deleteRole(deleteTarget.roleId);
       toast.success('Role deleted');
       setDeleteDialogOpen(false);
       setDeleteTarget(null);
@@ -147,7 +147,7 @@ export default function RoleManagementPage() {
 
   const handleRestore = async (role: Role) => {
     try {
-      await restoreRole(role.id);
+      await restoreRole(role.roleId);
       toast.success('Role restored');
       fetchData();
     } catch (err) {
@@ -214,7 +214,7 @@ export default function RoleManagementPage() {
 
         {/* Filters */}
         <div className='mb-4 flex flex-wrap gap-3'>
-          <div className='relative min-w-[200px] flex-1'>
+          <div className='relative min-w-50 flex-1'>
             <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
             <Input
               className='pl-9'
@@ -283,7 +283,7 @@ export default function RoleManagementPage() {
               ) : (
                 roles.map((role) => (
                   <TableRow
-                    key={role.id}
+                    key={role.roleId}
                     className={role.deletedAt ? 'opacity-50' : ''}
                   >
                     <TableCell className='font-mono text-sm'>
@@ -325,7 +325,9 @@ export default function RoleManagementPage() {
                             <>
                               <DropdownMenuItem
                                 onClick={() =>
-                                  router.push(`/admin/roles/edit/${role.id}`)
+                                  router.push(
+                                    `/admin/roles/edit/${role.roleId}`,
+                                  )
                                 }
                               >
                                 Sửa

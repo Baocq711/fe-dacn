@@ -183,7 +183,7 @@ const RevenueStatisticsPage = () => {
           return (
             <div
               key={item.title}
-              className='rounded-xl border border-gray-200 bg-gradient-to-br from-white to-cyan-50/30 p-4'
+              className='rounded-xl border border-gray-200 bg-linear-to-br from-white to-cyan-50/30 p-4'
             >
               <div className='flex items-center justify-between'>
                 <p className='text-sm font-medium text-gray-500'>
@@ -239,7 +239,7 @@ const RevenueStatisticsPage = () => {
           ) : paymentMethods.length > 0 ? (
             <ChartContainer
               config={paymentConfig}
-              className='h-[280px] w-full'
+              className='h-70 w-full'
             >
               <PieChart>
                 <ChartTooltip

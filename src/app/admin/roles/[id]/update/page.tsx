@@ -69,10 +69,12 @@ const EditRolePage = () => {
         description: role.description ?? '',
         isActive: role.isActive,
       });
-      setSelectedPermissionIds(role.permissions?.map((p) => p.id) ?? []);
+      setSelectedPermissionIds(
+        role.permissions?.map((p) => p.permissionId) ?? [],
+      );
       const map: Record<string, string> = {};
       for (const p of permRes.permissions ?? []) {
-        map[p.id] = p.name;
+        map[p.permissionId] = p.name;
       }
       setPermissionNames(map);
     } catch (err) {

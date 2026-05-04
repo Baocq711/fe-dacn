@@ -57,7 +57,7 @@ export default function EditRolePage() {
           isActive: role.isActive,
         });
         if (role.permissions) {
-          setSelectedPermissionIds(role.permissions.map((p) => p.id));
+          setSelectedPermissionIds(role.permissions.map((p) => p.permissionId));
         }
       })
       .catch((err) =>
@@ -71,7 +71,7 @@ export default function EditRolePage() {
       const res = await listPermissions({ limit: 200 });
       const map: Record<string, string> = {};
       for (const p of res.permissions ?? []) {
-        map[p.id] = p.name;
+        map[p.permissionId] = p.name;
       }
       setPermissionNames(map);
     } catch {
@@ -207,7 +207,7 @@ export default function EditRolePage() {
         </div>
       </div>
 
-      <div className='sticky top-24 w-48 flex-shrink-0 self-start md:col-span-1'>
+      <div className='sticky top-24 w-48 shrink-0 self-start md:col-span-1'>
         <NavigatePanel
           steps={steps}
           currentStep={currentStep}

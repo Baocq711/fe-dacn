@@ -135,7 +135,7 @@ const UserManagementPage = () => {
     }
   };
 
-  const selectedRole = roles.find((r) => r.id === selectedRoleId);
+  const selectedRole = roles.find((r) => r.roleId === selectedRoleId);
 
   return (
     <div className='container mx-auto px-4 py-6'>
@@ -184,8 +184,8 @@ const UserManagementPage = () => {
             <SelectContent>
               {roles.map((r) => (
                 <SelectItem
-                  key={r.id}
-                  value={r.id}
+                  key={r.roleId}
+                  value={r.roleId}
                 >
                   {r.name}
                 </SelectItem>
@@ -385,8 +385,8 @@ const UserManagementPage = () => {
               <SelectContent>
                 {roles.map((r) => (
                   <SelectItem
-                    key={r.id}
-                    value={r.id}
+                    key={r.roleId}
+                    value={r.roleId}
                   >
                     {r.name}
                   </SelectItem>

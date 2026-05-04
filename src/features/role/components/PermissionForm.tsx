@@ -59,17 +59,18 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
   const toggleAll = (checked: boolean) => {
     if (checked) {
       const newIds = displayed
-        .map((p) => p.id)
+        .map((p) => p.permissionId)
         .filter((id) => !value.includes(id));
       onChange([...value, ...newIds]);
     } else {
-      const displayedIds = new Set(displayed.map((p) => p.id));
+      const displayedIds = new Set(displayed.map((p) => p.permissionId));
       onChange(value.filter((id) => !displayedIds.has(id)));
     }
   };
 
   const allSelected =
-    displayed.length > 0 && displayed.every((p) => value.includes(p.id));
+    displayed.length > 0 &&
+    displayed.every((p) => value.includes(p.permissionId));
 
   if (loading) {
     return <div className='p-6 text-gray-500'>Loading permissions...</div>;
@@ -83,7 +84,7 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
         <div className='flex flex-col space-y-2'>
           {resources.map((resource) => {
             const count = permissions.filter(
-              (p) => p.resource === resource && value.includes(p.id),
+              (p) => p.resource === resource && value.includes(p.permissionId),
             ).length;
             const total = permissions.filter(
               (p) => p.resource === resource,
@@ -140,7 +141,7 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
           ) : (
             displayed.map((perm) => (
               <div
-                key={perm.id}
+                key={perm.permissionId}
                 className='flex items-center justify-between rounded px-4 py-2 hover:bg-gray-50'
               >
                 <div>
@@ -148,8 +149,10 @@ const PermissionForm: React.FC<PermissionFormProps> = ({ value, onChange }) => {
                   <p className='font-mono text-xs text-gray-400'>{perm.code}</p>
                 </div>
                 <Switch
-                  checked={value.includes(perm.id)}
-                  onCheckedChange={(checked) => toggle(perm.id, checked)}
+                  checked={value.includes(perm.permissionId)}
+                  onCheckedChange={(checked) =>
+                    toggle(perm.permissionId, checked)
+                  }
                 />
               </div>
             ))

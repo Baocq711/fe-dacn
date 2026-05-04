@@ -58,15 +58,15 @@ const AssignRoleForm = ({
               </TableRow>
             ) : (
               roles.map((role) => (
-                <TableRow key={role.id}>
+                <TableRow key={role.roleId}>
                   <TableCell>
                     <div className='flex items-center gap-2'>
                       <RadioGroupItem
-                        value={role.id}
-                        id={`role-${role.id}`}
+                        value={role.roleId}
+                        id={`role-${role.roleId}`}
                       />
                       <label
-                        htmlFor={`role-${role.id}`}
+                        htmlFor={`role-${role.roleId}`}
                         className='cursor-pointer'
                       >
                         {role.name}

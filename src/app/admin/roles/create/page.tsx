@@ -52,7 +52,7 @@ export default function AddRolePage() {
       const res = await listPermissions({ limit: 200 });
       const map: Record<string, string> = {};
       for (const p of res.permissions ?? []) {
-        map[p.id] = p.name;
+        map[p.permissionId] = p.name;
       }
       setPermissionNames(map);
     } catch {

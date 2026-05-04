@@ -1,7 +1,7 @@
 import type { PaginationResponse } from '@/features/common/types/api.types';
 
 export interface Permission {
-  id: string;
+  permissionId: string;
   resource: string;
   action: string;
   code: string;
@@ -14,7 +14,7 @@ export interface Permission {
 }
 
 export interface Role {
-  id: string;
+  roleId: string;
   code: string;
   name: string;
   description?: string;
