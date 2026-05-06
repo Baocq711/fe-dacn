@@ -33,56 +33,56 @@ export type PaymentMethod =
   | 'E_WALLET';
 
 export interface Order {
-  id: string;
-  user_id: string;
+  orderId: string;
+  userId: string;
   status: OrderStatus;
-  total_products_price: number;
-  shipping_fee: number;
-  voucher_discount: number;
-  point_discount: number;
-  final_amount: number;
-  shipping_address: ShippingAddress;
-  payment_method: PaymentMethod;
+  totalProductsPrice: number;
+  shippingFee: number;
+  voucherDiscount: number;
+  pointDiscount: number;
+  finalAmount: number;
+  shippingAddress: ShippingAddress;
+  paymentMethod: PaymentMethod;
   note?: string;
-  order_type: string;
+  orderType: string;
   reason?: string;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface OrderItem {
-  id: string;
-  order_id: string;
-  product_id: string;
-  variant_id: string;
-  product_name: string;
+  orderItemId: string;
+  orderId: string;
+  productId: string;
+  variantId: string;
+  productName: string;
   sku: string;
   images: string[];
-  original_price: number;
-  applied_discount: number;
-  final_price: number;
+  originalPrice: number;
+  appliedDiscount: number;
+  finalPrice: number;
   quantity: number;
-  item_type: string;
-  linked_item_id?: string;
+  itemType: string;
+  linkedItemId?: string;
 }
 
 export interface Payment {
-  id: string;
-  order_id: string;
+  paymentId: string;
+  orderId: string;
   method: string;
   status: string;
   amount: number;
-  paid_at?: string;
+  paidAt?: string;
 }
 
 export interface Shipping {
-  id: string;
-  order_id: string;
+  shipmentId: string;
+  orderId: string;
   carrier?: string;
-  tracking_number?: string;
+  trackingNumber?: string;
   status: string;
-  shipped_at?: string;
-  delivered_at?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
 }
 
 export interface OrderDetail {
@@ -100,18 +100,18 @@ export interface OrderDetail {
 // ─── Create Order ───
 
 export interface CreateOrderItemInput {
-  product_id: string;
-  variant_id: string;
+  productId: string;
+  variantId: string;
   quantity: number;
 }
 
 export interface CreateOrderRequest {
-  cart_id?: string;
+  cartId?: string;
   items?: CreateOrderItemInput[];
-  shipping_address: ShippingAddress;
-  payment_method: PaymentMethod;
+  shippingAddress: ShippingAddress;
+  paymentMethod: PaymentMethod;
   note?: string;
-  expected_shipping_fee: number;
+  expectedShippingFee: number;
 }
 
 export interface CancelOrderRequest {
@@ -128,5 +128,5 @@ export interface OrderListParams {
   page?: number;
   limit?: number;
   status?: OrderStatus;
-  user_id?: string;
+  userId?: string;
 }

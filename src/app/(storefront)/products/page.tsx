@@ -32,9 +32,9 @@ import type { Product } from '@/features/product/types/product.types';
 import ProductCardRectangle from '@/features/product/components/product-card-rectangle';
 
 const SORT_OPTIONS = [
-  { label: 'Newest', value: 'created_at-desc' },
-  { label: 'Price: Low to High', value: 'base_price-asc' },
-  { label: 'Price: High to Low', value: 'base_price-desc' },
+  { label: 'Newest', value: 'createdAt-desc' },
+  { label: 'Price: Low to High', value: 'basePrice-asc' },
+  { label: 'Price: High to Low', value: 'basePrice-desc' },
   { label: 'Name: A-Z', value: 'name-asc' },
   { label: 'Name: Z-A', value: 'name-desc' },
 ];
