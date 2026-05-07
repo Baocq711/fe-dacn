@@ -1,7 +1,6 @@
 import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 
 export interface GeneralInfoValue {
   code: string;
@@ -29,7 +28,7 @@ const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({
   return (
     <div className='flex flex-col gap-4 rounded-lg bg-white p-6'>
       <div className='space-y-1'>
-        <Label htmlFor='role-code'>Role Code *</Label>
+        <Label htmlFor='role-code'>Mã vai trò *</Label>
         <Input
           id='role-code'
           value={value.code}
@@ -42,36 +41,45 @@ const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({
         />
         {disableCode && (
           <p className='text-xs text-gray-400'>
-            Role code cannot be changed after creation.
+            Mã vai trò không thể được thay đổi sau khi tạo.
           </p>
         )}
       </div>
       <div className='space-y-1'>
-        <Label htmlFor='role-name'>Role Name *</Label>
+        <Label htmlFor='role-name'>Tên vai trò *</Label>
         <Input
           id='role-name'
           value={value.name}
           onChange={(e) => set('name', e.target.value)}
-          placeholder='Enter role name'
+          placeholder='Nhập tên vai trò'
         />
       </div>
       <div className='space-y-1'>
-        <Label htmlFor='role-description'>Description</Label>
+        <Label htmlFor='role-description'>Mô tả</Label>
         <textarea
           id='role-description'
           value={value.description}
           onChange={(e) => set('description', e.target.value)}
           className='w-full rounded-md border border-gray-300 p-2 text-sm'
           rows={3}
-          placeholder='Enter role description'
+          placeholder='Nhập mô tả vai trò'
         />
       </div>
       <div className='flex items-center gap-3'>
         <Label>Active</Label>
-        <Switch
-          checked={value.isActive}
-          onCheckedChange={(v) => set('isActive', v)}
-        />
+        <button
+          type='button'
+          onClick={() => set('isActive', !value.isActive)}
+          className={`relative inline-flex h-6 w-12 items-center rounded-full px-1 transition-colors ${
+            value.isActive ? 'bg-[#ff786cff]' : 'bg-gray-300'
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+              value.isActive ? 'translate-x-6' : 'translate-x-0'
+            }`}
+          />
+        </button>
       </div>
     </div>
   );

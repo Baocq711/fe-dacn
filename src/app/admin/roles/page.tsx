@@ -163,7 +163,7 @@ export default function RoleManagementPage() {
         {/* Header */}
         <div className='mb-6 flex items-start justify-between'>
           <div>
-            <h1 className='text-2xl font-bold'>Quản Lí Vai Trò</h1>
+            <h1 className='text-2xl font-bold'>Vai Trò</h1>
             <p className='text-gray-600'>
               Quản lý vai trò người dùng và các quyền liên quan.
             </p>
@@ -189,7 +189,7 @@ export default function RoleManagementPage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>Quản Lí Vai Trò</BreadcrumbPage>
+                <BreadcrumbPage>Vai Trò</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -295,7 +295,7 @@ export default function RoleManagementPage() {
                     </TableCell>
                     <TableCell>
                       <Badge variant='outline'>
-                        {role.permissionCount ?? 0} permissions
+                        {role.permissionCount ?? 0} quyền
                       </Badge>
                     </TableCell>
                     <TableCell>

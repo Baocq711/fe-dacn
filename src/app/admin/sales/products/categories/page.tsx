@@ -360,7 +360,8 @@ const CategoriesManagementPage = () => {
                           <p className='text-sm text-gray-600'>Auto generate</p>
                           <button
                             type='button'
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setAutoGenerate((prev) => {
                                 const next = !prev;
                                 if (!next) setSlug(generatedSlug);
@@ -445,7 +446,10 @@ const CategoriesManagementPage = () => {
                         type='button'
                         aria-pressed={isActive}
                         className='flex w-full items-center justify-between rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-left transition-colors hover:bg-gray-100'
-                        onClick={() => setIsActive(!isActive)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsActive(!isActive);
+                        }}
                       >
                         <span className='text-sm font-medium text-gray-700'>
                           {isActive ? 'Active' : 'Inactive'}

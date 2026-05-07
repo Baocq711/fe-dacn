@@ -128,7 +128,7 @@ const ProfileInfoSection = ({ user }: ProfileInfoSectionProps) => {
 
   return (
     <div>
-      <h2 className='mb-4 text-2xl font-semibold'>Profile Information</h2>
+      <h2 className='mb-4 text-2xl font-semibold'>Thông tin hồ sơ</h2>
 
       <div className='space-y-4'>
         {isEditing ? (

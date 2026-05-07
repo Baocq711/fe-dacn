@@ -1,10 +1,17 @@
 'use client';
 
 import Image from 'next/image';
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Minus, Plus, X, Loader2 } from 'lucide-react';
+import {
+  Minus,
+  Plus,
+  X,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCart } from '@/features/cart/context/cart-context';
@@ -100,6 +107,8 @@ const CartItemRow = ({
 
 const CartPage = () => {
   const router = useRouter();
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
   const {
     items,
     loading,
@@ -116,6 +125,12 @@ const CartPage = () => {
   );
 
   const isSelectAll = items.length > 0 && selectedKeys.length === items.length;
+
+  // Phân trang
+  const totalPages = Math.ceil(items.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedItems = items.slice(startIndex, endIndex);
 
   const handleToggleSelectAll = () => {
     if (isSelectAll) {
@@ -167,7 +182,7 @@ const CartPage = () => {
           </div>
 
           <div className='space-y-4 lg:col-span-3'>
-            {items.map((item) => {
+            {paginatedItems.map((item) => {
               const key = itemKey(item);
               return (
                 <CartItemRow
@@ -184,6 +199,45 @@ const CartPage = () => {
                 />
               );
             })}
+            {totalPages > 1 && (
+              <div className='flex items-center justify-between lg:col-span-3'>
+                <Button
+                  variant='outline'
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(currentPage - 1)}
+                  className='flex items-center gap-2'
+                >
+                  <ChevronLeft className='h-4 w-4' />
+                  Trước
+                </Button>
+                <div className='flex items-center gap-2'>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(page)}
+                        className={`h-8 w-8 rounded ${
+                          currentPage === page
+                            ? 'bg-[#ff786cff] font-semibold text-white'
+                            : 'bg-gray-200 hover:bg-gray-300'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    ),
+                  )}
+                </div>
+                <Button
+                  variant='outline'
+                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(currentPage + 1)}
+                  className='flex items-center gap-2'
+                >
+                  Sau
+                  <ChevronRight className='h-4 w-4' />
+                </Button>
+              </div>
+            )}
           </div>
 
           <aside className='h-fit rounded-lg bg-white p-6 shadow lg:col-span-1 lg:max-w-xs'>
