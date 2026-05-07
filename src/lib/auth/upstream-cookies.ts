@@ -15,6 +15,8 @@ type CookieInstruction = {
   shouldDelete: boolean;
 };
 
+export type { CookieInstruction };
+
 function splitCombinedSetCookieHeader(raw: string): string[] {
   return raw
     .split(/,(?=\s*[^;=,\s]+=[^;]*)/g)
@@ -102,7 +104,7 @@ function parseCookieInstruction(
   };
 }
 
-function findCookieInstruction(
+export function findCookieInstruction(
   headers: Headers,
   cookieName: string,
 ): CookieInstruction | null {
