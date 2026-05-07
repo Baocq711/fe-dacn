@@ -13,7 +13,7 @@ export async function fetchWishlist(
   limit = 12,
 ): Promise<WishlistListResponse> {
   return apiRequest<WishlistListResponse>('/wishlist', {
-    query: { page, limit, orderBy: 'created_at' },
+    query: { page, limit, orderBy: 'createdAt' },
   });
 }
 

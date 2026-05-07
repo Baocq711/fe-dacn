@@ -183,7 +183,7 @@ const AdminOrdersPage = () => {
       const data = await listOrders({
         page,
         limit: 20,
-        orderBy: 'created_at',
+        orderBy: 'createdAt',
         order: 0,
         status: activeTab === 'ALL' ? undefined : activeTab,
         search: search || undefined,
