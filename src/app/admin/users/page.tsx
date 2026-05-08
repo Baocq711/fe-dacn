@@ -123,7 +123,7 @@ const UserManagementPage = () => {
     if (!changeRoleUser || !newRoleId) return;
     setAssigningRole(true);
     try {
-      await assignRoleToUser(changeRoleUser.id, newRoleId);
+      await assignRoleToUser(changeRoleUser.userId, newRoleId);
       toast.success('Role assigned successfully');
       setChangeRoleUser(null);
       setNewRoleId('');
@@ -235,7 +235,7 @@ const UserManagementPage = () => {
               </TableHeader>
               <TableBody>
                 {users.map((user) => (
-                  <TableRow key={user.id}>
+                  <TableRow key={user.userId}>
                     <TableCell>
                       <div className='flex items-center gap-2'>
                         <Image
@@ -266,7 +266,10 @@ const UserManagementPage = () => {
                             <MoreVertical className='h-4 w-4 text-gray-600' />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align='end'>
+                        <DropdownMenuContent
+                          align='end'
+                          className='whitespace-nowrap'
+                        >
                           <DropdownMenuItem onSelect={() => setViewUser(user)}>
                             <UserIcon className='mr-2 h-4 w-4 text-gray-400' />
                             View profile
@@ -277,6 +280,7 @@ const UserManagementPage = () => {
                               setNewRoleId(selectedRoleId);
                             }}
                           >
+                            <div className='mr-2 h-4 w-4 text-gray-400' />
                             Change role
                           </DropdownMenuItem>
                         </DropdownMenuContent>

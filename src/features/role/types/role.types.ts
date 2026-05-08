@@ -27,7 +27,7 @@ export interface Role {
 }
 
 export interface RoleUser {
-  id: string;
+  userId: string;
   name: string;
   email: string;
   avatarUrl?: string;
