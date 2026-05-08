@@ -1,8 +1,17 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
+import { refreshSessionByCookie } from '@/lib/auth/refresh';
+import { AUTH_COOKIE_NAMES } from '@/lib/auth/session';
 import { syncAuthCookiesFromUpstreamToResponse } from '@/lib/auth/upstream-cookies';
 import { API_URL } from '@/lib/env';
+
+const AUTH_SKIP_REFRESH_PATHS = [
+  'auth/sign-in',
+  'auth/sign-up',
+  'auth/sign-out',
+  'auth/refresh-token',
+];
 
 type RouteParams = {
   path?: string[];
@@ -96,6 +105,75 @@ function copyUpstreamHeadersToResponse(
   });
 }
 
+function buildUpstreamCookieHeader(
+  originalCookie: string,
+  accessToken: string,
+  refreshToken?: string,
+): string {
+  const parts = originalCookie
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const updated = new Map<string, string>();
+  for (const part of parts) {
+    const eqIndex = part.indexOf('=');
+    if (eqIndex < 0) continue;
+    const name = part.slice(0, eqIndex).trim();
+    const value = part.slice(eqIndex + 1).trim();
+    updated.set(name, value);
+  }
+
+  updated.set(AUTH_COOKIE_NAMES.accessToken, encodeURIComponent(accessToken));
+
+  if (refreshToken !== undefined) {
+    updated.set(
+      AUTH_COOKIE_NAMES.refreshToken,
+      encodeURIComponent(refreshToken),
+    );
+  }
+
+  return Array.from(updated.entries())
+    .map(([name, value]) => `${name}=${value}`)
+    .join('; ');
+}
+
+function isAuthSkipPath(pathSegments: string[]): boolean {
+  const normalized = normalizeBackendPathSegments(pathSegments).join('/');
+  return AUTH_SKIP_REFRESH_PATHS.some((p) => normalized.startsWith(p));
+}
+
+async function forwardToUpstream(
+  upstreamUrl: URL,
+  method: string,
+  headers: Headers,
+  body: ArrayBuffer | null,
+): Promise<Response> {
+  return fetch(upstreamUrl, {
+    method,
+    headers,
+    body: body !== null ? body : undefined,
+    cache: 'no-store',
+    redirect: 'manual',
+  });
+}
+
+function buildProxyResponse(
+  upstreamResponse: Response,
+  method: string,
+): NextResponse {
+  const response = new NextResponse(
+    method === 'HEAD' ? null : upstreamResponse.body,
+    {
+      status: upstreamResponse.status,
+      statusText: upstreamResponse.statusText,
+    },
+  );
+  copyUpstreamHeadersToResponse(upstreamResponse, response);
+  syncAuthCookiesFromUpstreamToResponse(response, upstreamResponse.headers);
+  return response;
+}
+
 async function proxyHandler(
   request: NextRequest,
   context: ProxyRouteContext,
@@ -107,28 +185,56 @@ async function proxyHandler(
   requestHeaders.delete('host');
   requestHeaders.delete('content-length');
 
-  const upstreamResponse = await fetch(upstreamUrl, {
-    method: request.method,
-    headers: requestHeaders,
-    body: isBodyAllowed(request.method)
-      ? await request.arrayBuffer()
-      : undefined,
-    cache: 'no-store',
-    redirect: 'manual',
-  });
+  const body = isBodyAllowed(request.method)
+    ? await request.arrayBuffer()
+    : null;
 
-  const response = new NextResponse(
-    request.method === 'HEAD' ? null : upstreamResponse.body,
-    {
-      status: upstreamResponse.status,
-      statusText: upstreamResponse.statusText,
-    },
+  const upstreamResponse = await forwardToUpstream(
+    upstreamUrl,
+    request.method,
+    requestHeaders,
+    body,
   );
 
-  copyUpstreamHeadersToResponse(upstreamResponse, response);
-  syncAuthCookiesFromUpstreamToResponse(response, upstreamResponse.headers);
+  // Attempt one silent refresh + retry on 401
+  if (upstreamResponse.status === 401 && !isAuthSkipPath(path)) {
+    const refreshToken = request.cookies.get(
+      AUTH_COOKIE_NAMES.refreshToken,
+    )?.value;
 
-  return response;
+    if (refreshToken) {
+      const refreshed = await refreshSessionByCookie(refreshToken);
+
+      if (refreshed) {
+        const originalCookie = requestHeaders.get('cookie') ?? '';
+        const newCookie = buildUpstreamCookieHeader(
+          originalCookie,
+          refreshed.accessToken,
+          refreshed.refreshToken,
+        );
+
+        const retryHeaders = new Headers(requestHeaders);
+        retryHeaders.set('cookie', newCookie);
+
+        const retryResponse = await forwardToUpstream(
+          upstreamUrl,
+          request.method,
+          retryHeaders,
+          body,
+        );
+
+        const response = buildProxyResponse(retryResponse, request.method);
+        // Also forward the new auth cookies from the refresh response
+        syncAuthCookiesFromUpstreamToResponse(
+          response,
+          refreshed.responseHeaders,
+        );
+        return response;
+      }
+    }
+  }
+
+  return buildProxyResponse(upstreamResponse, request.method);
 }
 
 export const GET = proxyHandler;

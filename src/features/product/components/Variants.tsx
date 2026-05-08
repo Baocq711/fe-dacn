@@ -1,6 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useForm, Controller, type Resolver } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { toast } from 'sonner';
 import {
   Table,
   TableBody,
@@ -16,135 +20,457 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-
-import { MoreVertical, Plus, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { MoreVertical, Plus, X, Trash2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import type { Product, Variant } from '@/features/product/types/product.types';
+import {
+  createVariantAction,
+  updateVariantAction,
+  deleteVariantAction,
+} from '@/features/product/actions/variant.action';
 
-const initialAttributeList = [
-  {
-    name: 'Colors',
-    values: ['Red', 'Green', 'Blue'],
-  },
-  {
-    name: 'Sizes',
-    values: ['Small', 'Medium', 'Large'],
-  },
-];
+// ─── Zod schemas ──────────────────────────────────────────────────────────────
 
-const VariantsManagement = () => {
-  const [attributeList, setAttributeList] = useState(initialAttributeList);
+const createVariantSchema = z.object({
+  sku: z.string().optional(),
+  name: z.string().optional(),
+  price: z.coerce.number({ error: 'Giá không hợp lệ' }).min(0, 'Giá phải >= 0'),
+  stock: z.coerce.number().min(0).optional(),
+});
 
+const editVariantSchema = z.object({
+  sku: z.string().optional(),
+  name: z.string().optional(),
+  price: z.coerce.number({ error: 'Giá không hợp lệ' }).min(0, 'Giá phải >= 0'),
+  stock: z.coerce.number().min(0).optional(),
+  status: z.enum(['active', 'inactive']),
+});
+
+type CreateVariantValues = z.infer<typeof createVariantSchema>;
+type EditVariantValues = z.infer<typeof editVariantSchema>;
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface AttributeGroup {
+  name: string;
+  values: string[];
+}
+
+interface VariantsManagementProps {
+  product: Product | null;
+  variants: Variant[];
+  onVariantsChanged?: (variants: Variant[]) => void;
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+/** Seed attribute groups from existing variant data (session-only, not persisted to backend) */
+function deriveAttributeGroups(variants: Variant[]): AttributeGroup[] {
+  const groupMap: Record<string, Set<string>> = {};
+  for (const v of variants) {
+    if (!v.attributes) continue;
+    for (const [key, val] of Object.entries(v.attributes)) {
+      if (!groupMap[key]) groupMap[key] = new Set();
+      groupMap[key].add(val);
+    }
+  }
+  return Object.entries(groupMap).map(([name, vals]) => ({
+    name,
+    values: Array.from(vals),
+  }));
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
+const VariantsManagement = ({
+  product,
+  variants,
+  onVariantsChanged,
+}: VariantsManagementProps) => {
+  // Local variants mirror for optimistic updates
+  const [localVariants, setLocalVariants] = useState<Variant[]>(variants);
+  useEffect(() => {
+    setLocalVariants(variants);
+  }, [variants]);
+
+  // Attribute groups (session-only, seeded from existing variants)
+  const [attributeGroups, setAttributeGroups] = useState<AttributeGroup[]>(() =>
+    deriveAttributeGroups(variants),
+  );
+
+  // Attribute-editing UI state
   const [editingAttr, setEditingAttr] = useState<string | null>(null);
   const [newValueInputs, setNewValueInputs] = useState<Record<string, string>>(
     {},
   );
+  const [showNewGroupInput, setShowNewGroupInput] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
 
-  const handleStartAdd = (name: string) => {
-    setEditingAttr(name);
-    setNewValueInputs((prev) => ({ ...prev, [name]: '' }));
+  // Variant create form
+  const [showVariantForm, setShowVariantForm] = useState(false);
+  const [createAttributes, setCreateAttributes] = useState<
+    Record<string, string>
+  >({});
+  const [saving, setSaving] = useState(false);
+
+  const {
+    register: registerCreate,
+    handleSubmit: handleSubmitCreate,
+    reset: resetCreate,
+    formState: { errors: createErrors },
+  } = useForm<CreateVariantValues>({
+    resolver: zodResolver(createVariantSchema) as Resolver<CreateVariantValues>,
+    defaultValues: { sku: '', name: '', price: 0, stock: 0 },
+  });
+
+  // Variant edit form
+  const [editingRowId, setEditingRowId] = useState<string | null>(null);
+  const [editAttributes, setEditAttributes] = useState<Record<string, string>>(
+    {},
+  );
+
+  const {
+    register: registerEdit,
+    handleSubmit: handleSubmitEdit,
+    reset: resetEdit,
+    control: controlEdit,
+    formState: { errors: editErrors },
+  } = useForm<EditVariantValues>({
+    resolver: zodResolver(editVariantSchema) as Resolver<EditVariantValues>,
+    defaultValues: { sku: '', name: '', price: 0, stock: 0, status: 'active' },
+  });
+
+  // ── Derived name ──────────────────────────────────────────────────────────
+
+  const buildName = (attrs: Record<string, string>) => {
+    const parts = Object.values(attrs).filter(Boolean);
+    const base = product?.name ?? '';
+    return parts.length > 0 ? `${base} ${parts.join(' / ')}`.trim() : base;
   };
 
-  const [showVariantForm, setShowVariantForm] = useState(false);
-  const [variants, setVariants] = useState<
-    Array<{
-      id: number;
-      sku: string;
-      option: string;
-      price: number;
-      stock: number;
-      status: string;
-    }>
-  >([]);
-  const [variantForm, setVariantForm] = useState({
-    color: '',
-    size: '',
-    price: '',
-    stock: '',
-    status: '',
-  });
-  const [editingRowId, setEditingRowId] = useState<number | null>(null);
-  const [editForm, setEditForm] = useState({
-    color: '',
-    size: '',
-    price: '',
-    stock: '',
-    status: '',
-  });
+  // ── Attribute group handlers ───────────────────────────────────────────────
 
-  const handleCancel = (name: string) => {
-    setEditingAttr(null);
-    setNewValueInputs((prev) => {
+  const handleAddGroup = () => {
+    const trimmed = newGroupName.trim();
+    if (!trimmed) return;
+    if (
+      attributeGroups.some(
+        (g) => g.name.toLowerCase() === trimmed.toLowerCase(),
+      )
+    ) {
+      toast.error('Thuộc tính này đã tồn tại');
+      return;
+    }
+    setAttributeGroups((prev) => [...prev, { name: trimmed, values: [] }]);
+    setNewGroupName('');
+    setShowNewGroupInput(false);
+  };
+
+  const handleDeleteGroup = (groupName: string) => {
+    setAttributeGroups((prev) => prev.filter((g) => g.name !== groupName));
+    setCreateAttributes((prev) => {
       const copy = { ...prev };
-      delete copy[name];
+      delete copy[groupName];
+      return copy;
+    });
+    setEditAttributes((prev) => {
+      const copy = { ...prev };
+      delete copy[groupName];
       return copy;
     });
   };
 
-  const handleChange = (name: string, value: string) => {
-    setNewValueInputs((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleConfirm = (name: string) => {
-    const value = (newValueInputs[name] || '').trim();
+  const handleConfirmAddValue = (groupName: string) => {
+    const value = (newValueInputs[groupName] || '').trim();
     if (!value) return;
-
-    setAttributeList((prev) =>
-      prev.map((attr) =>
-        attr.name === name
-          ? { ...attr, values: [...attr.values, value] }
-          : attr,
+    setAttributeGroups((prev) =>
+      prev.map((g) =>
+        g.name === groupName ? { ...g, values: [...g.values, value] } : g,
       ),
     );
-
-    handleCancel(name);
+    setEditingAttr(null);
+    setNewValueInputs((prev) => {
+      const copy = { ...prev };
+      delete copy[groupName];
+      return copy;
+    });
   };
+
+  const handleCancelAddValue = (groupName: string) => {
+    setEditingAttr(null);
+    setNewValueInputs((prev) => {
+      const copy = { ...prev };
+      delete copy[groupName];
+      return copy;
+    });
+  };
+
+  const handleRemoveValue = (groupName: string, value: string) => {
+    setAttributeGroups((prev) =>
+      prev.map((g) =>
+        g.name === groupName
+          ? { ...g, values: g.values.filter((v) => v !== value) }
+          : g,
+      ),
+    );
+  };
+
+  // ── Create variant ─────────────────────────────────────────────────────────
+
+  const handleCreate = async (values: CreateVariantValues) => {
+    if (!product) {
+      toast.error('Chưa tải được thông tin sản phẩm');
+      return;
+    }
+    const name = values.name?.trim() || buildName(createAttributes);
+    const sku = values.sku?.trim() || `SKU-${new Date()}`;
+    setSaving(true);
+    try {
+      const result = await createVariantAction(product.productId, {
+        sku,
+        name,
+        price: values.price,
+        stock: values.stock ?? 0,
+        attributes:
+          Object.keys(createAttributes).length > 0
+            ? createAttributes
+            : undefined,
+      });
+      if (result.ok && result.data) {
+        const newVariant: Variant = {
+          variantId: result.data.variantId,
+          sku,
+          name,
+          price: values.price,
+          stock: values.stock ?? 0,
+          images: [],
+          attributes: { ...createAttributes },
+          isActive: true,
+        };
+        const updated = [...localVariants, newVariant];
+        setLocalVariants(updated);
+        onVariantsChanged?.(updated);
+        toast.success(result.message);
+        resetCreate();
+        setCreateAttributes({});
+        setShowVariantForm(false);
+      } else {
+        toast.error(result.message);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ── Edit variant ───────────────────────────────────────────────────────────
+
+  const startEdit = (v: Variant) => {
+    setEditingRowId(v.variantId);
+    setEditAttributes(v.attributes ?? {});
+    resetEdit({
+      sku: v.sku ?? '',
+      name: v.name,
+      price: v.price,
+      stock: v.stock ?? 0,
+      status: v.isActive === false ? 'inactive' : 'active',
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingRowId(null);
+    setEditAttributes({});
+  };
+
+  const handleUpdate = async (variantId: string, values: EditVariantValues) => {
+    const existing = localVariants.find((x) => x.variantId === variantId);
+    if (!existing) return;
+    const name = values.name?.trim() || buildName(editAttributes);
+    const sku = values.sku?.trim() || existing.sku || `SKU-${new Date()}`;
+    setSaving(true);
+    try {
+      const result = await updateVariantAction(variantId, {
+        sku,
+        name,
+        price: values.price,
+        stock: values.stock ?? existing.stock ?? 0,
+        attributes: editAttributes,
+        isActive: values.status === 'active',
+      });
+      if (result.ok) {
+        const updated = localVariants.map((item) =>
+          item.variantId === variantId
+            ? {
+                ...item,
+                sku,
+                name,
+                price: values.price,
+                stock: values.stock ?? item.stock ?? 0,
+                attributes: { ...editAttributes },
+                isActive: values.status === 'active',
+              }
+            : item,
+        );
+        setLocalVariants(updated);
+        onVariantsChanged?.(updated);
+        toast.success(result.message);
+        setEditingRowId(null);
+        setEditAttributes({});
+      } else {
+        toast.error(result.message);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ── Delete variant ─────────────────────────────────────────────────────────
+
+  const handleDelete = async (variantId: string) => {
+    setSaving(true);
+    try {
+      const result = await deleteVariantAction(variantId);
+      if (result.ok) {
+        const updated = localVariants.filter((v) => v.variantId !== variantId);
+        setLocalVariants(updated);
+        onVariantsChanged?.(updated);
+        toast.success(result.message);
+      } else {
+        toast.error(result.message);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <div>
+      {/* ===== Attributes Panel (session-only, not persisted to backend) ===== */}
       <div>
-        <h2 className='mb-2 border-b pb-2 text-xl font-semibold'>Thuộc tính</h2>
-        {attributeList.map((attr) => (
+        <div className='mb-2 flex items-center justify-between border-b pb-2'>
+          <h2 className='text-xl font-semibold'>Thuộc tính</h2>
+          {!showNewGroupInput && (
+            <button
+              onClick={() => setShowNewGroupInput(true)}
+              className='flex items-center rounded px-3 py-1 text-[#ff786cff] transition-colors hover:text-[#ff786cff]/80 hover:underline'
+            >
+              <Plus
+                className='mr-1 inline-block'
+                size={16}
+              />
+              Thêm thuộc tính
+            </button>
+          )}
+        </div>
+
+        {showNewGroupInput && (
+          <div className='mb-3 flex items-center gap-2'>
+            <Input
+              autoFocus
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAddGroup();
+                }
+                if (e.key === 'Escape') {
+                  setShowNewGroupInput(false);
+                  setNewGroupName('');
+                }
+              }}
+              placeholder='Tên thuộc tính (vd: color, size...)'
+              className='w-64 px-2 py-1'
+            />
+            <button
+              onClick={handleAddGroup}
+              className='rounded px-3 py-1 text-[#ff786cff] hover:text-[#ff786cff]/80 hover:underline'
+            >
+              <Plus
+                className='mr-1 inline-block'
+                size={16}
+              />
+              Thêm
+            </button>
+            <button
+              onClick={() => {
+                setShowNewGroupInput(false);
+                setNewGroupName('');
+              }}
+              className='px-3 py-1 hover:text-gray-500 hover:underline'
+            >
+              <X
+                className='inline-block'
+                size={16}
+              />{' '}
+              Hủy
+            </button>
+          </div>
+        )}
+
+        {attributeGroups.map((attr) => (
           <div
             key={attr.name}
             className='mb-4'
           >
-            <h3 className='mb-1 text-lg font-medium'>{attr.name}</h3>
+            <div className='mb-1 flex items-center gap-2'>
+              <h3 className='text-lg font-medium capitalize'>{attr.name}</h3>
+              <button
+                onClick={() => handleDeleteGroup(attr.name)}
+                className='text-gray-400 hover:text-red-500'
+                title={`Xóa nhóm ${attr.name}`}
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
             <div className='flex flex-wrap gap-2'>
               {attr.values.map((val) => (
                 <span
                   key={val}
-                  className='flex items-center rounded-full bg-gray-200 px-3 py-1 text-sm'
+                  className='flex items-center gap-1 rounded-full bg-gray-200 px-3 py-1 text-sm'
                 >
                   {val}
+                  <button
+                    onClick={() => handleRemoveValue(attr.name, val)}
+                    className='ml-1 text-gray-500 hover:text-red-500'
+                  >
+                    <X size={12} />
+                  </button>
                 </span>
               ))}
+
               {editingAttr === attr.name ? (
-                <div className='mt-2 flex items-center gap-2'>
+                <div className='mt-1 flex items-center gap-2'>
                   <Input
+                    autoFocus
                     value={newValueInputs[attr.name] || ''}
-                    onChange={(e) => handleChange(attr.name, e.target.value)}
-                    placeholder={`Add ${attr.name}`}
-                    className='px-2 py-1'
+                    onChange={(e) =>
+                      setNewValueInputs((prev) => ({
+                        ...prev,
+                        [attr.name]: e.target.value,
+                      }))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleConfirmAddValue(attr.name);
+                      }
+                      if (e.key === 'Escape') handleCancelAddValue(attr.name);
+                    }}
+                    placeholder={`Thêm ${attr.name}`}
+                    className='w-36 px-2 py-1'
                   />
                   <button
-                    onClick={() => handleConfirm(attr.name)}
+                    onClick={() => handleConfirmAddValue(attr.name)}
                     className='rounded px-3 py-1 text-[#ff786cff] hover:text-[#ff786cff]/80 hover:underline'
                   >
                     <Plus
@@ -154,20 +480,26 @@ const VariantsManagement = () => {
                     Thêm
                   </button>
                   <button
-                    onClick={() => handleCancel(attr.name)}
+                    onClick={() => handleCancelAddValue(attr.name)}
                     className='px-3 py-1 hover:text-gray-500 hover:underline'
                   >
                     <X
                       className='inline-block'
                       size={16}
-                    />
+                    />{' '}
                     Hủy
                   </button>
                 </div>
               ) : (
                 <button
-                  onClick={() => handleStartAdd(attr.name)}
-                  className='mt-2 rounded px-3 py-1 text-[#ff786cff] transition-colors hover:text-[#ff786cff]/80 hover:underline'
+                  onClick={() => {
+                    setEditingAttr(attr.name);
+                    setNewValueInputs((prev) => ({
+                      ...prev,
+                      [attr.name]: '',
+                    }));
+                  }}
+                  className='mt-1 rounded px-3 py-1 text-[#ff786cff] transition-colors hover:text-[#ff786cff]/80 hover:underline'
                 >
                   <Plus
                     className='mr-1 inline-block'
@@ -180,12 +512,15 @@ const VariantsManagement = () => {
           </div>
         ))}
       </div>
+
+      {/* ===== Variants Table ===== */}
       <div className='mt-8'>
         <div className='mb-4 flex items-center justify-between'>
-          <h2 className='mb-4 text-xl font-semibold'>Variant</h2>
+          <h2 className='text-xl font-semibold'>Biến thể</h2>
           <button
             onClick={() => setShowVariantForm(true)}
-            className='mb-4 rounded bg-[#ff786cff] px-3 py-1 text-white transition-colors hover:bg-[#ff786cff]/90'
+            disabled={saving || showVariantForm}
+            className='rounded bg-[#ff786cff] px-3 py-1 text-white transition-colors hover:bg-[#ff786cff]/90 disabled:opacity-50'
           >
             <Plus
               className='mr-1 inline-block'
@@ -194,36 +529,60 @@ const VariantsManagement = () => {
             Thêm biến thể
           </button>
         </div>
+
         <Table className='w-full'>
           <TableHeader>
             <TableRow>
               <TableHead>SKU</TableHead>
+              <TableHead>Tên</TableHead>
               <TableHead>Tùy chọn</TableHead>
               <TableHead>Giá</TableHead>
               <TableHead>Tồn kho</TableHead>
               <TableHead>Trạng thái</TableHead>
-              <TableHead></TableHead>
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
+            {/* ── Create row ─────────────────────────────────────────────── */}
             {showVariantForm && (
               <TableRow className='bg-gray-50'>
-                <TableCell>Auto</TableCell>
                 <TableCell>
-                  <div className='flex gap-2'>
-                    <Select
-                      value={variantForm.color || undefined}
-                      onValueChange={(value) =>
-                        setVariantForm((s) => ({ ...s, color: value }))
-                      }
-                    >
-                      <SelectTrigger className='w-28'>
-                        <SelectValue placeholder='Chọn màu' />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {attributeList
-                          .find((a) => a.name.toLowerCase().includes('color'))
-                          ?.values.map((v) => (
+                  <Input
+                    {...registerCreate('sku')}
+                    placeholder='SKU-auto'
+                    className='w-32'
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    {...registerCreate('name')}
+                    placeholder={buildName(createAttributes) || 'Tên biến thể'}
+                    className='w-44'
+                  />
+                  {createErrors.name && (
+                    <p className='mt-1 text-xs text-red-500'>
+                      {createErrors.name.message}
+                    </p>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <div className='flex flex-wrap gap-2'>
+                    {attributeGroups.map((g) => (
+                      <Select
+                        key={g.name}
+                        value={createAttributes[g.name] || undefined}
+                        onValueChange={(val) =>
+                          setCreateAttributes((prev) => ({
+                            ...prev,
+                            [g.name]: val,
+                          }))
+                        }
+                      >
+                        <SelectTrigger className='w-28'>
+                          <SelectValue placeholder={`Chọn ${g.name}`} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {g.values.map((v) => (
                             <SelectItem
                               key={v}
                               value={v}
@@ -231,115 +590,58 @@ const VariantsManagement = () => {
                               {v}
                             </SelectItem>
                           ))}
-                      </SelectContent>
-                    </Select>
-                    <Select
-                      value={variantForm.size || undefined}
-                      onValueChange={(value) =>
-                        setVariantForm((s) => ({ ...s, size: value }))
-                      }
-                    >
-                      <SelectTrigger className='w-28'>
-                        <SelectValue placeholder='Chọn size' />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {attributeList
-                          .find((a) => a.name.toLowerCase().includes('size'))
-                          ?.values.map((v) => (
-                            <SelectItem
-                              key={v}
-                              value={v}
-                            >
-                              {v}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
+                        </SelectContent>
+                      </Select>
+                    ))}
+                    {attributeGroups.length === 0 && (
+                      <span className='text-xs text-gray-400'>
+                        Chưa có thuộc tính
+                      </span>
+                    )}
                   </div>
                 </TableCell>
                 <TableCell>
                   <Input
-                    className='w-40'
-                    value={variantForm.price}
-                    onChange={(e) =>
-                      setVariantForm((s) => ({ ...s, price: e.target.value }))
-                    }
+                    {...registerCreate('price')}
+                    type='number'
+                    min={0}
                     placeholder='Giá'
+                    className='w-32'
                   />
+                  {createErrors.price && (
+                    <p className='mt-1 text-xs text-red-500'>
+                      {createErrors.price.message}
+                    </p>
+                  )}
                 </TableCell>
                 <TableCell>
                   <Input
-                    value={variantForm.stock}
-                    onChange={(e) =>
-                      setVariantForm((s) => ({ ...s, stock: e.target.value }))
-                    }
+                    {...registerCreate('stock')}
+                    type='number'
+                    min={0}
                     placeholder='Tồn kho'
+                    className='w-24'
                   />
                 </TableCell>
                 <TableCell>
-                  <Select
-                    value={variantForm.status || undefined}
-                    onValueChange={(value) =>
-                      setVariantForm((s) => ({ ...s, status: value }))
-                    }
-                  >
-                    <SelectTrigger className='w-36'>
-                      <SelectValue placeholder='Chọn trạng thái' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value='active'>Kích hoạt</SelectItem>
-                      <SelectItem value='inactive'>Không kích hoạt</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <span className='text-xs text-gray-400'>
+                    Hoạt động (mặc định)
+                  </span>
                 </TableCell>
                 <TableCell>
                   <div className='flex gap-1'>
                     <button
-                      onClick={() => {
-                        const color = variantForm.color.trim();
-                        const size = variantForm.size.trim();
-                        const option = [color, size]
-                          .filter(Boolean)
-                          .join(' / ');
-                        const price = parseFloat(variantForm.price || '0') || 0;
-                        const stock = parseInt(variantForm.stock || '0') || 0;
-                        if (!option) return;
-                        const id = Date.now();
-                        const sku = `SKU-${id}`;
-                        setVariants((prev) => [
-                          ...prev,
-                          {
-                            id,
-                            sku,
-                            option,
-                            price,
-                            stock,
-                            status: variantForm.status || 'active',
-                          },
-                        ]);
-                        setVariantForm({
-                          color: '',
-                          size: '',
-                          price: '',
-                          stock: '',
-                          status: '',
-                        });
-                        setShowVariantForm(false);
-                      }}
-                      className='px-3 py-1 text-[#ff786cff] transition-colors hover:text-[#ff786cff]/80 hover:underline'
+                      onClick={handleSubmitCreate(handleCreate)}
+                      disabled={saving}
+                      className='px-3 py-1 text-[#ff786cff] transition-colors hover:text-[#ff786cff]/80 hover:underline disabled:opacity-50'
                     >
-                      Add
+                      {saving ? 'Đang lưu...' : 'Thêm'}
                     </button>
                     <button
                       onClick={() => {
                         setShowVariantForm(false);
-                        setVariantForm({
-                          color: '',
-                          size: '',
-                          price: '',
-                          stock: '',
-                          status: '',
-                        });
+                        resetCreate();
+                        setCreateAttributes({});
                       }}
                       className='px-3 py-1 text-gray-600 transition-colors hover:text-gray-800 hover:underline'
                     >
@@ -350,203 +652,190 @@ const VariantsManagement = () => {
               </TableRow>
             )}
 
-            {variants.length === 0 ? (
+            {/* ── Empty state ────────────────────────────────────────────── */}
+            {localVariants.length === 0 && !showVariantForm && (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className='py-6 text-center text-gray-500'
                 >
                   Chưa có biến thể nào.
                 </TableCell>
               </TableRow>
-            ) : (
-              variants.map((v) =>
-                editingRowId === v.id ? (
-                  <TableRow
-                    key={v.id}
-                    className='bg-white'
-                  >
-                    <TableCell>{v.sku}</TableCell>
-                    <TableCell>
-                      <div className='flex gap-2'>
+            )}
+
+            {/* ── Variant rows ───────────────────────────────────────────── */}
+            {localVariants.map((v) =>
+              editingRowId === v.variantId ? (
+                /* Edit row */
+                <TableRow
+                  key={v.variantId}
+                  className='bg-white'
+                >
+                  <TableCell>
+                    <Input
+                      {...registerEdit('sku')}
+                      className='w-32'
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      {...registerEdit('name')}
+                      placeholder={buildName(editAttributes)}
+                      className='w-44'
+                    />
+                    {editErrors.name && (
+                      <p className='mt-1 text-xs text-red-500'>
+                        {editErrors.name.message}
+                      </p>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <div className='flex flex-wrap gap-2'>
+                      {attributeGroups.map((g) => (
                         <Select
-                          value={editForm.color || undefined}
-                          onValueChange={(value) =>
-                            setEditForm((s) => ({ ...s, color: value }))
+                          key={g.name}
+                          value={editAttributes[g.name] || undefined}
+                          onValueChange={(val) =>
+                            setEditAttributes((prev) => ({
+                              ...prev,
+                              [g.name]: val,
+                            }))
                           }
                         >
                           <SelectTrigger className='w-28'>
-                            <SelectValue placeholder='Select color' />
+                            <SelectValue placeholder={`Chọn ${g.name}`} />
                           </SelectTrigger>
                           <SelectContent>
-                            {attributeList
-                              .find((a) =>
-                                a.name.toLowerCase().includes('color'),
-                              )
-                              ?.values.map((val) => (
-                                <SelectItem
-                                  key={val}
-                                  value={val}
-                                >
-                                  {val}
-                                </SelectItem>
-                              ))}
+                            {g.values.map((val) => (
+                              <SelectItem
+                                key={val}
+                                value={val}
+                              >
+                                {val}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      {...registerEdit('price')}
+                      type='number'
+                      min={0}
+                      className='w-32'
+                    />
+                    {editErrors.price && (
+                      <p className='mt-1 text-xs text-red-500'>
+                        {editErrors.price.message}
+                      </p>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      {...registerEdit('stock')}
+                      type='number'
+                      min={0}
+                      className='w-24'
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Controller
+                      control={controlEdit}
+                      name='status'
+                      render={({ field }) => (
                         <Select
-                          value={editForm.size || undefined}
-                          onValueChange={(value) =>
-                            setEditForm((s) => ({ ...s, size: value }))
-                          }
+                          value={field.value}
+                          onValueChange={field.onChange}
                         >
-                          <SelectTrigger className='w-28'>
-                            <SelectValue placeholder='Select size' />
+                          <SelectTrigger className='w-32'>
+                            <SelectValue placeholder='Trạng thái' />
                           </SelectTrigger>
                           <SelectContent>
-                            {attributeList
-                              .find((a) =>
-                                a.name.toLowerCase().includes('size'),
-                              )
-                              ?.values.map((val) => (
-                                <SelectItem
-                                  key={val}
-                                  value={val}
-                                >
-                                  {val}
-                                </SelectItem>
-                              ))}
+                            <SelectItem value='active'>Hoạt động</SelectItem>
+                            <SelectItem value='inactive'>Ẩn</SelectItem>
                           </SelectContent>
                         </Select>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        className='w-40'
-                        value={editForm.price}
-                        onChange={(e) =>
-                          setEditForm((s) => ({ ...s, price: e.target.value }))
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        className='w-28'
-                        value={editForm.stock}
-                        onChange={(e) =>
-                          setEditForm((s) => ({ ...s, stock: e.target.value }))
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={editForm.status || undefined}
-                        onValueChange={(value) =>
-                          setEditForm((s) => ({ ...s, status: value }))
-                        }
+                      )}
+                    />
+                    {editErrors.status && (
+                      <p className='mt-1 text-xs text-red-500'>
+                        {editErrors.status.message}
+                      </p>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <div className='flex gap-2'>
+                      <button
+                        onClick={handleSubmitEdit((vals) =>
+                          handleUpdate(v.variantId, vals),
+                        )}
+                        disabled={saving}
+                        className='px-3 py-1 text-[#ff786cff] hover:underline disabled:opacity-50'
                       >
-                        <SelectTrigger className='w-36'>
-                          <SelectValue placeholder='Select status' />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value='active'>Kích hoạt</SelectItem>
-                          <SelectItem value='inactive'>
-                            Không kích hoạt
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell>
-                      <div className='flex gap-2'>
-                        <button
-                          onClick={() => {
-                            const color = editForm.color.trim();
-                            const size = editForm.size.trim();
-                            const option = [color, size]
-                              .filter(Boolean)
-                              .join(' / ');
-                            const price =
-                              parseFloat(editForm.price || '0') || 0;
-                            const stock = parseInt(editForm.stock || '0') || 0;
-                            if (!option) return;
-                            setVariants((prev) =>
-                              prev.map((item) =>
-                                item.id === v.id
-                                  ? {
-                                      ...item,
-                                      option,
-                                      price,
-                                      stock,
-                                      status: editForm.status || 'active',
-                                    }
-                                  : item,
-                              ),
-                            );
-                            setEditingRowId(null);
-                          }}
-                          className='px-3 py-1 text-[#ff786cff] hover:underline'
+                        {saving ? 'Đang lưu...' : 'Lưu'}
+                      </button>
+                      <button
+                        onClick={cancelEdit}
+                        className='px-3 py-1 text-gray-600 hover:underline'
+                      >
+                        Hủy
+                      </button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                /* Read row */
+                <TableRow key={v.variantId}>
+                  <TableCell className='font-mono text-sm'>
+                    {v.sku ?? '-'}
+                  </TableCell>
+                  <TableCell>{v.name}</TableCell>
+                  <TableCell>
+                    {v.attributes
+                      ? Object.entries(v.attributes)
+                          .map(([k, val]) => `${k}: ${val}`)
+                          .join(' / ')
+                      : '-'}
+                  </TableCell>
+                  <TableCell>{v.price.toLocaleString('vi-VN')}đ</TableCell>
+                  <TableCell>{v.stock ?? 0}</TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={v.isActive === false ? 'destructive' : 'default'}
+                    >
+                      {v.isActive === false ? 'Ẩn' : 'Hoạt động'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant='ghost'
+                          size='icon'
+                          aria-label='Actions'
                         >
-                          Save
-                        </button>
-                        <button
-                          onClick={() => setEditingRowId(null)}
-                          className='px-3 py-1 text-gray-600 hover:underline'
+                          <MoreVertical className='h-4 w-4 text-gray-600' />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => startEdit(v)}>
+                          Sửa
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          disabled={saving}
+                          onClick={() => handleDelete(v.variantId)}
+                          className='text-red-500 focus:text-red-500'
                         >
-                          Cancel
-                        </button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  <TableRow key={v.id}>
-                    <TableCell>{v.sku}</TableCell>
-                    <TableCell>{v.option}</TableCell>
-                    <TableCell>${v.price.toFixed(2)}</TableCell>
-                    <TableCell>{v.stock}</TableCell>
-                    <TableCell>{v.status}</TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant='ghost'
-                            size='icon'
-                            aria-label='Actions'
-                          >
-                            <MoreVertical className='h-4 w-4 text-gray-600' />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setEditingRowId(v.id);
-                              const [color, size] = v.option
-                                .split(' / ')
-                                .map((s) => s.trim());
-                              setEditForm({
-                                color: color || '',
-                                size: size || '',
-                                price: String(v.price),
-                                stock: String(v.stock),
-                                status: v.status,
-                              });
-                            }}
-                          >
-                            Sửa
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() =>
-                              setVariants((prev) =>
-                                prev.filter((x) => x.id !== v.id),
-                              )
-                            }
-                          >
-                            Xóa
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ),
-              )
+                          Xóa
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ),
             )}
           </TableBody>
         </Table>
