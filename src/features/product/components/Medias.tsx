@@ -16,6 +16,8 @@ interface MediasProps {
 const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
   const [images, setImages] = React.useState<string[]>([]);
   const [uploading, setUploading] = React.useState(false);
+  const [dragIndex, setDragIndex] = React.useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = React.useState<number | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
@@ -70,6 +72,22 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
     await saveImages(newImages);
   };
 
+  const handleDrop = async (index: number) => {
+    if (dragIndex === null || dragIndex === index) {
+      setDragIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const newImages = [...images];
+    const [moved] = newImages.splice(dragIndex, 1);
+    newImages.splice(index, 0, moved);
+    setDragIndex(null);
+    setDragOverIndex(null);
+    setImages(newImages);
+    await saveImages(newImages);
+  };
+
   return (
     <div className='flex flex-col gap-4'>
       <input
@@ -84,8 +102,31 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
       <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4'>
         {images.map((url, index) => (
           <div
-            key={index}
-            className='relative aspect-square overflow-hidden rounded-lg border bg-gray-50'
+            key={`${url}-${index}`}
+            draggable
+            onDragStart={(event) => {
+              setDragIndex(index);
+              event.dataTransfer.effectAllowed = 'move';
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragOverIndex(index);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              void handleDrop(index);
+            }}
+            onDragEnd={() => {
+              setDragIndex(null);
+              setDragOverIndex(null);
+            }}
+            className={`relative aspect-square cursor-grab overflow-hidden rounded-lg border bg-gray-50 transition-opacity active:cursor-grabbing ${
+              dragIndex === index ? 'opacity-50' : ''
+            } ${
+              dragOverIndex === index && dragIndex !== null
+                ? 'ring-primary/40 ring-2'
+                : ''
+            }`}
           >
             <Image
               src={url}
@@ -96,10 +137,16 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
             <button
               type='button'
               onClick={() => handleRemove(index)}
+              draggable={false}
               className='absolute top-1 right-1 rounded-full bg-red-500 p-0.5 text-white hover:bg-red-600'
             >
               <X className='h-3 w-3' />
             </button>
+            {index === 0 && (
+              <span className='absolute right-0 bottom-0 left-0 bg-black/50 py-0.5 text-center text-xs text-white'>
+                ChÃ­nh
+              </span>
+            )}
           </div>
         ))}
         {images.length < 10 && (

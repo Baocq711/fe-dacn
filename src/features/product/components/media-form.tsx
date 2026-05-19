@@ -105,7 +105,7 @@ export default function MediaForm({ value, onChange }: MediaFormProps) {
                     setDragIndex(null);
                     setDragOverIndex(null);
                   }}
-                  className={`group relative aspect-square overflow-hidden rounded-lg border border-gray-200 transition-opacity ${
+                  className={`group relative aspect-square cursor-grab overflow-hidden rounded-lg border border-gray-200 transition-opacity active:cursor-grabbing ${
                     dragIndex === idx ? 'opacity-50' : ''
                   } ${dragOverIndex === idx && dragIndex !== null ? 'ring-primary/40 ring-2' : ''}`}
                 >
@@ -119,6 +119,7 @@ export default function MediaForm({ value, onChange }: MediaFormProps) {
                   <button
                     type='button'
                     onClick={() => removeImage(idx)}
+                    draggable={false}
                     className='absolute top-1 right-1 hidden rounded-full bg-red-500 p-0.5 text-white group-hover:block'
                   >
                     <Trash2 className='size-3' />

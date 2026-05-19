@@ -39,8 +39,8 @@ const AccountSidebar = ({ user }: AccountSidebarProps) => {
         <ul className='mt-3 space-y-1 text-sm text-gray-600'>
           <li>Tham gia: {joinedAt}</li>
         </ul>
-      </div>
-
+      </div>   
+{/* 
       <div className='mt-8 border-t pt-6'>
         <h3 className='mt-4 mb-2 text-lg font-medium text-gray-700'>
           Membership
@@ -66,7 +66,7 @@ const AccountSidebar = ({ user }: AccountSidebarProps) => {
           <li className='text-sm text-gray-600'>Priority customer support</li>
           <li className='text-sm text-gray-600'>Free shipping on all orders</li>
         </ul>
-      </div>
+      </div> */}
     </div>
   );
 };

@@ -17,7 +17,14 @@ import {
 import { PhoneInput } from '@/components/ui/phone-input';
 import type { Value } from 'react-phone-number-input';
 import { useRouter } from 'next/navigation';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
 import { useCart } from '@/features/cart/context/cart-context';
@@ -74,11 +81,32 @@ const CheckoutItemRow = ({ item }: { item: CartUIItem }) => {
 };
 
 const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: 'cod', label: 'Thanh toán khi nhận hàng (COD)' },
-  { value: 'bank_transfer', label: 'Chuyển khoản ngân hàng' },
-  { value: 'credit_card', label: 'Thẻ tín dụng / Ghi nợ' },
-  { value: 'e_wallet', label: 'Ví điện tử' },
+  // { value: 'cod', label: 'Thanh toán khi nhận hàng (COD)' },
+  // { value: 'bank_transfer', label: 'Chuyển khoản ngân hàng' },
+  // { value: 'credit_card', label: 'Thẻ tín dụng / Ghi nợ' },
+  // { value: 'e_wallet', label: 'Ví điện tử' },
   { value: 'vnpay', label: 'VNPay' },
+];
+
+const availableVouchers = [
+  {
+    code: 'SAVE10',
+    title: 'Giảm 10% tối đa 50k',
+    condition: 'Áp dụng cho đơn từ 500k',
+    expires: '31/05/2026',
+  },
+  {
+    code: 'FREESHIP',
+    title: 'Miễn phí vận chuyển',
+    condition: 'Áp dụng cho đơn từ 300k',
+    expires: '30/06/2026',
+  },
+  {
+    code: 'VIP20',
+    title: 'Giảm 20% tối đa 100k',
+    condition: 'Dành cho khách hàng VIP',
+    expires: '15/07/2026',
+  },
 ];
 
 const CheckoutPage = () => {
@@ -109,7 +137,15 @@ const CheckoutPage = () => {
 
   // ─── Voucher & Points ───
   const [voucherCode, setVoucherCode] = React.useState('');
+  const [usePointReward, setUsePointReward] = React.useState(false);
   const [usedPoint, setUsedPoint] = React.useState(0);
+  const [userPoints] = React.useState(5000); // Mock points - replace with actual API
+  const [voucherDialogOpen, setVoucherDialogOpen] = React.useState(false);
+
+  const applyVoucher = (code: string) => {
+    setVoucherCode(code);
+    setVoucherDialogOpen(false);
+  };
 
   // ─── Location data ───
   const [provinces, setProvinces] = React.useState<Province[]>([]);
@@ -521,7 +557,7 @@ const CheckoutPage = () => {
             {/* Voucher & Points */}
             <div className='mb-6 rounded-lg bg-white p-4 shadow'>
               <h2 className='mb-4 text-lg font-semibold'>Mã giảm giá & Điểm</h2>
-              <div className='grid grid-cols-2 gap-4'>
+              <div className='space-y-4'>
                 <div className='space-y-1'>
                   <Label className='text-sm font-medium text-gray-500'>
                     Mã giảm giá
@@ -531,21 +567,110 @@ const CheckoutPage = () => {
                     onChange={(e) => setVoucherCode(e.target.value)}
                     placeholder='Nhập mã voucher'
                   />
+                  <div className='mt-2 text-sm'>
+                    <button
+                      type='button'
+                      onClick={() => setVoucherDialogOpen(true)}
+                      className='font-medium text-primary transition-colors hover:text-primary/80'
+                    >
+                      Xem các mã giảm giá đang có
+                    </button>
+                  </div>
                 </div>
-                <div className='space-y-1'>
-                  <Label className='text-sm font-medium text-gray-500'>
-                    Điểm tích lũy muốn dùng
-                  </Label>
-                  <Input
-                    type='number'
-                    min={0}
-                    value={usedPoint}
-                    onChange={(e) => setUsedPoint(Number(e.target.value))}
-                    placeholder='0'
-                  />
+                <div className='space-y-3'>
+                  <div className='flex items-center justify-between'>
+                    <Label className='text-sm font-medium text-gray-700'>
+                      Sử dụng điểm tích lũy
+                    </Label>
+                    <button
+                      type='button'
+                      aria-pressed={usePointReward}
+                      onClick={() => {
+                        setUsePointReward((prev) => {
+                          const next = !prev;
+                          setUsedPoint(next ? userPoints : 0);
+                          return next;
+                        });
+                      }}
+                      className={`inline-flex h-6 w-12 items-center rounded-full p-1 transition-colors ${
+                        usePointReward ? 'bg-primary' : 'bg-gray-200'
+                      }`}
+                    >
+                      <span
+                        className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                          usePointReward ? 'translate-x-6' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                  <p className='text-sm text-gray-600 font-medium'>
+                    Hiện đang có <span className='text-primary'>{userPoints.toLocaleString('vi-VN')}</span> điểm
+                    {usePointReward && (
+                      <span className='text-green-600'> • Đã áp dụng {userPoints.toLocaleString('vi-VN')} điểm</span>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
+
+            <Dialog
+              open={voucherDialogOpen}
+              onOpenChange={setVoucherDialogOpen}
+            >
+              <DialogContent className='max-w-xl'>
+                <DialogHeader>
+                  <DialogTitle>Danh sách mã giảm giá</DialogTitle>
+                  <DialogDescription>
+                    Bấm vào mã để áp dụng vào đơn hàng.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className='space-y-3'>
+                  {availableVouchers.map((voucher) => (
+                    <div
+                      key={voucher.code}
+                      className='rounded-lg border border-gray-200 p-4'
+                    >
+                      <div className='flex items-start justify-between gap-4'>
+                        <div>
+                          <p className='font-semibold text-gray-900'>
+                            {voucher.code}
+                          </p>
+                          <p className='text-sm text-gray-600'>
+                            {voucher.title}
+                          </p>
+                          <p className='text-xs text-gray-500'>
+                            {voucher.condition}
+                          </p>
+                        </div>
+                        <div className='text-right'>
+                          <p className='text-xs text-gray-500'>Hết hạn</p>
+                          <p className='text-sm font-medium text-gray-900'>
+                            {voucher.expires}
+                          </p>
+                        </div>
+                      </div>
+                      <div className='mt-3 flex justify-end'>
+                        <Button
+                          type='button'
+                          variant='outline'
+                          onClick={() => applyVoucher(voucher.code)}
+                        >
+                          Áp dụng
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <DialogFooter className='mt-4'>
+                  <Button
+                    variant='outline'
+                    onClick={() => setVoucherDialogOpen(false)}
+                  >
+                    Đóng
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             {/* Payment Method */}
             <div className='mb-6 rounded-lg bg-white p-4 shadow'>

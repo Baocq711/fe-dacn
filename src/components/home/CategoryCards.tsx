@@ -1,24 +1,27 @@
-'use client';
-
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { serverApi } from '@/lib/api/server';
+import type {
+  Category,
+  CategoryListResponse,
+} from '@/features/product/types/product.types';
 
 // Fallback data when API is unavailable
-const fallbackCategories = [
+const fallbackCategories: Category[] = [
   {
-    id: '1',
-    name: 'Technology',
-    slug: 'technology',
+    categoryId: '1',
+    name: 'Áo nữ',
+    slug: 'ao-nu',
   },
   {
-    id: '2',
-    name: 'Beauty',
-    slug: 'beauty',
+    categoryId: '2',
+    name: 'Đầm váy',
+    slug: 'dam-vay',
   },
   {
-    id: '3',
-    name: 'Fashion',
-    slug: 'fashion',
+    categoryId: '3',
+    name: 'Áo khoác',
+    slug: 'ao-khoac',
   },
 ];
 
@@ -62,21 +65,33 @@ const colorPalette = [
   },
 ];
 
-const CategoryCards = () => {
-  const categories = fallbackCategories;
+const CategoryCards = async () => {
+  let displayedCategories: Category[] = fallbackCategories;
+
+  try {
+    const response = await serverApi<CategoryListResponse>('/api/v1/categories', {
+      query: { limit: 3 },
+    });
+
+    if (response.data?.categories?.length) {
+      displayedCategories = response.data.categories.slice(0, 3);
+    }
+  } catch {
+    // Keep fallback categories when backend fetch fails.
+  }
 
   return (
     <div className='mx-auto max-w-6xl px-4 py-8'>
       <h2 className='mb-6 text-xl font-semibold text-gray-900'>
-        Shop by Category
+        Danh mục mua sắm
       </h2>
       <div className='grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-6'>
-        {categories.map((category, idx) => {
+        {displayedCategories.map((category, idx) => {
           const palette = colorPalette[idx % colorPalette.length];
           return (
             <Link
-              key={category.id}
-              href={`/products?search=${encodeURIComponent(category.name)}`}
+              key={category.categoryId}
+              href={`/products?category=${category.slug}`}
               className={`${palette.bgColor} ${palette.borderColor} ${palette.hoverBg} group flex items-center justify-between rounded-xl border p-5 transition-all duration-200 hover:shadow-md`}
             >
               <div className='flex flex-col gap-2'>
@@ -84,7 +99,7 @@ const CategoryCards = () => {
                   {category.name}
                 </span>
                 <span className='flex items-center gap-1 text-xs font-medium text-gray-500 transition-colors group-hover:text-gray-700'>
-                  Shop now
+                  Mua ngay
                   <ArrowRight className='h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5' />
                 </span>
               </div>
