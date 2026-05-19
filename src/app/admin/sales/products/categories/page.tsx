@@ -314,7 +314,7 @@ const CategoriesManagementPage = () => {
               </Button>
               <Dialog
                 open={isAddEditDialogOpen}
-                onOpenChange={(open) => {
+                onOpenChange={(open: any) => {
                   setIsAddEditDialogOpen(open);
                   if (!open) {
                     setShowCategoryInfoInForm(false);

@@ -438,13 +438,12 @@ const VoucherManagementPage = () => {
                         : 'active';
                     return (
                       <span
-                        className={`rounded-full px-2 py-1 text-xs font-medium ${
-                          statusLabel === 'active'
-                            ? 'bg-green-100 text-green-800'
-                            : statusLabel === 'inactive'
-                              ? 'bg-gray-100 text-gray-800'
-                              : 'bg-red-100 text-red-800'
-                        }`}
+                        className={`rounded-full px-2 py-1 text-xs font-medium ${statusLabel === 'active'
+                          ? 'bg-green-100 text-green-800'
+                          : statusLabel === 'inactive'
+                            ? 'bg-gray-100 text-gray-800'
+                            : 'bg-red-100 text-red-800'
+                          }`}
                       >
                         {statusLabel.charAt(0).toUpperCase() +
                           statusLabel.slice(1)}
@@ -561,14 +560,12 @@ const VoucherManagementPage = () => {
                         return next;
                       });
                     }}
-                    className={`flex h-6 w-12 items-center rounded-full p-1 ${
-                      autoGenerate ? 'bg-primary' : 'bg-gray-300'
-                    }`}
+                    className={`flex h-6 w-12 items-center rounded-full p-1 ${autoGenerate ? 'bg-primary' : 'bg-gray-300'
+                      }`}
                   >
                     <div
-                      className={`h-4 w-4 rounded-full bg-white shadow-md transition-transform ${
-                        autoGenerate ? 'translate-x-3' : 'translate-x-0'
-                      }`}
+                      className={`h-4 w-4 rounded-full bg-white shadow-md transition-transform ${autoGenerate ? 'translate-x-3' : 'translate-x-0'
+                        }`}
                     />
                   </button>
                 </div>
@@ -688,7 +685,7 @@ const VoucherManagementPage = () => {
       </Dialog>
       <Dialog
         open={showVoucherInfo}
-        onOpenChange={(open) => {
+        onOpenChange={(open: any) => {
           setShowVoucherInfo(open);
           if (!open) {
             setSelectedVoucher(null);
@@ -774,13 +771,12 @@ const VoucherManagementPage = () => {
                     : 'active';
                 return (
                   <span
-                    className={`rounded-full px-2 py-1 text-xs ${
-                      statusLabel === 'active'
-                        ? 'bg-green-100 text-green-700'
-                        : statusLabel === 'expired'
-                          ? 'bg-red-100 text-red-700'
-                          : 'bg-gray-100 text-gray-700'
-                    }`}
+                    className={`rounded-full px-2 py-1 text-xs ${statusLabel === 'active'
+                      ? 'bg-green-100 text-green-700'
+                      : statusLabel === 'expired'
+                        ? 'bg-red-100 text-red-700'
+                        : 'bg-gray-100 text-gray-700'
+                      }`}
                   >
                     {statusLabel}
                   </span>

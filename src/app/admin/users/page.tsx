@@ -325,7 +325,7 @@ const UserManagementPage = () => {
       {/* View Profile Dialog */}
       <Dialog
         open={!!viewUser}
-        onOpenChange={(o) => !o && setViewUser(null)}
+        onOpenChange={(o: any) => !o && setViewUser(null)}
       >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
@@ -369,7 +369,7 @@ const UserManagementPage = () => {
       {/* Change Role Dialog */}
       <Dialog
         open={!!changeRoleUser}
-        onOpenChange={(o) => !o && setChangeRoleUser(null)}
+        onOpenChange={(o: any) => !o && setChangeRoleUser(null)}
       >
         <DialogContent className='sm:max-w-sm'>
           <DialogHeader>
