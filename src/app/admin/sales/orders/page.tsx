@@ -116,7 +116,7 @@ const OrderPreview = ({
   }, [open, orderId]);
 
   const order = orderDetail?.order;
-  const items = orderDetail?.orderItems ?? orderDetail?.items ?? [];
+  const items = orderDetail?.orderItems ?? [];
 
   return (
     <Dialog
@@ -149,7 +149,7 @@ const OrderPreview = ({
                     }
                     className='text-sm'
                   >
-                    {item.productName ?? item.variantName ?? 'Sản phẩm'} x
+                    {item.productName ?? 'Sản phẩm'} x
                     {item.quantity} - {formatMoney(item.finalPrice)}₫
                   </div>
                 ))
@@ -208,7 +208,7 @@ const AdminOrdersPage = () => {
     if (!nextStatus) return;
 
     try {
-      await updateOrderStatus(order.orderId, nextStatus);
+      await updateOrderStatus(order.orderId, { status: nextStatus });
       toast.success('Đã cập nhật trạng thái đơn hàng');
       await loadOrders();
     } catch {

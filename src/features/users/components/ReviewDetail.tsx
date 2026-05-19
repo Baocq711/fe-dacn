@@ -126,7 +126,9 @@ const ReviewDetail = ({ details, roleId, roles }: ReviewDetailProps) => {
                     {selectedRole.permissionCount ?? '—'} permissions
                   </TableCell>
                   <TableCell>
-                    {new Date(selectedRole.createdAt).toLocaleDateString()}
+                    {selectedRole.createdAt
+                      ? new Date(selectedRole.createdAt).toLocaleDateString()
+                      : '—'}
                   </TableCell>
                 </TableRow>
               </TableBody>

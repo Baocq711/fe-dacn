@@ -10,12 +10,21 @@ export interface PaginationQuery {
   limit?: number;
   order?: 0 | 1;
   search?: string;
-  created_from?: string;
-  created_to?: string;
+  createdFrom?: string;
+  createdTo?: string;
   orderBy?: string;
 }
 
 export interface ListResponse<T> {
   items: T[];
   pagination: PaginationResponse;
+}
+
+export interface BaseTimestamps {
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface SoftDeletable extends BaseTimestamps {
+  deletedAt?: string | null;
 }

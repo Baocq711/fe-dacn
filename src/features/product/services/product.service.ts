@@ -101,6 +101,19 @@ export async function fetchCategoryById(
   }
 }
 
+export async function fetchCategoryBySlug(
+  slug: string,
+): Promise<Category | null> {
+  try {
+    const res = await apiRequest<{ category: Category }>(
+      `/categories/slug/${slug}`,
+    );
+    return res.category;
+  } catch {
+    return null;
+  }
+}
+
 export async function createCategory(payload: {
   name: string;
   slug?: string;

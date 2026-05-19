@@ -46,19 +46,15 @@ import {
   XCircle,
   RefreshCw,
 } from 'lucide-react';
-import {
-  getManagementOrder,
-  getPaymentByOrderId,
-  getShipmentByOrderId,
-} from '@/features/order/services/order.service';
+import { getManagementOrder } from '@/features/order/services/order.service';
+import { getPaymentByOrderId } from '@/features/payment/services/payment.service';
+import { getShipmentByOrderId } from '@/features/shipment/services/shipment.service';
 import { updateOrderStatusAction } from '@/features/order/actions/update-order-status.action';
 import { updateShipmentTrackingAction } from '@/features/order/actions/update-shipment-tracking.action';
 import { markPaymentPaidAction } from '@/features/order/actions/mark-payment-paid.action';
-import type {
-  OrderDetail,
-  Payment,
-  Shipment,
-} from '@/features/order/types/order.types';
+import type { OrderDetail } from '@/features/order/types/order.types';
+import type { Payment } from '@/features/payment/types/payment.types';
+import type { Shipment } from '@/features/shipment/types/shipment.types';
 
 // ─── status config ───────────────────────────────────────────────────────────
 const STATUS_LABELS: Record<string, string> = {
@@ -174,8 +170,8 @@ const AdminOrderDetailsPage = () => {
   }, [orderId]);
 
   const order = orderDetail?.order ?? null;
-  const items = orderDetail?.orderItems ?? orderDetail?.items ?? [];
-  const address = orderDetail?.shipmentAddress ?? null;
+  const items = orderDetail?.orderItems ?? [];
+  const address = order?.shipmentAddress ?? null;
 
   // ── handlers ─────────────────────────────────────────────────────────────
   const handleStatusChange = async () => {
@@ -386,7 +382,7 @@ const AdminOrderDetailsPage = () => {
                             {item.productName ?? '—'}
                           </p>
                           <p className='text-xs text-gray-500'>
-                            {item.variantName ?? item.sku ?? ''}
+                            {item.sku ?? ''}
                           </p>
                         </TableCell>
                         <TableCell className='text-right text-sm'>
@@ -424,8 +420,8 @@ const AdminOrderDetailsPage = () => {
                 <div className='flex justify-between text-gray-600'>
                   <span>Phí vận chuyển</span>
                   <span>
-                    {order.shippingFee != null
-                      ? order.shippingFee.toLocaleString('vi-VN') + ' ₫'
+                    {order.shipmentFee != null
+                      ? order.shipmentFee.toLocaleString('vi-VN') + ' ₫'
                       : '—'}
                   </span>
                 </div>
@@ -642,23 +638,19 @@ const AdminOrderDetailsPage = () => {
                     </span>
                   </div>
                 )}
-                {shipment.estimatedDelivery && (
+                {shipment.shippedAt && (
                   <div className='flex justify-between'>
-                    <span className='font-medium text-gray-800'>
-                      Dự kiến giao
-                    </span>
+                    <span className='font-medium text-gray-800'>Đã giao đi</span>
                     <span>
-                      {new Date(shipment.estimatedDelivery).toLocaleDateString(
-                        'vi-VN',
-                      )}
+                      {new Date(shipment.shippedAt).toLocaleDateString('vi-VN')}
                     </span>
                   </div>
                 )}
-                {shipment.dateDelivered && (
+                {shipment.deliveredAt && (
                   <div className='flex justify-between'>
                     <span className='font-medium text-gray-800'>Ngày giao</span>
                     <span>
-                      {new Date(shipment.dateDelivered).toLocaleDateString(
+                      {new Date(shipment.deliveredAt).toLocaleDateString(
                         'vi-VN',
                       )}
                     </span>

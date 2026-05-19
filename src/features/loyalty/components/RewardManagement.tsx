@@ -167,7 +167,7 @@ function LookupTab() {
                   </TableRow>
                 ) : (
                   history.transactions.map((tx: PointTransaction) => (
-                    <TableRow key={tx.transactionId}>
+                    <TableRow key={tx.pointTransactionId}>
                       <TableCell>
                         <Badge variant={TYPE_VARIANTS[tx.type] ?? 'secondary'}>
                           {TYPE_LABELS[tx.type] ?? tx.type}
@@ -197,7 +197,9 @@ function LookupTab() {
                         {tx.description ?? '—'}
                       </TableCell>
                       <TableCell className='text-sm text-gray-500'>
-                        {new Date(tx.createdAt).toLocaleString('vi-VN')}
+                        {tx.createdAt
+                          ? new Date(tx.createdAt).toLocaleString('vi-VN')
+                          : '—'}
                       </TableCell>
                     </TableRow>
                   ))

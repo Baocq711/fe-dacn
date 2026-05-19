@@ -1,11 +1,15 @@
 import type { PaginationResponse } from '@/features/common/types/api.types';
+import type {
+  ItemType,
+  OrderStatus,
+  OrderType,
+  PaymentMethod,
+  PaymentStatus,
+  RelationType,
+  ShipmentStatus,
+} from '@/features/common/types/enums';
 
-export type PaymentMethod =
-  | 'cod'
-  | 'bank_transfer'
-  | 'credit_card'
-  | 'e_wallet'
-  | 'vnpay';
+export type { OrderStatus, OrderType, PaymentMethod };
 
 export interface ShipmentAddressBody {
   name: string;
@@ -32,52 +36,69 @@ export interface CreateOrderPayload {
 }
 
 export interface OrderItem {
-  orderItemId?: string;
+  orderItemId: string;
+  orderId?: string;
   productId?: string;
   variantId?: string;
   productName?: string;
-  variantName?: string;
   sku?: string;
-  quantity: number;
-  originalPrice?: number;
-  finalPrice?: number;
   images?: string[];
+  originalPrice?: number;
+  appliedDiscount?: number;
+  finalPrice?: number;
+  quantity: number;
+  itemType?: ItemType;
+  linkedItemId?: string | null;
+  createdAt?: string | null;
 }
 
 export interface Order {
   orderId: string;
   userId?: string;
-  status: string;
-  orderType?: string;
-  paymentMethod?: string;
-  paymentStatus?: string;
-  shipmentStatus?: string;
+  status: OrderStatus;
+  orderType?: OrderType;
   totalProductsPrice?: number;
-  shippingFee?: number;
+  shipmentFee?: number;
   voucherDiscount?: number;
   pointDiscount?: number;
   finalAmount?: number;
+  shipmentAddress?: ShipmentAddressBody | null;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  shipmentStatus?: ShipmentStatus;
   note?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
+  reason?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  deletedAt?: string | null;
 }
 
-export interface OrderDetail {
-  order?: Order;
-  orderItems?: OrderItem[];
-  items?: OrderItem[];
-  shipmentAddress?: ShipmentAddressBody;
-  payment?: Payment;
-  shipment?: Shipment;
+export interface OrderRelation {
+  relationId: string;
+  sourceOrderId: string;
+  targetOrderId: string;
+  type: RelationType;
+  createdAt?: string | null;
 }
 
 export interface Payment {
   paymentId: string;
   orderId: string;
-  paymentMethod: string;
-  status: string;
+  paymentMethod: PaymentMethod;
+  status: PaymentStatus;
   amount: number;
   paidAt?: string | null;
+  transactionNo?: number | null;
+  bankCode?: string | null;
+  cardType?: string | null;
+  txnRef?: string | null;
+  vnpayResponseCode?: number | null;
+  vnpayPayDate?: string | null;
+  vnpayTransactionStatus?: number | null;
+  urlExpiresAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  deletedAt?: string | null;
 }
 
 export interface Shipment {
@@ -85,10 +106,20 @@ export interface Shipment {
   orderId: string;
   carrier?: string | null;
   trackingNumber?: string | null;
-  status: string;
-  estimatedDelivery?: string | null;
-  dateShipped?: string | null;
-  dateDelivered?: string | null;
+  status: ShipmentStatus;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  deletedAt?: string | null;
+}
+
+export interface OrderDetail {
+  order: Order | null;
+  orderItems: OrderItem[];
+  relations: OrderRelation[];
+  payment?: Payment | null;
+  shipment?: Shipment | null;
 }
 
 export interface CreateOrderResponse {
@@ -96,7 +127,7 @@ export interface CreateOrderResponse {
 }
 
 export interface GetOrderResponse {
-  orderDetail: OrderDetail;
+  orderDetail: OrderDetail | null;
 }
 
 export interface ListOrdersResponse {
@@ -104,16 +135,74 @@ export interface ListOrdersResponse {
   pagination: PaginationResponse;
 }
 
+export interface GetOrderRelationsResponse {
+  relations: OrderRelation[];
+  pagination: PaginationResponse;
+}
+
+export interface CancelOrderResponse {
+  order: Order | null;
+}
+
+export interface UpdateOrderStatusResponse {
+  order: Order | null;
+}
+
+export interface SoftDeleteOrderResponse {
+  order: Order | null;
+}
+
+export interface RestoreOrderResponse {
+  order: Order | null;
+}
+
 export interface ListOrdersParams {
   page?: number;
   limit?: number;
   order?: 0 | 1;
-  orderBy?: string;
-  status?: string;
-  orderType?: string;
-  paymentMethod?: string;
-  paymentStatus?: string;
-  shipmentStatus?: string;
-  includeDeleted?: boolean;
   search?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  orderBy?: 'createdAt' | 'updatedAt' | 'finalAmount' | 'status';
+  status?: OrderStatus;
+  orderType?: OrderType;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  shipmentStatus?: ShipmentStatus;
+  userId?: string;
+  includeDeleted?: boolean;
+}
+
+export interface CancelOrderPayload {
+  reason?: string;
+}
+
+export interface UpdateOrderStatusPayload {
+  status: OrderStatus;
+  reason?: string;
+}
+
+export interface ExchangeOrderItemPayload {
+  sourceOrderItemId: string;
+  targetVariantId: string;
+  quantity: number;
+}
+
+export interface CreateExchangePayload {
+  reason: string;
+  exchangeOrderItems: ExchangeOrderItemPayload[];
+  shipmentAddress: ShipmentAddressBody;
+  note?: string;
+}
+
+export interface ReturnOrderItemPayload {
+  sourceOrderItemId: string;
+  quantity: number;
+}
+
+export interface CreateReturnPayload {
+  reason: string;
+  returnOrderItems: ReturnOrderItemPayload[];
+  shipmentAddress: ShipmentAddressBody;
+  note?: string;
 }

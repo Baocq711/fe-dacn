@@ -1,8 +1,13 @@
 import { apiRequest } from '@/lib/api/http';
 import type {
-  PointsBalance,
-  PointHistoryResponse,
+  AdjustPointsPayload,
+  EarnPointsPayload,
+  MutatePointsResponse,
   PointHistoryParams,
+  PointHistoryResponse,
+  PointsBalance,
+  RedeemPointsPayload,
+  RefundPointsPayload,
 } from '@/features/loyalty/types/loyalty.types';
 
 export async function getPointsBalance(userId: string): Promise<PointsBalance> {
@@ -15,6 +20,42 @@ export async function getPointHistory(
 ): Promise<PointHistoryResponse> {
   return apiRequest<PointHistoryResponse>(`/loyalty/users/${userId}/history`, {
     query: params,
+  });
+}
+
+export async function earnPoints(
+  payload: EarnPointsPayload,
+): Promise<MutatePointsResponse> {
+  return apiRequest<MutatePointsResponse>('/loyalty/earn', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function redeemPoints(
+  payload: RedeemPointsPayload,
+): Promise<MutatePointsResponse> {
+  return apiRequest<MutatePointsResponse>('/loyalty/redeem', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function refundPoints(
+  payload: RefundPointsPayload,
+): Promise<MutatePointsResponse> {
+  return apiRequest<MutatePointsResponse>('/loyalty/refund', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function adjustPoints(
+  payload: AdjustPointsPayload,
+): Promise<MutatePointsResponse> {
+  return apiRequest<MutatePointsResponse>('/loyalty/management/adjust', {
+    method: 'POST',
+    body: payload,
   });
 }
 

@@ -6,6 +6,29 @@ import type {
   ReviewStats,
 } from '@/features/product/types/review.types';
 
+export interface CreateReviewPayload {
+  orderId: string;
+  rating: number;
+  comment?: string;
+  images?: string[];
+}
+
+export interface ModerateReviewPayload {
+  approved: boolean;
+  reason?: string;
+}
+
+export async function createReview(
+  productId: string,
+  payload: CreateReviewPayload,
+): Promise<Review | null> {
+  const res = await apiRequest<{ review: Review }>(
+    `/products/id/${productId}/reviews`,
+    { method: 'POST', body: payload },
+  );
+  return res.review ?? null;
+}
+
 export async function fetchReviewsByProduct(
   productId: string,
   params: Omit<ReviewListParams, 'productId' | 'userId' | 'isApproved'> = {},
@@ -38,18 +61,18 @@ export async function fetchReviewById(
   }
 }
 
+export async function deleteMyReview(reviewId: string): Promise<void> {
+  await apiRequest<void>(`/reviews/id/${reviewId}/my`, { method: 'DELETE' });
+}
+
 export async function moderateReview(
   reviewId: string,
-  payload: { isApproved: boolean; moderationReason?: string },
+  payload: ModerateReviewPayload,
 ): Promise<Review> {
   const res = await apiRequest<{ review: Review }>(
     `/reviews/id/${reviewId}/moderation`,
-    {
-      method: 'PATCH',
-      body: payload,
-    },
+    { method: 'PATCH', body: payload },
   );
-
   return res.review;
 }
 

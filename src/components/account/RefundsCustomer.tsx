@@ -95,7 +95,7 @@ const RefundsCustomer = () => {
   const fetchReturnOrders = useCallback(async () => {
     setLoadingList(true);
     try {
-      const res = await listMyOrders({ orderType: 'RETURN' });
+      const res = await listMyOrders({ orderType: 'return' });
       setReturnOrders(res.orders ?? []);
     } catch {
       toast.error('Không thể tải danh sách yêu cầu hoàn trả');
@@ -112,7 +112,7 @@ const RefundsCustomer = () => {
   useEffect(() => {
     if (activeTab !== 'create') return;
     setLoadingCompleted(true);
-    listMyOrders({ status: 'COMPLETED' })
+    listMyOrders({ status: 'completed' })
       .then((res) => setCompletedOrders(res.orders ?? []))
       .catch(() => toast.error('Không thể tải danh sách đơn hàng'))
       .finally(() => setLoadingCompleted(false));
@@ -130,7 +130,7 @@ const RefundsCustomer = () => {
       .then((detail) => {
         setOrderDetail(detail);
         const initial: Record<string, number> = {};
-        const items = detail?.orderItems ?? detail?.items ?? [];
+        const items = detail?.orderItems ?? [];
         items.forEach((item) => {
           if (item.variantId) initial[item.variantId] = 0;
         });
@@ -169,7 +169,7 @@ const RefundsCustomer = () => {
       return;
     }
 
-    const shipAddr = orderDetail?.shipmentAddress;
+    const shipAddr = orderDetail?.order?.shipmentAddress;
     if (!shipAddr) {
       toast.error('Không tìm thấy địa chỉ đơn hàng');
       return;
@@ -201,8 +201,7 @@ const RefundsCustomer = () => {
     }
   };
 
-  const orderItems: OrderItem[] =
-    orderDetail?.orderItems ?? orderDetail?.items ?? [];
+  const orderItems: OrderItem[] = orderDetail?.orderItems ?? [];
 
   return (
     <div className='flex flex-col gap-6'>
@@ -392,14 +391,11 @@ const RefundsCustomer = () => {
                         >
                           <div>
                             <p className='font-medium'>
-                              {item.productName ??
-                                item.variantName ??
-                                item.sku ??
-                                '—'}
+                              {item.productName ?? item.sku ?? '—'}
                             </p>
-                            {item.variantName && item.productName && (
+                            {item.sku && item.productName && (
                               <p className='text-xs text-gray-500'>
-                                {item.variantName}
+                                SKU: {item.sku}
                               </p>
                             )}
                           </div>

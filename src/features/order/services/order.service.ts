@@ -1,16 +1,24 @@
 import { apiRequest } from '@/lib/api/http';
 import type {
+  CancelOrderPayload,
+  CancelOrderResponse,
+  CreateExchangePayload,
   CreateOrderPayload,
   CreateOrderResponse,
+  CreateReturnPayload,
+  GetOrderRelationsResponse,
   GetOrderResponse,
   ListOrdersParams,
   ListOrdersResponse,
   Order,
   OrderDetail,
-  Payment,
-  Shipment,
-  ShipmentAddressBody,
+  OrderRelation,
+  RestoreOrderResponse,
+  SoftDeleteOrderResponse,
+  UpdateOrderStatusPayload,
+  UpdateOrderStatusResponse,
 } from '@/features/order/types/order.types';
+import type { PaginationQuery } from '@/features/common/types/api.types';
 
 export async function createOrder(
   payload: CreateOrderPayload,
@@ -19,7 +27,6 @@ export async function createOrder(
     method: 'POST',
     body: payload,
   });
-
   return res.orderDetail ?? null;
 }
 
@@ -48,10 +55,12 @@ export async function getOrder(orderId: string): Promise<OrderDetail | null> {
 
 export async function getManagementOrder(
   orderId: string,
+  params: { includeDeleted?: boolean } = {},
 ): Promise<OrderDetail | null> {
   try {
     const res = await apiRequest<GetOrderResponse>(
       `/orders/management/id/${orderId}`,
+      { query: params },
     );
     return res.orderDetail ?? null;
   } catch {
@@ -59,103 +68,85 @@ export async function getManagementOrder(
   }
 }
 
+export async function getOrderRelations(
+  orderId: string,
+  params: PaginationQuery = {},
+): Promise<GetOrderRelationsResponse> {
+  return apiRequest<GetOrderRelationsResponse>(
+    `/orders/id/${orderId}/relations`,
+    { query: params },
+  );
+}
+
+export async function getManagementOrderRelations(
+  orderId: string,
+  params: PaginationQuery = {},
+): Promise<GetOrderRelationsResponse> {
+  return apiRequest<GetOrderRelationsResponse>(
+    `/orders/management/id/${orderId}/relations`,
+    { query: params },
+  );
+}
+
 export async function cancelOrder(
   orderId: string,
   reason?: string,
-): Promise<Order> {
-  const res = await apiRequest<{ order: Order }>(
+): Promise<Order | null> {
+  const payload: CancelOrderPayload = { reason };
+  const res = await apiRequest<CancelOrderResponse>(
     `/orders/id/${orderId}/cancel`,
-    {
-      method: 'PATCH',
-      body: { reason },
-    },
+    { method: 'PATCH', body: payload },
   );
-  return res.order;
+  return res.order ?? null;
 }
 
 export async function updateOrderStatus(
   orderId: string,
-  status: string,
-): Promise<Order> {
-  const res = await apiRequest<{ order: Order }>(
+  payload: UpdateOrderStatusPayload,
+): Promise<Order | null> {
+  const res = await apiRequest<UpdateOrderStatusResponse>(
     `/orders/management/id/${orderId}/status`,
-    {
-      method: 'PATCH',
-      body: { status },
-    },
+    { method: 'PATCH', body: payload },
   );
-  return res.order;
+  return res.order ?? null;
 }
 
-export async function getPaymentByOrderId(
-  orderId: string,
-): Promise<Payment | null> {
-  try {
-    const res = await apiRequest<{ payment: Payment }>(
-      `/payments/orders/${orderId}`,
-    );
-    return res.payment ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export async function getShipmentByOrderId(
-  orderId: string,
-): Promise<Shipment | null> {
-  try {
-    const res = await apiRequest<{ shipment: Shipment }>(
-      `/shipments/orders/${orderId}`,
-    );
-    return res.shipment ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export async function retryPayment(orderId: string): Promise<Payment | null> {
-  const res = await apiRequest<{ payment: Payment }>(
-    `/payments/orders/${orderId}/retry`,
-    { method: 'POST' },
+export async function softDeleteOrder(orderId: string): Promise<Order | null> {
+  const res = await apiRequest<SoftDeleteOrderResponse>(
+    `/orders/management/id/${orderId}`,
+    { method: 'DELETE' },
   );
-  return res.payment ?? null;
+  return res.order ?? null;
 }
 
-export async function createPaymentUrl(
-  orderId: string,
-): Promise<string | null> {
-  const res = await apiRequest<{ paymentUrl?: string; url?: string }>(
-    `/payments/orders/${orderId}/url`,
-    { method: 'POST' },
+export async function restoreOrder(orderId: string): Promise<Order | null> {
+  const res = await apiRequest<RestoreOrderResponse>(
+    `/orders/management/id/${orderId}/restore`,
+    { method: 'PATCH' },
   );
-  return res.paymentUrl ?? res.url ?? null;
+  return res.order ?? null;
 }
 
-export interface ReturnOrderItemPayload {
-  variantId: string;
-  quantity: number;
+export async function createExchangeOrder(
+  parentOrderId: string,
+  payload: CreateExchangePayload,
+): Promise<OrderDetail | null> {
+  const res = await apiRequest<CreateOrderResponse>(
+    `/orders/id/${parentOrderId}/exchange`,
+    { method: 'POST', body: payload },
+  );
+  return res.orderDetail ?? null;
 }
 
-export interface CreateReturnPayload {
-  reason: string;
-  returnOrderItems: ReturnOrderItemPayload[];
-  shipmentAddress: ShipmentAddressBody;
-  note?: string;
-}
-
-export async function createReturn(
+export async function createReturnOrder(
   parentOrderId: string,
   payload: CreateReturnPayload,
-): Promise<OrderDetail> {
-  const res = await apiRequest<{ orderDetail: OrderDetail }>(
+): Promise<OrderDetail | null> {
+  const res = await apiRequest<CreateOrderResponse>(
     `/orders/id/${parentOrderId}/return`,
     { method: 'POST', body: payload },
   );
-  return res.orderDetail;
+  return res.orderDetail ?? null;
 }
 
-export async function refundPayment(orderId: string): Promise<void> {
-  await apiRequest<unknown>(`/payments/management/orders/${orderId}/refund`, {
-    method: 'POST',
-  });
-}
+export type { OrderRelation };

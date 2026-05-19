@@ -58,11 +58,16 @@ const EditRolePage = () => {
     if (!roleId) return;
     setLoading(true);
     try {
-      const [roleRes, permRes] = await Promise.all([
+      const [roleDetail, permRes] = await Promise.all([
         getRole(roleId, { includePermissions: true }),
         listPermissions({ limit: 200 }),
       ]);
-      const role = roleRes.role;
+      if (!roleDetail?.role) {
+        toast.error('Không tìm thấy vai trò');
+        router.replace('/admin/roles');
+        return;
+      }
+      const role = roleDetail.role;
       setGeneralInfo({
         code: role.code,
         name: role.name,
@@ -70,7 +75,7 @@ const EditRolePage = () => {
         isActive: role.isActive,
       });
       setSelectedPermissionIds(
-        role.permissions?.map((p) => p.permissionId) ?? [],
+        roleDetail.permissions.map((p) => p.permissionId),
       );
       const map: Record<string, string> = {};
       for (const p of permRes.permissions ?? []) {

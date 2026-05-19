@@ -1,4 +1,6 @@
 import { apiRequest } from '@/lib/api/http';
+import { listLowStockVariants } from '@/features/inventory/services/inventory.service';
+import type { LowStockVariant } from '@/features/inventory/types/inventory.types';
 import type {
   ListOrdersResponse,
   Order,
@@ -307,20 +309,7 @@ export async function fetchRevenueReport(days: number): Promise<RevenueReport> {
 
 // ─── Product Statistics ───────────────────────────────────────────────────────
 
-export interface LowStockVariant {
-  variantId: string;
-  productId?: string;
-  sku?: string;
-  name: string;
-  stock: number;
-  lowStockThreshold: number;
-  productName?: string;
-}
-
-export interface LowStockVariantsResponse {
-  variants: LowStockVariant[];
-  pagination: { totalItems: number; totalPages: number; currentPage: number };
-}
+export type { LowStockVariant };
 
 export interface CategoryWithCount extends Category {
   productCount: number;
@@ -340,15 +329,11 @@ export async function fetchLowStockVariants(
   limit = 10,
 ): Promise<{ variants: LowStockVariant[]; total: number }> {
   try {
-    const res = await apiRequest<LowStockVariantsResponse>(
-      '/inventory/management/low-stock-variants',
-      { query: { limit, page: 1 } },
-    );
-    const variants = (res as LowStockVariantsResponse).variants ?? [];
-    const total =
-      (res as LowStockVariantsResponse).pagination?.totalItems ??
-      variants.length;
-    return { variants, total };
+    const res = await listLowStockVariants({ limit, page: 1 });
+    return {
+      variants: res.items ?? [],
+      total: res.pagination?.totalItems ?? res.items?.length ?? 0,
+    };
   } catch {
     return { variants: [], total: 0 };
   }

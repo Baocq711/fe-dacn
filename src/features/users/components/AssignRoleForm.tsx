@@ -80,7 +80,9 @@ const AssignRoleForm = ({
                     </span>
                   </TableCell>
                   <TableCell>
-                    {new Date(role.createdAt).toLocaleDateString()}
+                    {role.createdAt
+                      ? new Date(role.createdAt).toLocaleDateString()
+                      : '—'}
                   </TableCell>
                 </TableRow>
               ))

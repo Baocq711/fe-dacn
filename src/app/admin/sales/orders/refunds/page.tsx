@@ -39,9 +39,9 @@ import {
 import {
   listOrders,
   updateOrderStatus,
-  refundPayment,
   getManagementOrder,
 } from '@/features/order/services/order.service';
+import { refundPayment } from '@/features/payment/services/payment.service';
 import type { Order, OrderDetail } from '@/features/order/types/order.types';
 import { toast } from 'sonner';
 
@@ -295,9 +295,14 @@ const AdminOrdersRefundsPage = () => {
     );
   });
 
-  const handleUpdateStatus = async (orderId: string, status: string) => {
+  const handleUpdateStatus = async (
+    orderId: string,
+    status: string,
+  ) => {
     try {
-      await updateOrderStatus(orderId, status);
+      await updateOrderStatus(orderId, {
+        status: status as Parameters<typeof updateOrderStatus>[1]['status'],
+      });
       toast.success('Status updated');
       await loadOrders();
     } catch {
@@ -307,7 +312,7 @@ const AdminOrdersRefundsPage = () => {
 
   const handleRefund = async (orderId: string) => {
     try {
-      await refundPayment(orderId);
+      await refundPayment(orderId, { reason: 'Admin processed refund' });
       toast.success('Refund processed successfully');
       await loadOrders();
     } catch {

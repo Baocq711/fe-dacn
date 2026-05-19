@@ -1,10 +1,13 @@
 import { apiRequest } from '@/lib/api/http';
 import type {
   AssignRolePayload,
+  AssignUserRoleResponse,
   CreateRolePayload,
+  RoleDetail,
   RoleDetailResponse,
   RoleListParams,
   RoleListResponse,
+  RoleUser,
   RoleUsersResponse,
   SetRolePermissionsPayload,
   UpdateRolePayload,
@@ -20,53 +23,61 @@ export async function listRoles(
 export async function getRole(
   roleId: string,
   params: { includePermissions?: boolean } = {},
-): Promise<RoleDetailResponse> {
-  return apiRequest<RoleDetailResponse>(`/management/roles/id/${roleId}`, {
-    query: params,
-  });
+): Promise<RoleDetail | null> {
+  const res = await apiRequest<RoleDetailResponse>(
+    `/management/roles/id/${roleId}`,
+    { query: params },
+  );
+  return res.roleDetail ?? null;
 }
 
 export async function createRole(
   payload: CreateRolePayload,
-): Promise<RoleDetailResponse> {
-  return apiRequest<RoleDetailResponse>('/management/roles', {
+): Promise<RoleDetail | null> {
+  const res = await apiRequest<RoleDetailResponse>('/management/roles', {
     method: 'POST',
     body: payload,
   });
+  return res.roleDetail ?? null;
 }
 
 export async function updateRole(
   roleId: string,
   payload: UpdateRolePayload,
-): Promise<RoleDetailResponse> {
-  return apiRequest<RoleDetailResponse>(`/management/roles/id/${roleId}`, {
-    method: 'PATCH',
-    body: payload,
-  });
+): Promise<RoleDetail | null> {
+  const res = await apiRequest<RoleDetailResponse>(
+    `/management/roles/id/${roleId}`,
+    { method: 'PATCH', body: payload },
+  );
+  return res.roleDetail ?? null;
 }
 
 export async function deleteRole(roleId: string): Promise<void> {
-  return apiRequest<void>(`/management/roles/id/${roleId}`, {
+  await apiRequest<void>(`/management/roles/id/${roleId}`, {
     method: 'DELETE',
   });
 }
 
-export async function restoreRole(roleId: string): Promise<RoleDetailResponse> {
-  return apiRequest<RoleDetailResponse>(
+export async function restoreRole(
+  roleId: string,
+): Promise<RoleDetail | null> {
+  const res = await apiRequest<RoleDetailResponse>(
     `/management/roles/id/${roleId}/restore`,
     { method: 'PATCH' },
   );
+  return res.roleDetail ?? null;
 }
 
 export async function setRolePermissions(
   roleId: string,
   permissionIds: string[],
-): Promise<RoleDetailResponse> {
+): Promise<RoleDetail | null> {
   const payload: SetRolePermissionsPayload = { permissionIds };
-  return apiRequest<RoleDetailResponse>(
+  const res = await apiRequest<RoleDetailResponse>(
     `/management/roles/id/${roleId}/permissions`,
     { method: 'PUT', body: payload },
   );
+  return res.roleDetail ?? null;
 }
 
 export async function listUsersByRole(
@@ -81,10 +92,11 @@ export async function listUsersByRole(
 export async function assignRoleToUser(
   userId: string,
   roleId: string,
-): Promise<unknown> {
+): Promise<RoleUser | null> {
   const payload: AssignRolePayload = { roleId };
-  return apiRequest<unknown>(`/management/users/id/${userId}/role`, {
-    method: 'PATCH',
-    body: payload,
-  });
+  const res = await apiRequest<AssignUserRoleResponse>(
+    `/management/users/id/${userId}/role`,
+    { method: 'PATCH', body: payload },
+  );
+  return res.user ?? null;
 }

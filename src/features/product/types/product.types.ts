@@ -4,10 +4,12 @@ export interface Category {
   categoryId: string;
   name: string;
   slug: string;
+  path?: string;
+  level?: number;
   parentId?: string | null;
   isActive?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
 export interface Tag {

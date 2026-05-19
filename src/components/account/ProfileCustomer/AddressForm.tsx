@@ -144,7 +144,7 @@ const AddressForm = ({
         formData.append('addressId', defaultValues.addressId);
       }
 
-      formData.append('label', data.label);
+      if (data.label) formData.append('label', data.label);
       formData.append('name', data.name);
       formData.append('phone', data.phone);
       formData.append('provinceCode', data.provinceCode);

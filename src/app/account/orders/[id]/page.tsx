@@ -18,17 +18,12 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import ProgressBar from '@/components/order/ProgressBar';
-import {
-  cancelOrder,
-  getOrder,
-  getPaymentByOrderId,
-  getShipmentByOrderId,
-} from '@/features/order/services/order.service';
-import type {
-  OrderDetail,
-  Payment,
-  Shipment,
-} from '@/features/order/types/order.types';
+import { cancelOrder, getOrder } from '@/features/order/services/order.service';
+import { getPaymentByOrderId } from '@/features/payment/services/payment.service';
+import { getShipmentByOrderId } from '@/features/shipment/services/shipment.service';
+import type { OrderDetail } from '@/features/order/types/order.types';
+import type { Payment } from '@/features/payment/types/payment.types';
+import type { Shipment } from '@/features/shipment/types/shipment.types';
 
 const ORDER_STEPS = [
   { key: 'ordered', title: 'Đã đặt' },
@@ -96,10 +91,10 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
 
   const order = orderDetail?.order ?? null;
   const items = useMemo(
-    () => orderDetail?.orderItems ?? orderDetail?.items ?? [],
-    [orderDetail?.items, orderDetail?.orderItems],
+    () => orderDetail?.orderItems ?? [],
+    [orderDetail?.orderItems],
   );
-  const shipmentAddress = orderDetail?.shipmentAddress;
+  const shipmentAddress = order?.shipmentAddress;
 
   const handleCancelOrder = async () => {
     if (!order?.orderId) return;
@@ -236,7 +231,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
             >
               <Image
                 src={item.images?.[0] || '/placeholder-product.png'}
-                alt={item.productName ?? item.variantName ?? 'Sản phẩm'}
+                alt={item.productName ?? 'Sản phẩm'}
                 width={64}
                 height={64}
                 className='h-16 w-16 rounded-md object-cover'
@@ -266,7 +261,7 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
           </div>
           <div className='flex justify-between'>
             <span className='text-gray-500'>Phí vận chuyển:</span>
-            <span>{formatMoney(order.shippingFee)}₫</span>
+            <span>{formatMoney(order.shipmentFee)}₫</span>
           </div>
           {(order.voucherDiscount ?? 0) > 0 && (
             <div className='flex justify-between'>

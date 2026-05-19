@@ -94,7 +94,9 @@ const VoucherManagementPage = () => {
         promo.name.toLowerCase().includes(filters.query.toLowerCase());
       if (!filters.status) return matchesQuery;
       const now = new Date();
-      const end = new Date(promo.endDate);
+      const end = promo.endDate
+        ? new Date(promo.endDate)
+        : new Date(now.getTime() + 86400000);
       if (filters.status === 'active')
         return matchesQuery && promo.isActive === true && end > now;
       if (filters.status === 'inactive')
@@ -202,24 +204,32 @@ const VoucherManagementPage = () => {
   };
 
   const handleSaveVoucher = async () => {
-    const payload: Partial<Promotion> = {
-      name: name || (autoGenerate ? generatedCode : code),
-      couponCode: autoGenerate ? generatedCode : code,
-      description,
-      discountType: type === 'fixed' ? 'fixed_amount' : type,
-      discountValue: amount,
-      minOrderAmount: minOrder,
-      startDate: validFrom,
-      endDate: validTo,
-      isActive: status === 'active',
-      targetType: 'order',
-    };
+    const discountType: 'percentage' | 'fixed_amount' =
+      type === 'fixed' ? 'fixed_amount' : 'percentage';
     try {
       if (selectedVoucher) {
-        await updatePromotion(selectedVoucher, payload);
+        await updatePromotion(selectedVoucher, {
+          name: name || (autoGenerate ? generatedCode : code),
+          description: description || undefined,
+          discountValue: amount,
+          minOrderAmount: minOrder,
+          startDate: validFrom,
+          endDate: validTo,
+          isActive: status === 'active',
+        });
         toast.success('Voucher updated');
       } else {
-        await createPromotion(payload);
+        await createPromotion({
+          name: name || (autoGenerate ? generatedCode : code),
+          couponCode: autoGenerate ? generatedCode : code,
+          description: description || undefined,
+          discountType,
+          discountValue: amount,
+          targetType: 'order',
+          minOrderAmount: minOrder,
+          startDate: validFrom,
+          endDate: validTo,
+        });
         toast.success('Voucher created');
       }
       setIsAddEditDialogOpen(false);
@@ -430,7 +440,9 @@ const VoucherManagementPage = () => {
                 <TableCell>
                   {(() => {
                     const now = new Date();
-                    const end = new Date(voucher.endDate);
+                    const end = voucher.endDate
+                      ? new Date(voucher.endDate)
+                      : new Date(now.getTime() + 86400000);
                     const statusLabel = !voucher.isActive
                       ? 'inactive'
                       : end < now
@@ -763,7 +775,9 @@ const VoucherManagementPage = () => {
               {(() => {
                 if (!selectedVoucherObj) return null;
                 const now = new Date();
-                const end = new Date(selectedVoucherObj.endDate);
+                const end = selectedVoucherObj.endDate
+                  ? new Date(selectedVoucherObj.endDate)
+                  : new Date(now.getTime() + 86400000);
                 const statusLabel = !selectedVoucherObj.isActive
                   ? 'inactive'
                   : end < now

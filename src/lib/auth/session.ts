@@ -11,12 +11,17 @@ export const AUTH_COOKIE_NAMES = {
 export const AUTH_ENDPOINTS = {
   signIn: '/api/v1/auth/sign-in',
   signUp: '/api/v1/auth/sign-up',
+  signUpOtp: '/api/v1/auth/sign-up/otp',
   signOut: '/api/v1/auth/sign-out',
   refresh: '/api/v1/auth/refresh-token',
+  changePassword: '/api/v1/auth/change-password',
+  googleStart: '/api/v1/auth/google',
+  googleCallback: '/api/v1/auth/google/callback',
 } as const;
 
 export const USER_ENDPOINTS = {
   me: '/api/v1/users/me',
+  myPermissions: '/api/v1/users/me/permissions',
 } as const;
 
 export interface SessionTokens {

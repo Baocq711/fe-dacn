@@ -17,11 +17,10 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import ProgressBar from '@/components/order/ProgressBar';
-import {
-  getOrder,
-  getShipmentByOrderId,
-} from '@/features/order/services/order.service';
-import type { OrderDetail, Shipment } from '@/features/order/types/order.types';
+import { getOrder } from '@/features/order/services/order.service';
+import { getShipmentByOrderId } from '@/features/shipment/services/shipment.service';
+import type { OrderDetail } from '@/features/order/types/order.types';
+import type { Shipment } from '@/features/shipment/types/shipment.types';
 
 const FAQS = [
   {
@@ -138,24 +137,24 @@ const OrderTrackingContent = () => {
       {
         key: 'shipped',
         title: 'Đã bàn giao',
-        date: formatDateTime(shipment?.dateShipped),
+        date: formatDateTime(shipment?.shippedAt),
       },
       {
         key: 'out_for_delivery',
         title: 'Đang giao',
-        date: formatDateTime(shipment?.estimatedDelivery),
+        date: formatDateTime(undefined),
       },
       {
         key: 'delivered',
         title: 'Hoàn thành',
-        date: formatDateTime(shipment?.dateDelivered),
+        date: formatDateTime(shipment?.deliveredAt),
       },
     ],
     [
       order?.createdAt,
-      shipment?.dateDelivered,
-      shipment?.dateShipped,
-      shipment?.estimatedDelivery,
+      shipment?.deliveredAt,
+      shipment?.shippedAt,
+      undefined,
     ],
   );
 
@@ -330,7 +329,7 @@ const OrderTrackingContent = () => {
                     <div className='mt-2 space-y-2 text-sm text-gray-700'>
                       <p className='flex items-center gap-2'>
                         <CalendarDays className='h-4 w-4 text-[#ff786cff]' />
-                        {formatDate(shipment?.estimatedDelivery)}
+                        {formatDate(undefined)}
                       </p>
                       <p className='flex items-center gap-2'>
                         <Clock3 className='h-4 w-4 text-[#ff786cff]' />

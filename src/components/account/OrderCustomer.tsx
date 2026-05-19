@@ -33,51 +33,51 @@ import { listMyOrders } from '@/features/order/services/order.service';
 import type { Order } from '@/features/order/types/order.types';
 import type { PaginationResponse } from '@/features/common/types/api.types';
 
-type OrderStatus =
-  | 'ALL'
-  | 'PENDING'
-  | 'CONFIRMED'
-  | 'PACKING'
-  | 'HANDED_TO_CARRIER'
-  | 'SHIPPING'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'RETURNED'
-  | 'REFUNDED';
+type OrderTabValue =
+  | 'all'
+  | 'pending'
+  | 'confirmed'
+  | 'packing'
+  | 'handed_to_carrier'
+  | 'delivering'
+  | 'completed'
+  | 'cancelled'
+  | 'returned'
+  | 'refunded';
 
-const STATUS_TABS: { label: string; value: OrderStatus }[] = [
-  { label: 'Tất cả', value: 'ALL' },
-  { label: 'Chờ xác nhận', value: 'PENDING' },
-  { label: 'Đã xác nhận', value: 'CONFIRMED' },
-  { label: 'Đang đóng gói', value: 'PACKING' },
-  { label: 'Đang giao', value: 'SHIPPING' },
-  { label: 'Hoàn thành', value: 'COMPLETED' },
-  { label: 'Đã hủy', value: 'CANCELLED' },
-  { label: 'Đã hoàn trả', value: 'RETURNED' },
+const STATUS_TABS: { label: string; value: OrderTabValue }[] = [
+  { label: 'Tất cả', value: 'all' },
+  { label: 'Chờ xác nhận', value: 'pending' },
+  { label: 'Đã xác nhận', value: 'confirmed' },
+  { label: 'Đang đóng gói', value: 'packing' },
+  { label: 'Đang giao', value: 'delivering' },
+  { label: 'Hoàn thành', value: 'completed' },
+  { label: 'Đã hủy', value: 'cancelled' },
+  { label: 'Đã hoàn trả', value: 'returned' },
 ];
 
 const STATUS_LABELS: Record<string, string> = {
-  PENDING: 'Chờ xác nhận',
-  CONFIRMED: 'Đã xác nhận',
-  PACKING: 'Đóng gói',
-  HANDED_TO_CARRIER: 'Đã bàn giao',
-  SHIPPING: 'Đang giao',
-  COMPLETED: 'Hoàn thành',
-  CANCELLED: 'Đã hủy',
-  RETURNED: 'Đã hoàn trả',
-  REFUNDED: 'Đã hoàn tiền',
+  pending: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  packing: 'Đóng gói',
+  handed_to_carrier: 'Đã bàn giao',
+  delivering: 'Đang giao',
+  completed: 'Hoàn thành',
+  cancelled: 'Đã hủy',
+  returned: 'Đã hoàn trả',
+  refunded: 'Đã hoàn tiền',
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  CONFIRMED: 'bg-blue-100 text-blue-800',
-  PACKING: 'bg-indigo-100 text-indigo-800',
-  HANDED_TO_CARRIER: 'bg-purple-100 text-purple-800',
-  SHIPPING: 'bg-cyan-100 text-cyan-800',
-  COMPLETED: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
-  RETURNED: 'bg-orange-100 text-orange-800',
-  REFUNDED: 'bg-gray-100 text-gray-800',
+  pending: 'bg-yellow-100 text-yellow-800',
+  confirmed: 'bg-blue-100 text-blue-800',
+  packing: 'bg-indigo-100 text-indigo-800',
+  handed_to_carrier: 'bg-purple-100 text-purple-800',
+  delivering: 'bg-cyan-100 text-cyan-800',
+  completed: 'bg-green-100 text-green-800',
+  cancelled: 'bg-red-100 text-red-800',
+  returned: 'bg-orange-100 text-orange-800',
+  refunded: 'bg-gray-100 text-gray-800',
 };
 
 const LIMIT = 20;
@@ -88,18 +88,18 @@ const OrderCustomer = () => {
   const searchParams = useSearchParams();
 
   const pageParam = Number(searchParams.get('page') ?? '1');
-  const statusParam = (searchParams.get('status') ?? 'ALL') as OrderStatus;
+  const statusParam = (searchParams.get('status') ?? 'all') as OrderTabValue;
 
-  const [activeTab, setActiveTab] = useState<OrderStatus>(statusParam);
+  const [activeTab, setActiveTab] = useState<OrderTabValue>(statusParam);
   const [page, setPage] = useState(pageParam);
   const [orders, setOrders] = useState<Order[]>([]);
   const [pagination, setPagination] = useState<PaginationResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   const updateUrl = useCallback(
-    (nextStatus: OrderStatus, nextPage: number) => {
+    (nextStatus: OrderTabValue, nextPage: number) => {
       const params = new URLSearchParams();
-      if (nextStatus !== 'ALL') params.set('status', nextStatus);
+      if (nextStatus !== 'all') params.set('status', nextStatus);
       if (nextPage > 1) params.set('page', String(nextPage));
       const qs = params.toString();
       router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
@@ -107,15 +107,16 @@ const OrderCustomer = () => {
     [router, pathname],
   );
 
-  const fetchOrders = useCallback(async (status: OrderStatus, pg: number) => {
+  const fetchOrders = useCallback(async (status: OrderTabValue, pg: number) => {
     setLoading(true);
     try {
-      const params = {
+      const res = await listMyOrders({
         page: pg,
         limit: LIMIT,
-        ...(status !== 'ALL' ? { status } : {}),
-      };
-      const res = await listMyOrders(params);
+        ...(status !== 'all'
+          ? { status: status as Exclude<OrderTabValue, 'all'> }
+          : {}),
+      });
       setOrders(res.orders ?? []);
       setPagination(res.pagination ?? null);
     } catch {
@@ -136,7 +137,7 @@ const OrderCustomer = () => {
     fetchOrders(activeTab, page);
   }, [activeTab, page, fetchOrders]);
 
-  const handleTabChange = (tab: OrderStatus) => {
+  const handleTabChange = (tab: OrderTabValue) => {
     setActiveTab(tab);
     setPage(1);
     updateUrl(tab, 1);
@@ -346,7 +347,7 @@ const OrderActions = ({ order }: { order: Order }) => {
             Theo dõi đơn hàng
           </Link>
         </DropdownMenuItem>
-        {order.status === 'COMPLETED' && (
+        {order.status === 'completed' && (
           <DropdownMenuItem
             onClick={() =>
               router.push(`/account/refunds?orderId=${order.orderId}`)

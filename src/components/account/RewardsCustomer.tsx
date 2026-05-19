@@ -147,9 +147,11 @@ export default function RewardsCustomer({ userId }: RewardsCustomerProps) {
             </TableHeader>
             <TableBody>
               {filtered.map((tx) => (
-                <TableRow key={tx.transactionId}>
+                <TableRow key={tx.pointTransactionId}>
                   <TableCell className='text-sm whitespace-nowrap text-gray-600'>
-                    {new Date(tx.createdAt).toLocaleDateString('vi-VN')}
+                    {tx.createdAt
+                      ? new Date(tx.createdAt).toLocaleDateString('vi-VN')
+                      : '—'}
                   </TableCell>
                   <TableCell>
                     <span

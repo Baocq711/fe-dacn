@@ -109,7 +109,7 @@ const ProductReviewPage = () => {
     note?: string,
   ) => {
     try {
-      await moderateReview(reviewId, { isApproved, moderationReason: note });
+      await moderateReview(reviewId, { approved: isApproved, reason: note });
       toast.success(isApproved ? 'Review approved' : 'Review rejected');
       setOpenReview(false);
       setSelectedReviewId(null);
@@ -132,7 +132,9 @@ const ProductReviewPage = () => {
   const handleBulkModerate = async (isApproved: boolean) => {
     try {
       await Promise.all(
-        selectedIds.map((id) => moderateReview(id, { isApproved })),
+        selectedIds.map((id) =>
+          moderateReview(id, { approved: isApproved }),
+        ),
       );
       toast.success(
         isApproved ? 'Selected reviews approved' : 'Selected reviews rejected',

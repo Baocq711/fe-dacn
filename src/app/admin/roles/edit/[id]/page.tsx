@@ -48,17 +48,18 @@ export default function EditRolePage() {
   useEffect(() => {
     if (!roleId) return;
     getRole(roleId, { includePermissions: true })
-      .then((res) => {
-        const role = res.role;
+      .then((roleDetail) => {
+        if (!roleDetail?.role) return;
+        const role = roleDetail.role;
         setGeneralInfo({
           code: role.code,
           name: role.name,
           description: role.description ?? '',
           isActive: role.isActive,
         });
-        if (role.permissions) {
-          setSelectedPermissionIds(role.permissions.map((p) => p.permissionId));
-        }
+        setSelectedPermissionIds(
+          roleDetail.permissions.map((p) => p.permissionId),
+        );
       })
       .catch((err) =>
         toast.error(err instanceof Error ? err.message : 'Failed to load role'),

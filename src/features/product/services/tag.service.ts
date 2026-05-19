@@ -92,3 +92,41 @@ export async function updateTag(
 export async function deleteTag(tagId: string): Promise<void> {
   return apiRequest<void>(`/tags/id/${tagId}`, { method: 'DELETE' });
 }
+
+export async function getTagBySlug(slug: string): Promise<Tag | null> {
+  try {
+    const res = await apiRequest<TagDetailResponse>(`/tags/slug/${slug}`);
+    return res.tag ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function listTagsByProductId(productId: string): Promise<Tag[]> {
+  try {
+    const res = await apiRequest<{ tags: Tag[] }>(
+      `/products/id/${productId}/tags`,
+    );
+    return res.tags ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function addProductTag(
+  productId: string,
+  tagId: string,
+): Promise<void> {
+  await apiRequest<void>(`/products/id/${productId}/tags/id/${tagId}`, {
+    method: 'PUT',
+  });
+}
+
+export async function removeProductTag(
+  productId: string,
+  tagId: string,
+): Promise<void> {
+  await apiRequest<void>(`/products/id/${productId}/tags/id/${tagId}`, {
+    method: 'DELETE',
+  });
+}

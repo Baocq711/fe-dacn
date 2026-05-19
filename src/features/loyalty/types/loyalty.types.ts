@@ -4,10 +4,10 @@ export interface PointsBalance {
   points: number;
 }
 
-export type PointTransactionType = 'earn' | 'redeem' | 'refund' | 'adjust';
+export type PointTransactionType = string;
 
 export interface PointTransaction {
-  transactionId: string;
+  pointTransactionId: string;
   userId: string;
   type: PointTransactionType;
   points: number;
@@ -15,7 +15,7 @@ export interface PointTransaction {
   referenceType?: string | null;
   referenceId?: string | null;
   description?: string | null;
-  createdAt: string;
+  createdAt?: string | null;
 }
 
 export interface PointHistoryResponse {
@@ -29,6 +29,32 @@ export interface PointHistoryResponse {
 export interface PointHistoryParams {
   page?: number;
   perPage?: number;
+}
+
+export interface EarnPointsPayload {
+  userId: string;
+  points: number;
+  referenceType?: string;
+  referenceId?: string;
+  description?: string;
+}
+
+export interface RedeemPointsPayload extends EarnPointsPayload {}
+
+export interface RefundPointsPayload {
+  userId: string;
+  referenceType: string;
+  referenceId: string;
+}
+
+export interface AdjustPointsPayload {
+  userId: string;
+  points: number;
+  description?: string;
+}
+
+export interface MutatePointsResponse {
+  balanceAfter: number;
 }
 
 export type { PaginationResponse };

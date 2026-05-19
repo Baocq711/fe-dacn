@@ -2,36 +2,45 @@ import type { PaginationResponse } from '@/features/common/types/api.types';
 
 export interface Permission {
   permissionId: string;
+  code: string;
   resource: string;
   action: string;
-  code: string;
   name: string;
-  description?: string;
+  description?: string | null;
+  isSystem?: boolean;
   isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  deletedAt?: string | null;
 }
 
 export interface Role {
   roleId: string;
   code: string;
   name: string;
-  description?: string;
+  description?: string | null;
+  isSystem?: boolean;
   isActive: boolean;
   permissionCount?: number;
-  permissions?: Permission[];
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  deletedAt?: string | null;
+}
+
+export interface RoleDetail {
+  role: Role | null;
+  permissions: Permission[];
 }
 
 export interface RoleUser {
   userId: string;
-  name: string;
   email: string;
-  avatarUrl?: string;
-  assignedAt?: string;
+  name?: string | null;
+  avatar?: string | null;
+  roleId: string;
+  roleCode: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
 export interface RoleListResponse {
@@ -40,12 +49,16 @@ export interface RoleListResponse {
 }
 
 export interface RoleDetailResponse {
-  role: Role;
+  roleDetail: RoleDetail | null;
 }
 
 export interface RoleUsersResponse {
   users: RoleUser[];
   pagination: PaginationResponse;
+}
+
+export interface AssignUserRoleResponse {
+  user: RoleUser | null;
 }
 
 export interface PermissionListResponse {
@@ -54,14 +67,14 @@ export interface PermissionListResponse {
 }
 
 export interface PermissionDetailResponse {
-  permission: Permission;
+  permission: Permission | null;
 }
 
 export interface CreateRolePayload {
   code: string;
   name: string;
   description?: string;
-  isActive: boolean;
+  isActive?: boolean;
   permissionIds?: string[];
 }
 
@@ -84,7 +97,7 @@ export interface CreatePermissionPayload {
   action: string;
   name: string;
   description?: string;
-  isActive: boolean;
+  isActive?: boolean;
 }
 
 export interface UpdatePermissionPayload {
@@ -96,7 +109,10 @@ export interface UpdatePermissionPayload {
 export interface RoleListParams {
   page?: number;
   limit?: number;
+  order?: 0 | 1;
   search?: string;
+  createdFrom?: string;
+  createdTo?: string;
   code?: string;
   isActive?: boolean;
   includePermissionCount?: boolean;
@@ -105,7 +121,10 @@ export interface RoleListParams {
 export interface PermissionListParams {
   page?: number;
   limit?: number;
+  order?: 0 | 1;
   search?: string;
+  createdFrom?: string;
+  createdTo?: string;
   resource?: string;
   action?: string;
   code?: string;

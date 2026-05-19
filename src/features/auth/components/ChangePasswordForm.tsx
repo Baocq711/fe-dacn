@@ -6,6 +6,7 @@ import { Eye, EyeOff, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import StrengthLevel from '@/components/ui/strength-level';
+import { changePasswordAction } from '@/features/auth/actions/change-password.action';
 
 interface ChangePasswordFormProps {
   onSuccess?: (newPassword?: string) => void;
@@ -22,7 +23,7 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
   const [success, setSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
@@ -44,12 +45,25 @@ const ChangePasswordForm = ({ onSuccess }: ChangePasswordFormProps) => {
 
     setIsSubmitting(true);
 
-    // Mock: gia lap doi mat khau
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSuccess('Mật khẩu đã được thay đổi thành công.');
-      onSuccess?.(newPassword);
-    }, 500);
+    const formData = new FormData();
+    formData.append('currentPassword', currentPassword);
+    formData.append('newPassword', newPassword);
+    formData.append('confirmPassword', confirmPassword);
+
+    const result = await changePasswordAction(
+      { ok: true, statusCode: 200, message: '', eventId: 0 },
+      formData,
+    );
+
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setError(result.message ?? 'Đổi mật khẩu thất bại.');
+      return;
+    }
+
+    setSuccess(result.message ?? 'Mật khẩu đã được thay đổi thành công.');
+    onSuccess?.(newPassword);
   };
 
   return (

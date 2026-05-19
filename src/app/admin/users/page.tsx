@@ -239,14 +239,14 @@ const UserManagementPage = () => {
                     <TableCell>
                       <div className='flex items-center gap-2'>
                         <Image
-                          src={user.avatarUrl || 'https://placehold.co/32x32'}
-                          alt={user.name}
+                          src={user.avatar || 'https://placehold.co/32x32'}
+                          alt={user.name ?? user.email}
                           width={32}
                           height={32}
                           className='h-8 w-8 rounded-full object-cover'
                           unoptimized
                         />
-                        <span>{user.name}</span>
+                        <span>{user.name ?? user.email}</span>
                       </div>
                     </TableCell>
                     <TableCell>{user.email}</TableCell>
@@ -335,15 +335,17 @@ const UserManagementPage = () => {
             <div className='flex flex-col gap-4 p-2'>
               <div className='flex items-center gap-4'>
                 <Image
-                  src={viewUser.avatarUrl || 'https://placehold.co/64x64'}
-                  alt={viewUser.name}
+                  src={viewUser.avatar || 'https://placehold.co/64x64'}
+                  alt={viewUser.name ?? viewUser.email}
                   width={64}
                   height={64}
                   className='h-16 w-16 rounded-full object-cover'
                   unoptimized
                 />
                 <div>
-                  <p className='text-lg font-bold'>{viewUser.name}</p>
+                  <p className='text-lg font-bold'>
+                    {viewUser.name ?? viewUser.email}
+                  </p>
                   <p className='text-sm text-gray-500'>{viewUser.email}</p>
                 </div>
               </div>
@@ -352,11 +354,11 @@ const UserManagementPage = () => {
                   <span className='text-gray-500'>Role</span>
                   <p className='font-medium'>{selectedRole?.name ?? '—'}</p>
                 </div>
-                {viewUser.assignedAt && (
+                {viewUser.createdAt && (
                   <div>
-                    <span className='text-gray-500'>Assigned at</span>
+                    <span className='text-gray-500'>Joined at</span>
                     <p className='font-medium'>
-                      {new Date(viewUser.assignedAt).toLocaleDateString()}
+                      {new Date(viewUser.createdAt).toLocaleDateString()}
                     </p>
                   </div>
                 )}

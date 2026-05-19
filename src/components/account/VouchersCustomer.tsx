@@ -21,7 +21,8 @@ const STATUS_TABS: { label: string; value: TabValue }[] = [
   { label: 'Đã hết hạn', value: 'expired' },
 ];
 
-function isExpired(endDate: string): boolean {
+function isExpired(endDate?: string | null): boolean {
+  if (!endDate) return false;
   return new Date(endDate) < new Date();
 }
 
@@ -138,7 +139,10 @@ const VouchersCustomer = () => {
                       <p className='text-gray-500'>{promo.description}</p>
                     )}
                     <p className='text-xs text-gray-400'>
-                      HSD: {new Date(promo.endDate).toLocaleDateString('vi-VN')}
+                      HSD:{' '}
+                      {promo.endDate
+                        ? new Date(promo.endDate).toLocaleDateString('vi-VN')
+                        : '—'}
                     </p>
                   </CardContent>
                   {promo.couponCode && (

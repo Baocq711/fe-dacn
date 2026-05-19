@@ -1,23 +1,26 @@
 import { apiRequest } from '@/lib/api/http';
+import type { Gender } from '@/features/common/types/enums';
 
 export interface UserProfile {
-  id: string;
-  name: string;
+  userId: string;
   email: string;
-  phone?: string;
-  dateOfBirth?: string;
-  gender?: string;
-  avatarUrl?: string;
-  role?: {
-    id: string;
-    name: string;
-    code: string;
-  };
-  createdAt?: string;
-  updatedAt?: string;
+  name?: string | null;
+  phone?: string | null;
+  avatar?: string | null;
+  dateOfBirth?: string | null;
+  gender?: Gender | null;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  roleId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
-export interface UserProfileResponse {
+export interface GetMeResponse {
+  user: UserProfile;
+}
+
+export interface UpdateMeResponse {
   user: UserProfile;
 }
 
@@ -25,7 +28,7 @@ export interface UpdateProfilePayload {
   name?: string;
   phone?: string;
   dateOfBirth?: string;
-  gender?: string;
+  gender?: Gender;
 }
 
 export interface UploadAvatarResponse {
@@ -34,17 +37,21 @@ export interface UploadAvatarResponse {
 
 export async function getMyProfile(): Promise<UserProfile | null> {
   try {
-    const res = await apiRequest<UserProfileResponse>('/users/me');
+    const res = await apiRequest<GetMeResponse>('/users/me');
     return res.user ?? null;
   } catch {
     return null;
   }
 }
 
+export async function getMyPermissions(): Promise<void> {
+  await apiRequest<unknown>('/users/me/permissions');
+}
+
 export async function updateMyProfile(
   payload: UpdateProfilePayload,
 ): Promise<UserProfile | null> {
-  const res = await apiRequest<UserProfileResponse>('/users/me', {
+  const res = await apiRequest<UpdateMeResponse>('/users/me', {
     method: 'PATCH',
     body: payload,
   });

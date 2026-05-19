@@ -50,7 +50,7 @@ const AccountPage = () => {
           setPhone(data.phone ?? '');
           setDateOfBirth(data.dateOfBirth ?? '');
           setGender(data.gender ?? '');
-          setAvatarPreview(data.avatarUrl || 'https://placehold.co/96x96');
+          setAvatarPreview(data.avatar || 'https://placehold.co/96x96');
         }
       })
       .catch((err) =>
@@ -86,7 +86,7 @@ const AccountPage = () => {
     setPhone(profile.phone ?? '');
     setDateOfBirth(profile.dateOfBirth ?? '');
     setGender(profile.gender ?? '');
-    setAvatarPreview(profile.avatarUrl || 'https://placehold.co/96x96');
+    setAvatarPreview(profile.avatar || 'https://placehold.co/96x96');
     setAvatarFile(null);
   };
 
@@ -104,7 +104,13 @@ const AccountPage = () => {
         name: name.trim() || undefined,
         phone: phone.trim() || undefined,
         dateOfBirth: dateOfBirth || undefined,
-        gender: gender || undefined,
+        gender:
+          gender === 'male' ||
+          gender === 'female' ||
+          gender === 'other' ||
+          gender === 'unspecified'
+            ? gender
+            : undefined,
       });
       if (updated) {
         setProfile(updated);
@@ -211,7 +217,7 @@ const AccountPage = () => {
         <div>
           <Label className='text-md mb-2 block text-gray-700'>Vai trò</Label>
           <Input
-            value={profile?.role?.name ?? '—'}
+            value={profile?.roleId ?? '—'}
             readOnly
             className='bg-gray-50'
           />

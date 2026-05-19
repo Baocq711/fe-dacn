@@ -169,13 +169,7 @@ const SignInForm = () => {
         </Button>
       </form>
 
-      <div className='mt-4 flex items-center justify-between text-sm'>
-        <Link
-          href='/forgot-password'
-          className='text-primary hover:underline'
-        >
-          Quên mật khẩu?
-        </Link>
+      <div className='mt-4 flex items-center justify-end text-sm'>
         <div className='text-gray-600'>
           Chưa có tài khoản?{' '}
           <Link
