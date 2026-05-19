@@ -17,7 +17,7 @@ const ProfileCustomer = ({ user, addresses }: ProfileCustomerProps) => {
     <div className='ml-4 flex flex-col gap-6 lg:flex-row'>
       <div className='order-2 h-full w-full rounded-lg bg-white p-6 shadow-md lg:order-1 lg:w-3/4'>
         <ProfileInfoSection user={user} />
-        <ContactPreferencesSection />
+        {/* <ContactPreferencesSection /> */}
         <AddressBookSection addresses={addresses} />
         <FavoritesSection />
       </div>

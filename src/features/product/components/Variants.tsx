@@ -72,16 +72,65 @@ interface VariantsManagementProps {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Seed attribute groups from existing variant data (session-only, not persisted to backend) */
-function deriveAttributeGroups(variants: Variant[]): AttributeGroup[] {
+function addAttributeValue(
+  groupMap: Record<string, Set<string>>,
+  name: string,
+  value?: string,
+) {
+  const trimmedName = name.trim();
+  const trimmedValue = value?.trim();
+  if (!trimmedName) return;
+
+  if (!groupMap[trimmedName]) groupMap[trimmedName] = new Set();
+  if (trimmedValue) groupMap[trimmedName].add(trimmedValue);
+}
+
+function addProductAttribute(
+  groupMap: Record<string, Set<string>>,
+  name: string,
+  storedValue: string,
+) {
+  try {
+    const parsed = JSON.parse(storedValue) as unknown;
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (item && typeof item === 'object' && 'key' in item) {
+          addAttributeValue(
+            groupMap,
+            name,
+            String((item as { key?: string }).key ?? ''),
+          );
+        }
+      }
+      return;
+    }
+  } catch {
+    // Non-JSON product attributes are treated as a single value below.
+  }
+
+  addAttributeValue(groupMap, name, storedValue);
+}
+
+/** Seed attribute groups from product attributes and existing variant data. */
+function deriveAttributeGroups(
+  product: Product | null,
+  variants: Variant[],
+): AttributeGroup[] {
   const groupMap: Record<string, Set<string>> = {};
+
+  if (product?.attributes) {
+    for (const [key, val] of Object.entries(product.attributes)) {
+      addProductAttribute(groupMap, key, val);
+    }
+  }
+
   for (const v of variants) {
     if (!v.attributes) continue;
     for (const [key, val] of Object.entries(v.attributes)) {
-      if (!groupMap[key]) groupMap[key] = new Set();
-      groupMap[key].add(val);
+      addAttributeValue(groupMap, key, val);
     }
   }
+
   return Object.entries(groupMap).map(([name, vals]) => ({
     name,
     values: Array.from(vals),
@@ -101,10 +150,14 @@ const VariantsManagement = ({
     setLocalVariants(variants);
   }, [variants]);
 
-  // Attribute groups (session-only, seeded from existing variants)
+  // Attribute groups seeded from product attributes and existing variants.
   const [attributeGroups, setAttributeGroups] = useState<AttributeGroup[]>(() =>
-    deriveAttributeGroups(variants),
+    deriveAttributeGroups(product, variants),
   );
+
+  useEffect(() => {
+    setAttributeGroups(deriveAttributeGroups(product, variants));
+  }, [product, variants]);
 
   // Attribute-editing UI state
   const [editingAttr, setEditingAttr] = useState<string | null>(null);

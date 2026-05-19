@@ -274,6 +274,18 @@ export default function AttributeForm({ value, onChange }: AttributeFormProps) {
                 ATTRIBUTE_OPTIONS.find((item) => item.value === group.attribute)
                   ?.label ?? `Thuộc tính ${groupIndex + 1}`;
 
+              const selectedAttributes = new Set(
+                groups
+                  .filter((currentGroup) => currentGroup.id !== group.id)
+                  .map((currentGroup) => currentGroup.attribute)
+                  .filter(Boolean),
+              );
+              const availableOptions = ATTRIBUTE_OPTIONS.filter(
+                (option) =>
+                  option.value === group.attribute ||
+                  !selectedAttributes.has(option.value),
+              );
+
               return (
                 <div
                   key={group.id}
@@ -292,7 +304,7 @@ export default function AttributeForm({ value, onChange }: AttributeFormProps) {
                           <SelectValue placeholder='Select an option' />
                         </SelectTrigger>
                         <SelectContent>
-                          {ATTRIBUTE_OPTIONS.map((option) => (
+                          {availableOptions.map((option) => (
                             <SelectItem
                               key={option.value}
                               value={option.value}

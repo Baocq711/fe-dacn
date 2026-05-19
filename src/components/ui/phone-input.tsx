@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import PhoneInputPrimitive from 'react-phone-number-input/input';
 import { getCountries, getCountryCallingCode } from 'react-phone-number-input';
 import type { Country, Value } from 'react-phone-number-input';
+import { AsYouType, parsePhoneNumberFromString } from 'libphonenumber-js';
 import flags from 'react-phone-number-input/flags';
 import en from 'react-phone-number-input/locale/en';
 
@@ -77,6 +77,50 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
   ) => {
     const [country, setCountry] = React.useState<Country>(defaultCountry);
     const [open, setOpen] = React.useState(false);
+    const [isFocused, setIsFocused] = React.useState(false);
+    const [inputValue, setInputValue] = React.useState('');
+    const normalizedValue = value || undefined;
+    const displayValue = React.useMemo(() => {
+      if (!normalizedValue) return '';
+
+      const phoneNumber = parsePhoneNumberFromString(normalizedValue);
+      if (!phoneNumber) return normalizedValue;
+
+      return phoneNumber.country === country
+        ? phoneNumber.formatNational()
+        : phoneNumber.formatInternational();
+    }, [country, normalizedValue]);
+
+    React.useEffect(() => {
+      if (!isFocused && inputValue !== displayValue) {
+        setInputValue(displayValue);
+      }
+    }, [displayValue, inputValue, isFocused]);
+
+    const handleValueChange = React.useCallback(
+      (nextValue: string | undefined) => {
+        if (nextValue !== normalizedValue) {
+          onChange?.(nextValue as Value | undefined);
+        }
+      },
+      [normalizedValue, onChange],
+    );
+    const handleInputChange = React.useCallback(
+      (event: React.ChangeEvent<HTMLInputElement>) => {
+        const nextInputValue = event.target.value;
+        setInputValue(nextInputValue);
+
+        if (!nextInputValue.trim()) {
+          handleValueChange(undefined);
+          return;
+        }
+
+        const formatter = new AsYouType(country);
+        formatter.input(nextInputValue);
+        handleValueChange(formatter.getNumberValue());
+      },
+      [country, handleValueChange],
+    );
 
     return (
       <div className={cn('flex', className)}>
@@ -143,15 +187,16 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           </PopoverContent>
         </Popover>
 
-        <PhoneInputPrimitive
+        <Input
           ref={ref}
-          international
-          country={country}
-          value={value ?? ''}
-          onChange={(v) => onChange?.(v as Value | undefined)}
+          type='tel'
+          autoComplete='tel'
+          value={inputValue}
+          onChange={handleInputChange}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           disabled={disabled}
           placeholder={placeholder}
-          inputComponent={Input}
           className='rounded-l-none'
         />
       </div>
