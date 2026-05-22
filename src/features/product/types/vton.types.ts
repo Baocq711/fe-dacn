@@ -1,13 +1,3 @@
-export type ClothType = 'upper' | 'overall';
-
-export type QualityPreset = 'fast' | 'balanced' | 'quality';
-
-export const QUALITY_PRESET_STEPS: Record<QualityPreset, number> = {
-  fast: 15,
-  balanced: 30,
-  quality: 60,
-};
-
 export interface UploadedImage {
   url: string;
   objectKey: string;
@@ -20,8 +10,11 @@ export interface UploadImagesResponse {
 export interface VirtualTryOnRequest {
   personImageUrl: string;
   clothImageUrl: string;
-  clothType?: ClothType;
-  numInferenceSteps?: number;
+  garmentDescription: string;
+  isChecked?: boolean;
+  isCheckedCrop?: boolean;
+  denoiseSteps?: number;
+  seed?: number;
 }
 
 export interface VirtualTryOnResponse {
