@@ -119,6 +119,10 @@ export async function hydrateCartDetail(
   }
 
   const cart = getCartRecord(cartDetail);
+  if (cart?.status === 'checked_out') {
+    return null;
+  }
+
   const cartItems = getCartItemRecords(cartDetail);
   const hydratedItems = await Promise.all(cartItems.map(hydrateCartItem));
 

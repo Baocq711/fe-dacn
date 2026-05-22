@@ -283,17 +283,13 @@ const ProductListPage = () => {
               <p className='text-gray-500'>Không tìm thấy sản phẩm nào.</p>
             </div>
           ) : isGridView ? (
-            <div className='mb-12 flex justify-end'>
-              <div className='w-full max-w-285'>
-                <div className='grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-8'>
-                  {products.map((p: (typeof products)[number]) => (
-                    <ProductCardSquare
-                      key={p.productId}
-                      product={p}
-                    />
-                  ))}
-                </div>
-              </div>
+            <div className='mb-12 grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-8'>
+              {products.map((p: (typeof products)[number]) => (
+                <ProductCardSquare
+                  key={p.productId}
+                  product={p}
+                />
+              ))}
             </div>
           ) : (
             <div className='grid grid-cols-1 gap-4'>

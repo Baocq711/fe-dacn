@@ -136,11 +136,11 @@ const CartDrawer = ({ isOpen, onClose }: CartDrawerProps) => {
   return createPortal(
     <>
       <div
-        className='fixed inset-0 z-40 bg-black/40'
+        className='fixed inset-0 z-60 bg-black/40'
         onClick={onClose}
       />
 
-      <div className='fixed top-0 right-0 z-50 flex h-full w-96 flex-col bg-white shadow-lg'>
+      <div className='fixed top-0 right-0 z-70 flex h-full w-96 flex-col bg-white shadow-lg'>
         <div className='flex items-center justify-between border-b p-6'>
           <div className='flex items-center gap-3'>
             <Input

@@ -47,6 +47,7 @@ export type CartContextValue = {
     variantId?: string,
   ) => Promise<void>;
   clearAllItems: () => Promise<void>;
+  resetCart: () => void;
 };
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
@@ -226,6 +227,12 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [items]);
 
+  const resetCart = useCallback(() => {
+    setCartId(null);
+    setItems([]);
+    setSelectedKeysSet(new Set());
+  }, []);
+
   const toggleSelected = useCallback((key: string) => {
     setSelectedKeysSet((prev) => {
       const next = new Set(prev);
@@ -263,6 +270,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       updateQuantity,
       removeItem,
       clearAllItems,
+      resetCart,
     }),
     [
       addItem,
@@ -274,6 +282,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       loading,
       reload,
       removeItem,
+      resetCart,
       selectedKeysSet,
       setSelectedKeys,
       toggleSelected,

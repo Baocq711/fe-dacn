@@ -1,11 +1,12 @@
 import type { Product, Variant } from '@/features/product/types/product.types';
 import type { PaginationResponse } from '@/features/common/types/api.types';
+import type { CartStatus } from '@/features/common/types/enums';
 
 export interface CartResponse {
   cartId: string;
   userId?: string;
   name?: string;
-  status?: string;
+  status?: CartStatus;
   createdAt?: string;
   updatedAt?: string;
 }

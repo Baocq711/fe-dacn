@@ -1,5 +1,7 @@
 export type Gender = 'unspecified' | 'male' | 'female' | 'other';
 
+export type CartStatus = 'active' | 'checked_out';
+
 export type OrderStatus =
   | 'pending'
   | 'confirmed'
@@ -89,6 +91,11 @@ export const SHIPMENT_STATUS_VALUES: readonly ShipmentStatus[] = [
   'in_transit',
   'delivered',
   'returned',
+] as const;
+
+export const CART_STATUS_VALUES: readonly CartStatus[] = [
+  'active',
+  'checked_out',
 ] as const;
 
 export const GENDER_VALUES: readonly Gender[] = [

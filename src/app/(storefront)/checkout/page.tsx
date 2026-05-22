@@ -42,7 +42,7 @@ import {
   fetchAddresses,
 } from '@/features/account/services/location.service';
 import { createOrder } from '@/features/order/services/order.service';
-import ConfirmOrderModal from '@/components/order/ConfirmOrderModal';
+import { createPaymentUrl } from '@/features/payment/services/payment.service';
 import { getMyProfile } from '@/features/user/services/user.service';
 import { getPointsBalance } from '@/features/loyalty/services/loyalty.service';
 import { fetchActivePromotions } from '@/features/product/services/promotion.service';
@@ -98,7 +98,7 @@ const CheckoutPage = () => {
     items: cartItems,
     cartId,
     loading: cartLoading,
-    clearAllItems,
+    resetCart,
     selectedKeys,
   } = useCart();
 
@@ -239,32 +239,7 @@ const CheckoutPage = () => {
     0,
   );
 
-  // ─── Order success dialog ───
-  const [confirmOpen, setConfirmOpen] = React.useState(false);
-  const [createdOrderId, setCreatedOrderId] = React.useState('');
-  const [redirectCountdown, setRedirectCountdown] = React.useState(60);
-  const redirectTimer = React.useRef<number | null>(null);
-  const closeActionRef = React.useRef<
-    'view-order' | 'continue-shopping' | 'auto-redirect' | null
-  >(null);
   const NEW_ADDRESS_VALUE = '__new__';
-
-  const handleSuccessDialogOpenChange = (open: boolean) => {
-    setConfirmOpen(open);
-
-    if (open) return;
-
-    // Manual close (X / click outside / ESC) should still go to order details.
-    if (!closeActionRef.current && createdOrderId) {
-      if (redirectTimer.current) clearTimeout(redirectTimer.current);
-      clearAllItems().catch((err) =>
-        console.error('Error clearing cart on manual dialog close:', err),
-      );
-      router.push(`/account/orders/${createdOrderId}`);
-    }
-
-    closeActionRef.current = null;
-  };
 
   const canPlaceOrder =
     name.trim() &&
@@ -276,10 +251,6 @@ const CheckoutPage = () => {
     agreedTerms &&
     checkoutItems.length > 0 &&
     !isSubmitting;
-
-  const selectedPaymentMethodLabel =
-    PAYMENT_METHODS.find((pm) => pm.value === paymentMethod)?.label ||
-    paymentMethod;
 
   const handlePlaceOrder = async () => {
     if (!canPlaceOrder || !cartId) return;
@@ -306,18 +277,33 @@ const CheckoutPage = () => {
         note: note.trim() || undefined,
       });
 
-      // API returns: { order: { orderId }, orderItems, payment, shipment }
       const orderId = response?.order?.orderId;
-
-      if (orderId) {
-        setCreatedOrderId(orderId);
-        setRedirectCountdown(60);
-        setConfirmOpen(true);
-      } else {
-        console.error('No orderId found in response:', response);
-        console.error('Full response JSON:', JSON.stringify(response, null, 2));
+      if (!orderId) {
         toast.error('Đặt hàng thất bại. Vui lòng thử lại.');
+        return;
       }
+
+      resetCart();
+
+      const successUrl = `${window.location.origin}/checkout/success/${orderId}`;
+
+      if (paymentMethod === 'vnpay') {
+        try {
+          const paymentUrl = await createPaymentUrl(orderId, {
+            locale: 'vn',
+            returnUrl: successUrl,
+          });
+          if (paymentUrl) {
+            window.location.href = paymentUrl;
+            return;
+          }
+          toast.error('Không lấy được link thanh toán VNPay.');
+        } catch {
+          toast.error('Không lấy được link thanh toán VNPay.');
+        }
+      }
+
+      router.push(`/checkout/success/${orderId}`);
     } catch (error) {
       console.error('Order creation error:', error);
       toast.error('Đặt hàng thất bại. Vui lòng thử lại.');
@@ -325,39 +311,6 @@ const CheckoutPage = () => {
       setIsSubmitting(false);
     }
   };
-
-  // ─── Auto-redirect after 1 minute ───
-  React.useEffect(() => {
-    if (!confirmOpen || !createdOrderId) return;
-
-    // Set countdown timer
-    const countdownInterval = window.setInterval(() => {
-      setRedirectCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(countdownInterval);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    // Set redirect timer for 60 seconds
-    if (redirectTimer.current) clearTimeout(redirectTimer.current);
-    redirectTimer.current = window.setTimeout(() => {
-      closeActionRef.current = 'auto-redirect';
-      setConfirmOpen(false);
-      clearAllItems().catch((err) =>
-        console.error('Error clearing cart during auto-redirect:', err),
-      );
-      router.push(`/account/orders/${createdOrderId}`);
-    }, 60000);
-
-    // Cleanup when dialog closes
-    return () => {
-      if (redirectTimer.current) clearTimeout(redirectTimer.current);
-      clearInterval(countdownInterval);
-    };
-  }, [clearAllItems, confirmOpen, createdOrderId, router]);
 
   if (cartLoading) {
     return (
@@ -814,51 +767,6 @@ const CheckoutPage = () => {
           </aside>
         </div>
       </main>
-
-      {/* Success Dialog */}
-      <Dialog
-        open={confirmOpen}
-        onOpenChange={handleSuccessDialogOpenChange}
-      >
-        <DialogContent className='max-h-[80vh] overflow-auto sm:max-w-md'>
-          <DialogTitle className='sr-only'>Đặt hàng thành công</DialogTitle>
-          <ConfirmOrderModal
-            orderId={createdOrderId}
-            customerName={name.trim()}
-            paymentMethodLabel={selectedPaymentMethodLabel}
-            orderDate={new Date().toLocaleString('vi-VN')}
-            items={checkoutItems.map((item) => ({
-              name: item.product.name,
-              quantity: item.quantity,
-              price: item.variant.price,
-              image: item.variant.images[0] || item.product.images[0] || '',
-            }))}
-            totalAmount={displayedSubtotal + shippingFee}
-            redirectCountdown={redirectCountdown}
-            onViewOrder={() => {
-              if (redirectTimer.current) clearTimeout(redirectTimer.current);
-              closeActionRef.current = 'view-order';
-              setConfirmOpen(false);
-              clearAllItems().catch((err) =>
-                console.error('Error clearing cart before order details:', err),
-              );
-              router.push(`/account/orders/${createdOrderId}`);
-            }}
-            onContinueShopping={() => {
-              if (redirectTimer.current) clearTimeout(redirectTimer.current);
-              closeActionRef.current = 'continue-shopping';
-              setConfirmOpen(false);
-              clearAllItems().catch((err) =>
-                console.error(
-                  'Error clearing cart before continuing shopping:',
-                  err,
-                ),
-              );
-              router.push('/products');
-            }}
-          />
-        </DialogContent>
-      </Dialog>
     </>
   );
 };
