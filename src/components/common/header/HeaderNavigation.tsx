@@ -1,11 +1,17 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Bell, Menu, X } from 'lucide-react';
+import { Search, Menu, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+
+const NotificationBell = dynamic(
+  () => import('@/features/notification/components/NotificationBell'),
+  { ssr: false },
+);
 
 interface NavItem {
   label: string;
@@ -67,13 +73,7 @@ const HeaderNavigation = ({
           </div>
 
           {/* Notifications */}
-          <Button
-            variant='ghost'
-            size='icon'
-            className='relative'
-          >
-            <Bell className='h-5 w-5 text-gray-600' />
-          </Button>
+          <NotificationBell />
 
           {/* Server-rendered actions (wishlist, cart, auth) */}
           {rightActions}

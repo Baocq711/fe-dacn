@@ -31,7 +31,8 @@ const ResetPasswordForm = (_props: ResetPasswordFormProps) => {
 
     setIsSubmitting(true);
 
-    // Mock: giả lập reset password
+    // TODO(BE): chưa có endpoint POST /api/v1/auth/reset-password trong OpenAPI.
+    // Khi BE sẵn sàng: thay setTimeout bằng apiRequest('/auth/reset-password', { method: 'POST', body: { token, password } }).
     setTimeout(() => {
       setIsSubmitting(false);
       setSuccess('Mật khẩu đã được đặt lại thành công.');

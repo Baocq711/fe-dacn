@@ -14,74 +14,66 @@ import {
   TableHead,
   TableCell,
 } from '@/components/ui/table';
-import orderList from '@/lib/mockData/mockOrder';
 import { useState } from 'react';
-import { OrderStatus } from '@/types/order';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
+import type {
+  Order,
+  OrderItem,
+  Payment,
+} from '@/features/order/types/order.types';
+import type { OrderStatus } from '@/features/common/types/enums';
 
-const _STATUS_TABS: { label: string; value: OrderStatus | 'ALL' }[] = [
-  { label: 'Tất cả', value: 'ALL' },
-  { label: 'Chờ xác nhận', value: 'PENDING' },
-  { label: 'Đã xác nhận', value: 'CONFIRMED' },
-  { label: 'Đang đóng gói', value: 'PACKING' },
-  { label: 'Đã giao cho đơn vị vận chuyển', value: 'HANDED_TO_CARRIER' },
-  { label: 'Đang giao hàng', value: 'SHIPPING' },
-  { label: 'Hoàn thành', value: 'COMPLETED' },
-  { label: 'Hủy đơn', value: 'CANCELLED' },
-  { label: 'Trả hàng', value: 'RETURNED' },
-  { label: 'Hoàn tiền', value: 'REFUNDED' },
-];
-
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  CONFIRMED: 'bg-green-100 text-green-800',
-  PACKING: 'bg-orange-100 text-orange-800',
-  HANDED_TO_CARRIER: 'bg-purple-100 text-purple-800',
-  SHIPPING: 'bg-blue-100 text-blue-800',
-  COMPLETED: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
-  RETURNED: 'bg-gray-100 text-gray-800',
-  REFUNDED: 'bg-blue-100 text-blue-800',
+const STATUS_COLORS: Record<OrderStatus, string> = {
+  pending: 'bg-yellow-100 text-yellow-800',
+  confirmed: 'bg-green-100 text-green-800',
+  packing: 'bg-orange-100 text-orange-800',
+  handed_to_carrier: 'bg-purple-100 text-purple-800',
+  delivering: 'bg-blue-100 text-blue-800',
+  completed: 'bg-green-100 text-green-800',
+  cancelled: 'bg-red-100 text-red-800',
+  returned: 'bg-gray-100 text-gray-800',
+  refunded: 'bg-blue-100 text-blue-800',
 };
 
-const _NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
-  PENDING: 'CONFIRMED',
-  CONFIRMED: 'PACKING',
-  PACKING: 'HANDED_TO_CARRIER',
-  HANDED_TO_CARRIER: 'SHIPPING',
-  SHIPPING: 'COMPLETED',
+const STATUS_LABEL: Record<OrderStatus, string> = {
+  pending: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  packing: 'Đang đóng gói',
+  handed_to_carrier: 'Đã giao cho đơn vị vận chuyển',
+  delivering: 'Đang giao hàng',
+  completed: 'Hoàn thành',
+  cancelled: 'Hủy đơn',
+  returned: 'Trả hàng',
+  refunded: 'Hoàn tiền',
 };
 
-const NEXT_STATUS_LABEL: Partial<Record<OrderStatus, string>> = {
-  PENDING: 'Xác nhận',
-  CONFIRMED: 'Đang xử lý',
-  PACKING: 'Đang đóng gói',
-  HANDED_TO_CARRIER: 'Đã giao cho đơn vị vận chuyển',
-  SHIPPING: 'Đang giao hàng',
-  COMPLETED: 'Hoàn thành',
-  CANCELLED: 'Hủy đơn',
-  RETURNED: 'Trả hàng',
-  REFUNDED: 'Hoàn tiền',
-};
+const formatVnd = (amount?: number | null) =>
+  amount != null ? `${amount.toLocaleString('vi-VN')}₫` : '—';
 
-const SummaryForm = () => {
+interface SummaryFormProps {
+  order: Order;
+  orderItems: OrderItem[];
+  payment?: Payment | null;
+  onStatusChange?: (status: OrderStatus) => void;
+}
+
+const SummaryForm = ({
+  order,
+  orderItems,
+  payment,
+  onStatusChange,
+}: SummaryFormProps) => {
   const [showPayment, setShowPayment] = useState(false);
-  const [openAttachment, setOpenAttachment] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<any>(null);
-  const raw = String(orderList[0].status ?? '');
-  const initialKey = raw.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
-  const [currentStatus, setCurrentStatus] = useState<string>(initialKey);
+  const [currentStatus, setCurrentStatus] = useState<OrderStatus>(order.status);
 
-  const handleSelectChange = (orderId: string, newKey: string) => {
-    setCurrentStatus(newKey);
+  const handleSelectChange = (value: string) => {
+    const next = value as OrderStatus;
+    setCurrentStatus(next);
+    onStatusChange?.(next);
   };
+
+  const statusClass =
+    STATUS_COLORS[currentStatus] ?? 'bg-gray-100 text-gray-600';
+  const address = order.shipmentAddress;
 
   return (
     <div className='p-6'>
@@ -89,7 +81,9 @@ const SummaryForm = () => {
         <p className='flex items-end justify-between'>
           <span className='text-black-600 mr-2 font-semibold'>Order Date:</span>
           <span className='pr-2 text-right'>
-            {new Date(orderList[0].orderDate).toLocaleString()}
+            {order.createdAt
+              ? new Date(order.createdAt).toLocaleString()
+              : '—'}
           </span>
         </p>
 
@@ -98,47 +92,32 @@ const SummaryForm = () => {
             Total Amount:
           </span>
           <span className='pr-2 text-right font-semibold text-[#ff786cff]'>
-            ${orderList[0].totalAmount.toFixed(2)}
+            {formatVnd(order.finalAmount)}
           </span>
         </p>
 
         <p className='flex items-end justify-between'>
           <span className='text-black-600 mr-2 font-semibold'>Status:</span>
-          {(() => {
-            const statusKey = currentStatus;
-            const statusClass =
-              STATUS_COLORS[statusKey] ?? 'bg-gray-100 text-gray-600';
-
-            const options = Object.entries(NEXT_STATUS_LABEL);
-
-            return (
-              <Select
-                value={statusKey}
-                onValueChange={(value) =>
-                  handleSelectChange(orderList[0].id, value)
-                }
-              >
-                <SelectTrigger
-                  className={`ml-2 h-8 w-fit rounded-md border ${statusClass}`}
+          <Select
+            value={currentStatus}
+            onValueChange={handleSelectChange}
+          >
+            <SelectTrigger
+              className={`ml-2 h-8 w-fit rounded-md border ${statusClass}`}
+            >
+              <SelectValue placeholder={STATUS_LABEL[currentStatus]} />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(STATUS_LABEL).map(([key, label]) => (
+                <SelectItem
+                  key={key}
+                  value={key}
                 >
-                  <SelectValue placeholder={raw} />
-                </SelectTrigger>
-                <SelectContent>
-                  {!options.some(([k]) => k === statusKey) && (
-                    <SelectItem value={statusKey}>{raw}</SelectItem>
-                  )}
-                  {options.map(([key, label]) => (
-                    <SelectItem
-                      key={key}
-                      value={key}
-                    >
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            );
-          })()}
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </p>
 
         <div>
@@ -148,64 +127,29 @@ const SummaryForm = () => {
           >
             <span className='mr-2 font-semibold text-black'>Payment:</span>
             <span className='pr-2 text-right'>
-              {orderList[0].payment.method} - {orderList[0].payment.status}
+              {payment
+                ? `${payment.paymentMethod} - ${payment.status}`
+                : '—'}
             </span>
           </p>
 
-          {showPayment && (
+          {showPayment && payment && (
             <div className='mt-3 space-y-2 border-t pt-3 text-sm text-gray-600'>
               <p>
-                <strong>Transaction ID:</strong>{' '}
-                {orderList[0].payment.transactionId}
+                <strong>Transaction No:</strong>{' '}
+                {payment.transactionNo ?? '—'}
               </p>
               <p>
-                <strong>Amount:</strong> ${orderList[0].payment.amount}
+                <strong>Amount:</strong> {formatVnd(payment.amount)}
               </p>
               <p>
-                <strong>Status:</strong> {orderList[0].payment.status}
+                <strong>Status:</strong> {payment.status}
               </p>
               <p>
                 <strong>Paid At:</strong>{' '}
-                {new Date(orderList[0].payment.paidAt).toLocaleString()}
-              </p>
-              <p>
-                <strong>Attachments:</strong>{' '}
-                {orderList[0].payment.attachments.map((file) => (
-                  <button
-                    key={file.id}
-                    onClick={() => {
-                      setSelectedFile(file);
-                      setOpenAttachment(true);
-                    }}
-                    className='text-[#ff786cff] hover:underline'
-                  >
-                    View {file.filename}
-                  </button>
-                ))}
-                <Dialog
-                  open={openAttachment}
-                  onOpenChange={setOpenAttachment}
-                >
-                  <DialogContent className='max-w-2xl'>
-                    <DialogHeader>
-                      <DialogTitle>{selectedFile?.filename}</DialogTitle>
-                    </DialogHeader>
-
-                    <iframe
-                      src={selectedFile?.url}
-                      className='h-125 w-full rounded-md border'
-                    />
-
-                    <DialogFooter>
-                      <Button
-                        variant='outline'
-                        onClick={() => setOpenAttachment(false)}
-                      >
-                        Close
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                {payment.paidAt
+                  ? new Date(payment.paidAt).toLocaleString()
+                  : '—'}
               </p>
             </div>
           )}
@@ -220,30 +164,17 @@ const SummaryForm = () => {
           <span className='text-black-600 mr-2 font-semibold'>
             Customer Name:
           </span>
-          <span className='pr-2 text-right'>
-            {orderList[0].customerName.name}
-          </span>
-        </p>
-
-        <p className='flex min-w-0 items-end justify-between gap-2'>
-          <span className='text-black-600 mr-2 font-semibold'>Email:</span>
-          <span className='min-w-0 pr-2 text-right break-all'>
-            {orderList[0].customerName.email}
-          </span>
+          <span className='pr-2 text-right'>{address?.name ?? '—'}</span>
         </p>
 
         <p className='flex items-end justify-between'>
           <span className='text-black-600 mr-2 font-semibold'>Phone:</span>
-          <span className='pr-2 text-right'>
-            {orderList[0].customerName.phone || 'N/A'}
-          </span>
+          <span className='pr-2 text-right'>{address?.phone ?? '—'}</span>
         </p>
 
-        <p className='flex items-end justify-between'>
+        <p className='flex items-end justify-between md:col-span-2'>
           <span className='text-black-600 mr-2 font-semibold'>Address:</span>
-          <span className='pr-2 text-right'>
-            {orderList[0].customerName.address || 'N/A'}
-          </span>
+          <span className='pr-2 text-right'>{address?.detail ?? '—'}</span>
         </p>
       </div>
 
@@ -260,29 +191,34 @@ const SummaryForm = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orderList[0].items.map((item) => (
-              <TableRow key={item.productId}>
-                <TableCell>{item.productId}</TableCell>
-                <TableCell>
-                  <div className='flex items-center space-x-4'>
-                    <Image
-                      src={item.img}
-                      alt={item.name}
-                      width={48}
-                      height={48}
-                      className='h-12 w-12 rounded object-cover'
-                      unoptimized
-                    />
-                    <span>{item.name}</span>
-                  </div>
-                </TableCell>
-                <TableCell>{item.quantity}</TableCell>
-                <TableCell>${item.price.toFixed(2)}</TableCell>
-                <TableCell>
-                  ${(item.quantity * item.price).toFixed(2)}
-                </TableCell>
-              </TableRow>
-            ))}
+            {orderItems.map((item) => {
+              const image = item.images?.[0];
+              return (
+                <TableRow key={item.orderItemId}>
+                  <TableCell>{item.sku ?? '—'}</TableCell>
+                  <TableCell>
+                    <div className='flex items-center space-x-4'>
+                      {image && (
+                        <Image
+                          src={image}
+                          alt={item.productName ?? ''}
+                          width={48}
+                          height={48}
+                          className='h-12 w-12 rounded object-cover'
+                          unoptimized
+                        />
+                      )}
+                      <span>{item.productName ?? '—'}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>{item.quantity}</TableCell>
+                  <TableCell>{formatVnd(item.finalPrice)}</TableCell>
+                  <TableCell>
+                    {formatVnd((item.finalPrice ?? 0) * item.quantity)}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </div>

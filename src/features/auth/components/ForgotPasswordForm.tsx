@@ -19,7 +19,8 @@ const ForgotPasswordForm = () => {
     setSuccess(null);
     setIsSubmitting(true);
 
-    // Mock: giả lập gửi email
+    // TODO(BE): chưa có endpoint POST /api/v1/auth/forgot-password trong OpenAPI.
+    // Khi BE sẵn sàng: thay setTimeout bằng apiRequest('/auth/forgot-password', { method: 'POST', body: { email } }).
     setTimeout(() => {
       setIsSubmitting(false);
       setSuccess('Liên kết đặt lại mật khẩu đã được gửi đến email của bạn.');

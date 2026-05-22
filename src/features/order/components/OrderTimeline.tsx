@@ -1,52 +1,50 @@
 import ProgressBar from '@/components/order/ProgressBar';
-import { CalendarCheck2, CalendarRange, Package, Truck } from 'lucide-react';
+import { CalendarCheck2, Package, Send, Truck } from 'lucide-react';
 
-import orderList from '@/lib/mockData/mockOrder';
+import type { Shipment } from '@/features/order/types/order.types';
 
-const OrderTimeline = () => {
+interface TimelineEntry {
+  status: string;
+  timestamp?: string;
+}
+
+interface OrderTimelineProps {
+  timeline?: TimelineEntry[];
+  shipment?: Shipment | null;
+}
+
+const OrderTimeline = ({ timeline, shipment }: OrderTimelineProps) => {
   return (
     <div>
-      {orderList[0].orderTimeline && (
-        <ProgressBar timeline={orderList[0].orderTimeline} />
-      )}
+      {timeline && timeline.length > 0 && <ProgressBar timeline={timeline} />}
       <div className='mt-8'>
-        {orderList[0].shipment && (
+        {shipment && (
           <div className='rounded-lg bg-gray-50 p-4'>
             <h3 className='mb-2 text-lg font-semibold'>Tracking & Support</h3>
             <p className='mb-2 flex items-center gap-2'>
               <Package className='h-4 w-4 text-[#ff786cff]' />
               <span className='font-semibold text-gray-800'>Carrier:</span>
-
-              {orderList[0].shipment.carrier}
+              {shipment.carrier ?? '—'}
             </p>
             <p className='mb-2 flex items-center gap-2'>
               <Truck className='h-4 w-4 text-[#ff786cff]' />
               <span className='font-semibold text-gray-800'>
                 Tracking Number:
               </span>
-              {orderList[0].shipment.trackingNumber}
+              {shipment.trackingNumber ?? '—'}
             </p>
-            <h3 className='mt-4 mb-2 text-lg font-semibold'>
-              Estimated Delivery
-            </h3>
             <p className='mb-2 flex items-center gap-2'>
-              <CalendarRange className='h-4 w-4 text-[#ff786cff]' />
-              <span className='font-semibold text-gray-800'>
-                Estimated Delivery:
-              </span>
-              {new Date(
-                orderList[0].shipment.estimatedDelivery,
-              ).toLocaleDateString()}
+              <Send className='h-4 w-4 text-[#ff786cff]' />
+              <span className='font-semibold text-gray-800'>Ngày gửi:</span>
+              {shipment.shippedAt
+                ? new Date(shipment.shippedAt).toLocaleDateString()
+                : 'N/A'}
             </p>
             <p className='mb-2 flex items-center gap-2'>
               <CalendarCheck2 className='h-4 w-4 text-[#ff786cff]' />
-              <span className='font-semibold text-gray-800'>
-                Date Delivered:
-              </span>
-              {orderList[0].shipment.dateDelivered
-                ? new Date(
-                    orderList[0].shipment.dateDelivered,
-                  ).toLocaleDateString()
+              <span className='font-semibold text-gray-800'>Ngày giao:</span>
+              {shipment.deliveredAt
+                ? new Date(shipment.deliveredAt).toLocaleDateString()
                 : 'N/A'}
             </p>
           </div>

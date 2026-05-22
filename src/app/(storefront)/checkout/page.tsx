@@ -43,6 +43,10 @@ import {
 } from '@/features/account/services/location.service';
 import { createOrder } from '@/features/order/services/order.service';
 import ConfirmOrderModal from '@/components/order/ConfirmOrderModal';
+import { getMyProfile } from '@/features/user/services/user.service';
+import { getPointsBalance } from '@/features/loyalty/services/loyalty.service';
+import { fetchActivePromotions } from '@/features/product/services/promotion.service';
+import type { Promotion } from '@/features/product/types/promotion.types';
 
 type PaymentMethod =
   | 'cod'
@@ -88,27 +92,6 @@ const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: 'vnpay', label: 'VNPay' },
 ];
 
-const availableVouchers = [
-  {
-    code: 'SAVE10',
-    title: 'Giảm 10% tối đa 50k',
-    condition: 'Áp dụng cho đơn từ 500k',
-    expires: '31/05/2026',
-  },
-  {
-    code: 'FREESHIP',
-    title: 'Miễn phí vận chuyển',
-    condition: 'Áp dụng cho đơn từ 300k',
-    expires: '30/06/2026',
-  },
-  {
-    code: 'VIP20',
-    title: 'Giảm 20% tối đa 100k',
-    condition: 'Dành cho khách hàng VIP',
-    expires: '15/07/2026',
-  },
-];
-
 const CheckoutPage = () => {
   const router = useRouter();
   const {
@@ -139,7 +122,11 @@ const CheckoutPage = () => {
   const [voucherCode, setVoucherCode] = React.useState('');
   const [usePointReward, setUsePointReward] = React.useState(false);
   const [usedPoint, setUsedPoint] = React.useState(0);
-  const [userPoints] = React.useState(5000); // Mock points - replace with actual API
+  const [userPoints, setUserPoints] = React.useState(0);
+  const [availableVouchers, setAvailableVouchers] = React.useState<Promotion[]>(
+    [],
+  );
+  const [vouchersLoading, setVouchersLoading] = React.useState(true);
   const [voucherDialogOpen, setVoucherDialogOpen] = React.useState(false);
 
   const applyVoucher = (code: string) => {
@@ -159,6 +146,34 @@ const CheckoutPage = () => {
   React.useEffect(() => {
     fetchAddresses().then(setSavedAddresses);
     fetchProvinces().then(setProvinces);
+  }, []);
+
+  // ─── Fetch loyalty points + active promotions on mount ───
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const profile = await getMyProfile();
+        if (cancelled || !profile?.userId) return;
+        const balance = await getPointsBalance(profile.userId);
+        if (!cancelled) setUserPoints(balance.points ?? 0);
+      } catch {
+        // Fail silent: keep userPoints = 0.
+      }
+    })();
+    (async () => {
+      try {
+        const promotions = await fetchActivePromotions();
+        if (!cancelled) setAvailableVouchers(promotions);
+      } catch {
+        if (!cancelled) setAvailableVouchers([]);
+      } finally {
+        if (!cancelled) setVouchersLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ─── Cascade: fetch districts when province changes ───
@@ -625,41 +640,66 @@ const CheckoutPage = () => {
                   </DialogDescription>
                 </DialogHeader>
                 <div className='space-y-3'>
-                  {availableVouchers.map((voucher) => (
-                    <div
-                      key={voucher.code}
-                      className='rounded-lg border border-gray-200 p-4'
-                    >
-                      <div className='flex items-start justify-between gap-4'>
-                        <div>
-                          <p className='font-semibold text-gray-900'>
-                            {voucher.code}
-                          </p>
-                          <p className='text-sm text-gray-600'>
-                            {voucher.title}
-                          </p>
-                          <p className='text-xs text-gray-500'>
-                            {voucher.condition}
-                          </p>
+                  {vouchersLoading && (
+                    <p className='py-6 text-center text-sm text-gray-500'>
+                      Đang tải mã giảm giá...
+                    </p>
+                  )}
+                  {!vouchersLoading && availableVouchers.length === 0 && (
+                    <p className='py-6 text-center text-sm text-gray-500'>
+                      Không có mã giảm giá khả dụng.
+                    </p>
+                  )}
+                  {availableVouchers
+                    .filter((voucher) => voucher.couponCode)
+                    .map((voucher) => (
+                      <div
+                        key={voucher.promotionId}
+                        className='rounded-lg border border-gray-200 p-4'
+                      >
+                        <div className='flex items-start justify-between gap-4'>
+                          <div>
+                            <p className='font-semibold text-gray-900'>
+                              {voucher.couponCode}
+                            </p>
+                            <p className='text-sm text-gray-600'>
+                              {voucher.name}
+                            </p>
+                            {voucher.minOrderAmount &&
+                              voucher.minOrderAmount > 0 && (
+                                <p className='text-xs text-gray-500'>
+                                  Đơn tối thiểu{' '}
+                                  {voucher.minOrderAmount.toLocaleString(
+                                    'vi-VN',
+                                  )}
+                                  ₫
+                                </p>
+                              )}
+                          </div>
+                          <div className='text-right'>
+                            <p className='text-xs text-gray-500'>Hết hạn</p>
+                            <p className='text-sm font-medium text-gray-900'>
+                              {voucher.endDate
+                                ? new Date(voucher.endDate).toLocaleDateString(
+                                    'vi-VN',
+                                  )
+                                : '—'}
+                            </p>
+                          </div>
                         </div>
-                        <div className='text-right'>
-                          <p className='text-xs text-gray-500'>Hết hạn</p>
-                          <p className='text-sm font-medium text-gray-900'>
-                            {voucher.expires}
-                          </p>
+                        <div className='mt-3 flex justify-end'>
+                          <Button
+                            type='button'
+                            variant='outline'
+                            onClick={() =>
+                              applyVoucher(voucher.couponCode as string)
+                            }
+                          >
+                            Áp dụng
+                          </Button>
                         </div>
                       </div>
-                      <div className='mt-3 flex justify-end'>
-                        <Button
-                          type='button'
-                          variant='outline'
-                          onClick={() => applyVoucher(voucher.code)}
-                        >
-                          Áp dụng
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
                 <DialogFooter className='mt-4'>
                   <Button
