@@ -98,6 +98,43 @@ export interface CategoryListParams {
   orderBy?: string;
 }
 
+export interface AutocompleteSuggestion {
+  productId: string;
+  name: string;
+  slug: string;
+  basePrice: number;
+  images?: string[];
+}
+
+export type ProductSearchOrderBy = 'relevance' | 'price' | 'newest';
+
+export interface ProductSearchParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  orderBy?: ProductSearchOrderBy;
+  categoryId?: string;
+  categorySlug?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  tagIds?: string[];
+  minRating?: number;
+  inStockOnly?: boolean;
+  onSaleOnly?: boolean;
+}
+
+export interface CreateVariantStandalonePayload {
+  productId: string;
+  sku: string;
+  name: string;
+  price: number;
+  images?: string[];
+  attributes?: Record<string, string>;
+  stock: number;
+  lowStockThreshold: number;
+  allowPreOrder: boolean;
+}
+
 export interface CreateProductPayload {
   name: string;
   description?: string;

@@ -1,12 +1,12 @@
 import type { UserProfile } from '@/features/account/types/user.types';
-import ProfileInfoSection from './ProfileCustomer/ProfileInfoSection';
+// import ProfileInfoSection from './ProfileCustomer/ProfileInfoSection';
 import PasswordForm from './ProfileCustomer/PasswordForm';
 
 interface SettingCustomerProps {
   user: UserProfile;
 }
 
-const SettingCustomer = ({ user }: SettingCustomerProps) => {
+const SettingCustomer = ({}: SettingCustomerProps) => {
   return (
     <div className='ml-0 rounded-xl bg-white p-5 shadow-md md:ml-4'>
       <div className='mb-6'>
@@ -19,5 +19,5 @@ const SettingCustomer = ({ user }: SettingCustomerProps) => {
     </div>
   );
 };
-
 export default SettingCustomer;
+

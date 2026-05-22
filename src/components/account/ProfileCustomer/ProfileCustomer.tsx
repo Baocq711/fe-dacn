@@ -3,7 +3,6 @@ import type { Address } from '@/features/account/types/address.types';
 
 import AccountSidebar from './AccountSidebar';
 import AddressBookSection from './AddressBookSection';
-import ContactPreferencesSection from './ContactPreferencesSection';
 import FavoritesSection from './FavoritesSection';
 import ProfileInfoSection from './ProfileInfoSection';
 

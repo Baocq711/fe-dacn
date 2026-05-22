@@ -1,12 +1,15 @@
 import { apiRequest } from '@/lib/api/http';
 import type {
+  AutocompleteSuggestion,
   Category,
   CategoryListParams,
   CategoryListResponse,
   CreateProductPayload,
+  CreateVariantStandalonePayload,
   ProductDetailResponse,
   ProductListParams,
   ProductListResponse,
+  ProductSearchParams,
   UpdateProductPayload,
   Variant,
 } from '@/features/product/types/product.types';
@@ -15,6 +18,27 @@ export async function fetchProducts(
   params: ProductListParams = {},
 ): Promise<ProductListResponse> {
   return apiRequest<ProductListResponse>('/products', { query: params });
+}
+
+export async function searchProducts(
+  params: ProductSearchParams = {},
+): Promise<ProductListResponse> {
+  return apiRequest<ProductListResponse>('/products/search', { query: params });
+}
+
+export async function autocompleteProducts(
+  prefix: string,
+  limit?: number,
+): Promise<AutocompleteSuggestion[]> {
+  try {
+    const res = await apiRequest<{ suggestions: AutocompleteSuggestion[] }>(
+      '/products/autocomplete',
+      { query: { prefix, limit } },
+    );
+    return res.suggestions ?? [];
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchProductById(
@@ -203,4 +227,14 @@ export async function updateVariant(
 
 export async function deleteVariant(variantId: string): Promise<void> {
   await apiRequest<void>(`/variants/id/${variantId}`, { method: 'DELETE' });
+}
+
+export async function createVariantStandalone(
+  payload: CreateVariantStandalonePayload,
+): Promise<Variant> {
+  const res = await apiRequest<{ variant: Variant }>('/variants', {
+    method: 'POST',
+    body: payload,
+  });
+  return res.variant;
 }

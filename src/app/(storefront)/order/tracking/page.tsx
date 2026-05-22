@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   CalendarDays,
@@ -90,6 +90,8 @@ const OrderTrackingContent = () => {
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
+  const [query, setQuery] = useState(() => searchParams.get('code') ?? '');
+
   const lookupOrder = async (orderId: string) => {
     setLoading(true);
     setNotFound(false);
@@ -109,17 +111,22 @@ const OrderTrackingContent = () => {
         const next = [orderId, ...prev.filter((item) => item !== orderId)];
         return next.slice(0, 5);
       });
+    } catch {
+      toast.error('Không thể tra cứu đơn hàng. Vui lòng thử lại.');
+      setNotFound(true);
     } finally {
       setLoading(false);
     }
   };
-  const [query, setQuery] = useState(() => {
+
+  useEffect(() => {
     const code = searchParams.get('code');
     if (code) {
       void lookupOrder(code);
-      return code;
     }
-  });
+    // chỉ chạy 1 lần khi mount để tra cứu mã từ URL
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const order = orderDetail?.order ?? null;
   const currentOrderId = getOrderId(orderDetail) || activeOrderId;
 
@@ -150,18 +157,13 @@ const OrderTrackingContent = () => {
         date: formatDateTime(shipment?.deliveredAt),
       },
     ],
-    [
-      order?.createdAt,
-      shipment?.deliveredAt,
-      shipment?.shippedAt,
-      undefined,
-    ],
+    [order?.createdAt, shipment?.deliveredAt, shipment?.shippedAt],
   );
 
   const currentStep = order ? (STATUS_TO_STEP[order.status] ?? 0) : 0;
 
   const handleLookup = () => {
-    const value = query?.trim();
+    const value = query.trim();
     if (!value) {
       toast.error('Vui lòng nhập mã đơn hàng.');
       return;

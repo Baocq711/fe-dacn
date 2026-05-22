@@ -35,6 +35,14 @@ export type ItemType = 'sale' | 'return' | 'exchange';
 
 export type FlashSaleStatus = 'scheduled' | 'active' | 'ended';
 
+export type ReturnStatus =
+  | 'pending_approval'
+  | 'approved'
+  | 'rejected'
+  | 'received'
+  | 'refunded'
+  | 'cancelled';
+
 export type PromotionDiscountType = 'percentage' | 'fixed_amount';
 export type PromotionTargetType = 'product' | 'order' | 'category';
 
@@ -88,4 +96,13 @@ export const GENDER_VALUES: readonly Gender[] = [
   'male',
   'female',
   'other',
+] as const;
+
+export const RETURN_STATUS_VALUES: readonly ReturnStatus[] = [
+  'pending_approval',
+  'approved',
+  'rejected',
+  'received',
+  'refunded',
+  'cancelled',
 ] as const;

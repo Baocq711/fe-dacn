@@ -55,7 +55,7 @@ export async function fetchReviewById(
 ): Promise<Review | null> {
   try {
     const res = await apiRequest<{ review: Review }>(`/reviews/id/${reviewId}`);
-    return res.review;
+    return res.review ?? null;
   } catch {
     return null;
   }
@@ -68,12 +68,12 @@ export async function deleteMyReview(reviewId: string): Promise<void> {
 export async function moderateReview(
   reviewId: string,
   payload: ModerateReviewPayload,
-): Promise<Review> {
+): Promise<Review | null> {
   const res = await apiRequest<{ review: Review }>(
     `/reviews/id/${reviewId}/moderation`,
     { method: 'PATCH', body: payload },
   );
-  return res.review;
+  return res.review ?? null;
 }
 
 export async function deleteReview(reviewId: string): Promise<void> {

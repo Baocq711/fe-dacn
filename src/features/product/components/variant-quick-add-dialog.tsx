@@ -112,27 +112,27 @@ const VariantQuickAddDialog = ({
     };
   }, [open, product.slug]);
 
-  const handleAddToCart = async () => {
-    if (!selectedVariant) return;
+  // const handleAddToCart = async () => {
+  //   if (!selectedVariant) return;
 
-    try {
-      await addItem(
-        product.productId,
-        selectedVariant.variantId,
-        quantity,
-        product,
-        selectedVariant,
-      );
-      toast.success('Đã thêm vào giỏ hàng', {
-        position: 'bottom-left',
-      });
-      setOpen(false);
-    } catch {
-      toast.error('Không thể thêm sản phẩm vào giỏ hàng', {
-        position: 'bottom-left',
-      });
-    }
-  };
+  //   try {
+  //     await addItem(
+  //       product.productId,
+  //       selectedVariant.variantId,
+  //       quantity,
+  //       product,
+  //       selectedVariant,
+  //     );
+  //     toast.success('Đã thêm vào giỏ hàng', {
+  //       position: 'bottom-left',
+  //     });
+  //     setOpen(false);
+  //   } catch {
+  //     toast.error('Không thể thêm sản phẩm vào giỏ hàng', {
+  //       position: 'bottom-left',
+  //     });
+  //   }
+  // };
 
   const previewImage =
     selectedVariant?.images?.[0] ??
@@ -355,7 +355,7 @@ const VariantQuickAddDialog = ({
                     });
 
                     setOpen(false);
-                  } catch (err) {
+                  } catch  {
                     toast.error('Không thể thêm sản phẩm vào giỏ hàng', {
                       position: 'bottom-left',
                     });

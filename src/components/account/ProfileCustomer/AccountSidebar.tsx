@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { Gem } from 'lucide-react';
 
 import type { UserProfile } from '@/features/account/types/user.types';
 

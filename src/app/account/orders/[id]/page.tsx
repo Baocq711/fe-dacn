@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2, Package } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -69,17 +70,32 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
 
     const loadOrder = async () => {
       setLoading(true);
-      const [orderData, paymentData, shipmentData] = await Promise.all([
-        getOrder(id),
-        getPaymentByOrderId(id),
-        getShipmentByOrderId(id),
-      ]);
+      try {
+        const [orderResult, paymentResult, shipmentResult] =
+          await Promise.allSettled([
+            getOrder(id),
+            getPaymentByOrderId(id),
+            getShipmentByOrderId(id),
+          ]);
 
-      if (!mounted) return;
-      setOrderDetail(orderData);
-      setPayment(paymentData);
-      setShipment(shipmentData);
-      setLoading(false);
+        if (!mounted) return;
+
+        if (orderResult.status === 'fulfilled') {
+          setOrderDetail(orderResult.value);
+        } else {
+          toast.error('Không thể tải thông tin đơn hàng.');
+        }
+
+        if (paymentResult.status === 'fulfilled') {
+          setPayment(paymentResult.value);
+        }
+
+        if (shipmentResult.status === 'fulfilled') {
+          setShipment(shipmentResult.value);
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
     };
 
     void loadOrder();
@@ -103,6 +119,9 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
       await cancelOrder(order.orderId, 'Khách hàng hủy đơn');
       const refreshed = await getOrder(order.orderId);
       setOrderDetail(refreshed);
+      toast.success('Đã hủy đơn hàng.');
+    } catch {
+      toast.error('Hủy đơn không thành công. Vui lòng thử lại.');
     } finally {
       setCancelling(false);
     }

@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import {  useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -138,18 +138,18 @@ export default function AttributeForm({ value, onChange }: AttributeFormProps) {
     onChange(nextValue);
   };
 
-  const addRow = () => {
-    const firstGroup = groups[0];
-    if (!firstGroup) {
-      syncGroups([createGroup()]);
-      return;
-    }
+  // const addRow = () => {
+  //   const firstGroup = groups[0];
+  //   if (!firstGroup) {
+  //     syncGroups([createGroup()]);
+  //     return;
+  //   }
 
-    const nextGroups = groups.map((group, index) =>
-      index === 0 ? { ...group, rows: [...group.rows, createRow()] } : group,
-    );
-    syncGroups(nextGroups);
-  };
+  //   const nextGroups = groups.map((group, index) =>
+  //     index === 0 ? { ...group, rows: [...group.rows, createRow()] } : group,
+  //   );
+  //   syncGroups(nextGroups);
+  // };
 
   const removeRow = (id: string) => {
     const nextGroups = groups.map((group) => {
@@ -239,12 +239,12 @@ export default function AttributeForm({ value, onChange }: AttributeFormProps) {
     setDraggedRowId(null);
   };
 
-  const activeLabel = useMemo(() => {
-    const selected = ATTRIBUTE_OPTIONS.find(
-      (item) => item.value === groups[0]?.attribute,
-    );
-    return selected?.label ?? 'Select an option';
-  }, [groups]);
+  // const activeLabel = useMemo(() => {
+  //   const selected = ATTRIBUTE_OPTIONS.find(
+  //     (item) => item.value === groups[0]?.attribute,
+  //   );
+  //   return selected?.label ?? 'Select an option';
+  // }, [groups]);
 
   return (
     <div className='mt-6 space-y-6 rounded-lg bg-white p-6'>
