@@ -45,7 +45,7 @@ interface VariantQuickAddDialogProps {
 const VariantQuickAddDialog = ({
   product,
   buttonProps,
-  label = 'Add to cart',
+  label = 'Thêm vào giỏ',
   showIcon = true,
 }: VariantQuickAddDialogProps) => {
   const { addItem } = useCart();

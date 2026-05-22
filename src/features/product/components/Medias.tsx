@@ -144,7 +144,7 @@ const MediasManagement = ({ product, onImagesUpdated }: MediasProps) => {
             </button>
             {index === 0 && (
               <span className='absolute right-0 bottom-0 left-0 bg-black/50 py-0.5 text-center text-xs text-white'>
-                ChÃ­nh
+                Chính
               </span>
             )}
           </div>

@@ -162,7 +162,7 @@ const AccountPage = () => {
           className='bg-[#ff786cff] text-white hover:bg-[#ff786cff]/90'
         >
           <Upload className='mr-2 h-4 w-4' />
-          Change Photo
+          Tải ảnh lên
         </Button>
       </div>
 

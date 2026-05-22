@@ -17,15 +17,15 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const navItems = [
-  { label: 'Dashboard', href: '/admin/dashboard' },
+  { label: 'Dashboard', href: '/admin/sales/dashboard' },
   // { label: 'Đơn hàng', href: '/admin/orders' },
   {
-    label: 'Admin Configuration',
+    label: 'Admin',
     href: '/',
     hasSubmenu: true,
     submenu: [
-      { label: 'Role Management', href: '/admin/roles' },
-      { label: 'User Management', href: '/admin/users' },
+      { label: 'Vai trò', href: '/admin/roles' },
+      { label: 'Người dùng', href: '/admin/users' },
     ],
   },
   {
@@ -33,20 +33,21 @@ const navItems = [
     href: '/admin/sales/dashboard',
     hasSubmenu: true,
     submenu: [
-      { label: 'Sales Dashboard', href: '/admin/sales/dashboard' },
-      { label: 'Orders Management', href: '/admin/sales/orders' },
-      { label: 'Vouchers Management', href: '/admin/sales/vouchers' },
-      { label: 'Products Management', href: '/admin/sales/products' },
+      // { label: 'Sales Dashboard', href: '/admin/sales/dashboard' },
+      { label: 'Đơn hàng', href: '/admin/sales/orders' },
+      { label: 'Mã khuyến mãi', href: '/admin/sales/vouchers' },
+      { label: 'Sản phẩm', href: '/admin/sales/products' },
+      { label: 'Thống kê sản phẩm', href: '/admin/sales/products/statistics' },
     ],
   },
   {
-    label: 'Accountant',
+    label: 'Kế toán',
     href: '/',
     hasSubmenu: true,
     submenu: [
-      { label: 'Product Statistics', href: '/admin/sales/products/statistics' },
-      { label: 'Revenue Statistics', href: '/admin/sales/revenue' },
-      { label: 'Invoice Management', href: '/admin/sales/invoices' },
+     
+      { label: 'Doanh thu', href: '/admin/sales/revenue' },
+      // { label: 'Invoice Management', href: '/admin/sales/invoices' },
     ],
   },
 ];
@@ -183,13 +184,13 @@ const HeaderAdmin = () => {
             />
           </div>
 
-          <Button
+          {/* <Button
             variant='ghost'
             size='icon'
             className='relative'
           >
             <Bell className='h-5 w-5 text-gray-600' />
-          </Button>
+          </Button> */}
 
           {isAuthenticated ? (
             <DropdownMenu>
@@ -217,7 +218,7 @@ const HeaderAdmin = () => {
                 <DropdownMenuItem asChild>
                   <Link href='/admin/account'>
                     <User2Icon className='mr-2 h-4 w-4' />
-                    My Profile
+                    Tài khoản
                   </Link>
                 </DropdownMenuItem>
                 {/* <DropdownMenuItem asChild>
@@ -228,7 +229,7 @@ const HeaderAdmin = () => {
                   className='relative cursor-pointer text-red-500'
                   onClick={handleSignOut}
                 >
-                  Sign out
+                  Đăng xuất
                   <LogOut className='h-4 w-4' />
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -240,7 +241,7 @@ const HeaderAdmin = () => {
                 size='sm'
                 className='relative'
               >
-                Sign in
+                Đăng nhập
               </Button>
             </Link>
           )}

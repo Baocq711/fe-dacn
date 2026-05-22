@@ -545,7 +545,7 @@ const CheckoutPage = () => {
                     </button>
                   </div>
                 </div>
-                <div className='space-y-3'>
+                {/* <div className='space-y-3'>
                   <div className='flex items-center justify-between'>
                     <Label className='text-sm font-medium text-gray-700'>
                       Sử dụng điểm tích lũy
@@ -577,7 +577,7 @@ const CheckoutPage = () => {
                       <span className='text-green-600'> • Đã áp dụng {userPoints.toLocaleString('vi-VN')} điểm</span>
                     )}
                   </p>
-                </div>
+                </div> */}
               </div>
             </div>
 

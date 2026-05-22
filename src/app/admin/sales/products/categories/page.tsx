@@ -68,10 +68,10 @@ const CategoriesManagementPage = () => {
 
   const columns = [
     { key: 'categoryId', label: 'ID' },
-    { key: 'name', label: 'Name' },
-    { key: 'parentId', label: 'Parent Category' },
+    { key: 'name', label: 'Tên' },
+    { key: 'parentId', label: 'Danh mục cha' },
     { key: 'slug', label: 'Slug' },
-    { key: 'isActive', label: 'Status' },
+    { key: 'isActive', label: 'Trạng thái' },
   ];
 
   const [filters, setFilters] = useState({
@@ -89,7 +89,7 @@ const CategoriesManagementPage = () => {
       const res = await fetchCategories({ limit: 200 });
       setCategories(res.categories);
     } catch {
-      toast.error('Failed to load categories');
+      toast.error('Không thể tải danh mục');
     } finally {
       setLoadingData(false);
     }
@@ -147,8 +147,17 @@ const CategoriesManagementPage = () => {
   const [reassignTo, setReassignTo] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
 
+  const toSlug = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
   const generatedSlug = useMemo(() => {
-    return name.toLowerCase().trim().replace(/\s+/g, '-');
+    return toSlug(name);
   }, [name]);
 
   const selectedCategoryObj =
@@ -158,7 +167,7 @@ const CategoriesManagementPage = () => {
 
   const handleSaveCategory = async () => {
     if (!name.trim()) {
-      toast.error('Category name is required');
+      toast.error('Tên danh mục không được để trống');
       return;
     }
     setSubmitting(true);
@@ -523,7 +532,7 @@ const CategoriesManagementPage = () => {
                     </div>
                   </TableHead>
                 ))}
-                <TableHead>Hành động</TableHead>
+                <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

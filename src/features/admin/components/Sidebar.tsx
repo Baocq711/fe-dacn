@@ -33,25 +33,25 @@ type SidebarItem = {
 type SidebarSections = {
   admin: SidebarItem[];
   sales: SidebarItem[];
-  accountant: SidebarItem[];
+  // accountant: SidebarItem[];
 };
 
 const configs = [
-  { role: 'admin', title: 'Admin Config' },
-  { role: 'sales', title: 'Sales Config' },
-  { role: 'accountant', title: 'Accountant Config' },
+  { role: 'admin', title: 'Admin' },
+  { role: 'sales', title: 'Sales' },
+  // { role: 'accountant', title: 'Accountant Config' },
 ];
 
 const sidebarContent: SidebarSections[] = [
   {
     admin: [
       {
-        name: 'Quản lí vai trò',
+        name: 'Vai trò',
         href: '/admin/roles',
         icon: <Settings className='h-4 w-4' />,
       },
       {
-        name: 'Quản lí người dùng',
+        name: 'Người dùng',
         href: '/admin/users',
         icon: <Users className='h-4 w-4' />,
       },
@@ -63,50 +63,57 @@ const sidebarContent: SidebarSections[] = [
         icon: <Gauge className='h-4 w-4' />,
       },
       {
-        name: 'Quản lí đơn hàng',
+        name: 'Đơn hàng',
         href: '/admin/sales/orders',
-        ordertabs: [
-          // { name: 'All Orders', href: '/admin/sales/orders/all' },
-          { name: 'Quản lí hoàn tiền', href: '/admin/sales/orders/refunds' },
-        ],
+        // ordertabs: [
+        //   // { name: 'All Orders', href: '/admin/sales/orders/all' },
+        //   { name: 'Hoàn tiền', href: '/admin/sales/orders/refunds',
+        //     icon: <Package className='h-4 w-4' />
+        //    },
+        // ],
         icon: <ShoppingCart className='h-4 w-4' />,
       },
       {
-        name: 'Quản lí voucher',
+        name: 'Mã khuyến mãi',
         href: '/admin/sales/vouchers',
         icon: <Ticket className='h-4 w-4' />,
       },
+      // {
+      //   name: 'Điểm thưởng',
+      //   href: '/admin/sales/rewards',
+      //   icon: <Star className='h-4 w-4' />,
+      // },
       {
-        name: 'Quản lí điểm thưởng',
-        href: '/admin/sales/rewards',
-        icon: <Star className='h-4 w-4' />,
-      },
-      {
-        name: 'Quản lí sản phẩm',
+        name: 'Sản phẩm',
         href: '/admin/sales/products',
         producttabs: [
           {
-            name: 'Quản lí đánh giá',
+            name: 'Đánh giá',
             href: '/admin/sales/products/reviews',
             icon: <Star className='h-4 w-4' />,
           },
           {
-            name: 'Quản lí danh mục',
+            name: 'Danh mục',
             href: '/admin/sales/products/categories',
             icon: <Tags className='h-4 w-4' />,
           },
           {
-            name: 'Quản lí tag',
+            name: 'Tags',
             href: '/admin/sales/products/tag',
             icon: <Award className='h-4 w-4' />,
+          },
+          { name: 'Thống kê sản phẩm', href: '/admin/sales/products/statistics',
+            icon: <Gauge className='h-4 w-4' />
           },
         ],
         icon: <Package className='h-4 w-4' />,
       },
-      { name: 'Thống kê sản phẩm', href: '/admin/sales/products/statistics' },
-      { name: 'Thống kê doanh thu', href: '/admin/sales/revenue' },
+      
+      { name: 'Doanh thu', href: '/admin/sales/revenue',
+        icon: <Gauge className='h-4 w-4' />
+       },
     ],
-    accountant: [{ name: 'Quản lí hóa đơn', href: '/accountant/invoices' }],
+    // accountant: [{ name: 'Quản lí hóa đơn', href: '/accountant/invoices' }],
   },
 ];
 
@@ -152,12 +159,12 @@ const SidebarAdmin = () => {
       return [
         ...sidebarContent[0].admin,
         ...sidebarContent[0].sales,
-        ...sidebarContent[0].accountant,
+        // ...sidebarContent[0].accountant,
       ];
     }
     if (roles.includes('admin')) return sidebarContent[0].admin;
     if (roles.includes('sales')) return sidebarContent[0].sales;
-    if (roles.includes('accountant')) return sidebarContent[0].accountant;
+    // if (roles.includes('accountant')) return sidebarContent[0].accountant;
     if (!isAuthenticated) return sidebarContent[0].admin;
     return [];
   }, [isAuthenticated, roles]);
