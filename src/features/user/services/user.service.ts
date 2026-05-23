@@ -11,10 +11,16 @@ export interface UserProfile {
   gender?: Gender | null;
   emailVerified?: boolean;
   phoneVerified?: boolean;
-  roleId?: string | null;
+  role?: null | {
+    roleId: string;
+    name: string;
+    code: string;
+  };
   createdAt?: string | null;
   updatedAt?: string | null;
 }
+
+export const USER_ROLE_CODE = 'USER';
 
 export interface GetMeResponse {
   user: UserProfile;

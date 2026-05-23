@@ -142,3 +142,44 @@ export async function signOutWithGateway(): Promise<ApiEnvelope<unknown>> {
 
   return envelope;
 }
+
+export async function forgotPasswordWithGateway<TBody>(
+  body: TBody,
+): Promise<ApiEnvelope<unknown>> {
+  const response = await fetch(
+    new URL(AUTH_ENDPOINTS.forgotPassword, API_URL),
+    {
+      method: 'POST',
+      headers: buildJsonHeaders(),
+      body: JSON.stringify(body),
+      cache: 'no-store',
+    },
+  );
+
+  const envelope = await parseEnvelope<unknown>(response);
+
+  if (!response.ok || envelope.error) {
+    throw ApiClientError.fromEnvelope(envelope, response.status);
+  }
+
+  return envelope;
+}
+
+export async function resetPasswordWithGateway<TBody>(
+  body: TBody,
+): Promise<ApiEnvelope<unknown>> {
+  const response = await fetch(new URL(AUTH_ENDPOINTS.resetPassword, API_URL), {
+    method: 'POST',
+    headers: buildJsonHeaders(),
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+
+  const envelope = await parseEnvelope<unknown>(response);
+
+  if (!response.ok || envelope.error) {
+    throw ApiClientError.fromEnvelope(envelope, response.status);
+  }
+
+  return envelope;
+}

@@ -15,6 +15,8 @@ export const AUTH_ENDPOINTS = {
   signOut: '/api/v1/auth/sign-out',
   refresh: '/api/v1/auth/refresh-token',
   changePassword: '/api/v1/auth/change-password',
+  forgotPassword: '/api/v1/auth/forgot-password',
+  resetPassword: '/api/v1/auth/reset-password',
   googleStart: '/api/v1/auth/google',
   googleCallback: '/api/v1/auth/google/callback',
 } as const;

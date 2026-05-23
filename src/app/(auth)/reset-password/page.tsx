@@ -2,16 +2,16 @@ import Image from 'next/image';
 import ResetPasswordForm from '@/features/auth/components/ResetPasswordForm';
 
 interface ResetPasswordPageProps {
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ email?: string }>;
 }
 
 const ResetPasswordPage = async ({ searchParams }: ResetPasswordPageProps) => {
-  const { token } = await searchParams;
+  const { email } = await searchParams;
 
   return (
     <div className='flex min-h-screen'>
       <div className='flex w-full flex-1 flex-col justify-center px-8 py-12 sm:px-12 lg:px-16'>
-        <ResetPasswordForm token={token} />
+        <ResetPasswordForm email={email} />
       </div>
 
       <div className='relative hidden w-1/2 md:block'>

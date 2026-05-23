@@ -17,6 +17,7 @@ import {
   type SignInInput,
 } from '@/features/auth/schemas/sign-in.schema';
 import { createInitialActionState } from '@/lib/actions/safe-action';
+import { USER_ROLE_CODE } from '@/features/user/services/user.service';
 
 const SignInForm = () => {
   const router = useRouter();
@@ -48,8 +49,17 @@ const SignInForm = () => {
     if (state.eventId === 0) return;
 
     if (state.ok) {
-      const redirect = searchParams.get('redirect') || '/';
-      router.push(redirect);
+      const roleCode = (state.data as { roleCode?: string | null } | undefined)
+        ?.roleCode;
+
+      if (roleCode === USER_ROLE_CODE) {
+        const redirect = searchParams.get('redirect') || '/';
+        router.push(redirect);
+      } else if (roleCode) {
+        router.push('/admin');
+      } else {
+        router.push('/');
+      }
       return;
     }
 
@@ -63,7 +73,15 @@ const SignInForm = () => {
         }
       }
     }
-  }, [state.eventId, state.ok, state.fieldErrors, searchParams, router, form]);
+  }, [
+    state.eventId,
+    state.ok,
+    state.data,
+    state.fieldErrors,
+    searchParams,
+    router,
+    form,
+  ]);
 
   const onSubmit = (data: SignInInput) => {
     const fd = new FormData();
@@ -158,6 +176,12 @@ const SignInForm = () => {
               Ghi nhớ đăng nhập
             </Label>
           </div>
+          <Link
+            href='/forgot-password'
+            className='text-primary text-sm hover:underline'
+          >
+            Quên mật khẩu?
+          </Link>
         </div>
 
         <Button

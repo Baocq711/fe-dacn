@@ -34,6 +34,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    serverActions: {
+      // Có thể dùng số bytes (VD: 5242880) hoặc string như "5mb", "10mb"
+      bodySizeLimit: "100mb", 
+    },
+  },
 };
 
 export default nextConfig;

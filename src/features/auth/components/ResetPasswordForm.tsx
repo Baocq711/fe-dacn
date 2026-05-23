@@ -1,80 +1,150 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { Lock, Eye, EyeOff } from 'lucide-react';
+import { useActionState, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Lock, Eye, EyeOff, Mail } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from '@/components/ui/input-otp';
 import StrengthLevel from '@/components/ui/strength-level';
+import { resetPasswordAction } from '../actions/reset-password.action';
+import { createInitialActionState } from '@/lib/actions/safe-action';
 
 interface ResetPasswordFormProps {
-  token?: string;
+  email?: string;
 }
 
-const ResetPasswordForm = (_props: ResetPasswordFormProps) => {
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+const ResetPasswordForm = ({ email: initialEmail }: ResetPasswordFormProps) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [email, setEmail] = useState(initialEmail ?? '');
+  const [otp, setOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
+  const [state, formAction, isPending] = useActionState(
+    resetPasswordAction,
+    createInitialActionState(),
+  );
 
-    if (password !== confirmPassword) {
-      setError('Mật khẩu xác nhận không khớp.');
-      return;
+  useEffect(() => {
+    if (state.eventId > 0 && state.ok) {
+      const timer = setTimeout(() => {
+        window.location.href = '/sign-in';
+      }, 3000);
+      return () => clearTimeout(timer);
     }
-
-    setIsSubmitting(true);
-
-    // TODO(BE): chưa có endpoint POST /api/v1/auth/reset-password trong OpenAPI.
-    // Khi BE sẵn sàng: thay setTimeout bằng apiRequest('/auth/reset-password', { method: 'POST', body: { token, password } }).
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSuccess('Mật khẩu đã được đặt lại thành công.');
-    }, 500);
-  };
+  }, [state.eventId, state.ok]);
 
   return (
     <div className='mx-auto w-full max-w-md'>
       <h1 className='text-center text-4xl font-bold'>Đặt lại mật khẩu</h1>
       <p className='mt-4 text-center text-xs text-gray-500'>
-        Nhập mật khẩu mới bên dưới để đặt lại mật khẩu tài khoản của bạn.
+        Nhập mã OTP đã gửi đến email của bạn cùng mật khẩu mới để đặt lại.
       </p>
 
-      {error && (
+      {state.eventId > 0 && !state.ok && (
         <div className='mt-4 rounded-md bg-red-50 p-3 text-sm text-red-500'>
-          {error}
+          {state.message}
         </div>
       )}
 
-      {success && (
+      {state.eventId > 0 && state.ok && (
         <div className='mt-4 rounded-md bg-green-50 p-3 text-sm text-green-600'>
-          {success}
+          {state.message}
         </div>
       )}
 
       <form
-        onSubmit={handleSubmit}
+        action={formAction}
         className='mt-8 space-y-6'
       >
         <div className='space-y-2'>
-          <label className='text-sm font-medium text-gray-400'>
+          <label
+            htmlFor='email'
+            className='text-sm font-medium text-gray-400'
+          >
+            Email
+          </label>
+          <div className='relative'>
+            <Mail className='absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-300' />
+            <Input
+              id='email'
+              name='email'
+              type='email'
+              placeholder='Nhập email của bạn'
+              className='pl-10'
+              disabled={isPending}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          {state.fieldErrors?.email?.[0] && (
+            <p className='text-sm text-red-500'>{state.fieldErrors.email[0]}</p>
+          )}
+        </div>
+
+        <div className='space-y-2'>
+          <label
+            htmlFor='otp'
+            className='text-sm font-medium text-gray-400'
+          >
+            Mã OTP (6 chữ số)
+          </label>
+          <input
+            type='hidden'
+            name='otp'
+            value={otp}
+          />
+          <div className='flex justify-center'>
+            <InputOTP
+              maxLength={6}
+              value={otp}
+              onChange={setOtp}
+              disabled={isPending}
+            >
+              <InputOTPGroup className='gap-3'>
+                {[0, 1, 2, 3, 4, 5].map((index) => (
+                  <InputOTPSlot
+                    key={index}
+                    index={index}
+                    className='h-12 w-12 rounded-lg border-gray-300 text-lg'
+                  />
+                ))}
+              </InputOTPGroup>
+            </InputOTP>
+          </div>
+          {state.fieldErrors?.otp?.[0] && (
+            <p className='text-center text-sm text-red-500'>
+              {state.fieldErrors.otp[0]}
+            </p>
+          )}
+        </div>
+
+        <div className='space-y-2'>
+          <label
+            htmlFor='newPassword'
+            className='text-sm font-medium text-gray-400'
+          >
             Mật khẩu mới
           </label>
           <div className='relative'>
             <Lock className='absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-300' />
             <Input
+              id='newPassword'
+              name='newPassword'
               type={showPassword ? 'text' : 'password'}
               placeholder='Nhập mật khẩu mới'
               className='pl-10'
-              disabled={isSubmitting}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              disabled={isPending}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
             />
             <button
               type='button'
@@ -92,62 +162,88 @@ const ResetPasswordForm = (_props: ResetPasswordFormProps) => {
 
         <StrengthLevel
           className='mt-5'
-          password={password}
+          password={newPassword}
         />
 
         <ul className='mt-4 mb-2 text-sm text-gray-400'>
           <li
-            className={`flex items-center ${password.length >= 8 ? 'text-green-500' : ''}`}
+            className={`flex items-center ${newPassword.length >= 8 ? 'text-green-500' : ''}`}
           >
-            {password.length >= 8 ? '✓' : '•'} Ít nhất 8 ký tự
+            {newPassword.length >= 8 ? '✓' : '•'} Ít nhất 8 ký tự
           </li>
           <li
-            className={`flex items-center ${/[A-Z]/.test(password) ? 'text-green-500' : ''}`}
+            className={`flex items-center ${/[A-Z]/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/[A-Z]/.test(password) ? '✓' : '•'} Chứa chữ in hoa
+            {/[A-Z]/.test(newPassword) ? '✓' : '•'} Chứa chữ in hoa
           </li>
           <li
-            className={`flex items-center ${/[a-z]/.test(password) ? 'text-green-500' : ''}`}
+            className={`flex items-center ${/[a-z]/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/[a-z]/.test(password) ? '✓' : '•'} Chứa chữ thường
+            {/[a-z]/.test(newPassword) ? '✓' : '•'} Chứa chữ thường
           </li>
           <li
-            className={`flex items-center ${/\d/.test(password) ? 'text-green-500' : ''}`}
+            className={`flex items-center ${/\d/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/\d/.test(password) ? '✓' : '•'} Chứa số
+            {/\d/.test(newPassword) ? '✓' : '•'} Chứa số
           </li>
           <li
-            className={`flex items-center ${/[!@#$%^&*(),.?":{}|<>]/.test(password) ? 'text-green-500' : ''}`}
+            className={`flex items-center ${/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? 'text-green-500' : ''}`}
           >
-            {/[!@#$%^&*(),.?":{}|<>]/.test(password) ? '✓' : '•'} Chứa ký tự đặc
+            {/[!@#$%^&*(),.?":{}|<>]/.test(newPassword) ? '✓' : '•'} Chứa ký tự đặc
             biệt
           </li>
         </ul>
 
         <div className='space-y-2'>
-          <label className='text-sm font-medium text-gray-400'>
+          <label
+            htmlFor='confirmPassword'
+            className='text-sm font-medium text-gray-400'
+          >
             Xác nhận mật khẩu mới
           </label>
           <div className='relative'>
             <Lock className='absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-300' />
             <Input
+              id='confirmPassword'
+              name='confirmPassword'
               type={showPassword ? 'text' : 'password'}
               placeholder='Nhập lại mật khẩu mới'
               className='pl-10'
-              disabled={isSubmitting}
+              disabled={isPending}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              required
             />
           </div>
+          {state.fieldErrors?.confirmPassword?.[0] && (
+            <p className='text-sm text-red-500'>
+              {state.fieldErrors.confirmPassword[0]}
+            </p>
+          )}
         </div>
 
         <Button
           className='bg-primary text-primary-foreground hover:bg-primary/90 w-full rounded-4xl'
           type='submit'
-          disabled={isSubmitting}
+          disabled={isPending}
         >
-          {isSubmitting ? 'Đang xử lý...' : 'Đặt lại mật khẩu'}
+          {isPending ? 'Đang xử lý...' : 'Đặt lại mật khẩu'}
         </Button>
+
+        <div className='flex items-center justify-between text-sm'>
+          <Link
+            href='/forgot-password'
+            className='text-gray-400 hover:underline'
+          >
+            Gửi lại mã OTP
+          </Link>
+          <Link
+            href='/sign-in'
+            className='text-gray-400 hover:underline'
+          >
+            {'<'} Quay lại đăng nhập
+          </Link>
+        </div>
       </form>
     </div>
   );

@@ -63,24 +63,23 @@ const AddUserPage = () => {
       (u) => u.name.trim() && u.email.trim(),
     );
     if (validUsers.length === 0) {
-      toast.error('At least one user with name and email is required');
+      toast.error('Cần ít nhất một user có name và email');
       setCurrentStep('general');
       return;
     }
     if (!roleId) {
-      toast.error('Please assign a role before submitting');
+      toast.error('Vui lòng gán role trước khi submit');
       setCurrentStep('role');
       return;
     }
 
-    // TODO(need-implement-api.md): POST /management/users chưa tồn tại.
-    // Khi BE sẵn sàng:
-    //   1. createManagementUser(validUsers, accessType, password) → userId[]
-    //   2. assignRoleToUser(userId, roleId) for each user
-    console.warn(
-      '[Add User] BE endpoint POST /management/users chưa tồn tại — xem md/doc/need-implement-api.md',
+    // BE chưa có endpoint POST /api/v1/users hay /api/v1/management/users để admin
+    // tạo user trực tiếp (xem doc/api/openapi.yaml + CHANGES_ADMIN_USER_CRUD.md —
+    // chỉ có GET/PATCH/DELETE). Luồng duy nhất là sign-up công khai cần OTP gửi
+    // qua email user. Cần BE bổ sung endpoint trước khi hiện thực được handler này.
+    toast.error(
+      'BE chưa hỗ trợ tạo user qua admin. Vui lòng dùng trang gán role cho user đã đăng ký.',
     );
-    toast.info('Tính năng tạo user qua admin chưa được hỗ trợ (API chưa có).');
   };
 
   return (
