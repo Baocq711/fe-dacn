@@ -12,7 +12,14 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { Card, CardContent } from '@/components/ui/card';
-import { Star, ChevronRight, Minus, Plus, Loader2 } from 'lucide-react';
+import {
+  Star,
+  ChevronRight,
+  Minus,
+  Plus,
+  Loader2,
+  FileText,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -458,14 +465,30 @@ const ProductDetailPage = ({
       </div>
 
       {/* Description */}
-      <div className='mt-12'>
-        <h2 className='text-lg font-semibold text-gray-900'>Mô tả sản phẩm</h2>
-        <div className='mt-4 rounded-lg bg-gray-50 p-6'>
-          <p className='text-sm leading-relaxed whitespace-pre-line text-gray-600'>
-            {product.description || 'No description available.'}
-          </p>
+      <section className='mt-12 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm'>
+        <div className='border-b border-gray-100 bg-gray-50/70 px-5 py-4 sm:px-6'>
+          <div className='flex items-center gap-3'>
+           
+            <div>
+              <h2 className='text-lg font-semibold text-gray-900'>
+                Mô tả sản phẩm
+              </h2>
+          
+            </div>
+          </div>
         </div>
-      </div>
+
+        <div className='grid gap-6 p-5 sm:p-6 lg:grid-cols-[220px_1fr]'>
+          
+
+          <div className='relative'>
+            <div className='bg-primary absolute top-0 left-0 h-full w-1 rounded-full' />
+            <p className='pl-5 text-sm leading-7 whitespace-pre-line text-gray-600 sm:text-base sm:leading-8'>
+              {product.description || 'Chưa có mô tả cho sản phẩm này.'}
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Reviews */}
       <div className='my-12'>

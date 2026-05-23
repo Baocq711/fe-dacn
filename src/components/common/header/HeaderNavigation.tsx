@@ -73,7 +73,7 @@ const HeaderNavigation = ({
           </div>
 
           {/* Notifications */}
-          <NotificationBell />
+          {/* <NotificationBell /> */}
 
           {/* Server-rendered actions (wishlist, cart, auth) */}
           {rightActions}

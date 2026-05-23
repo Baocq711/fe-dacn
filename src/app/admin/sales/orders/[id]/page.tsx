@@ -257,9 +257,9 @@ const AdminOrderDetailsPage = () => {
 
   // ── render ────────────────────────────────────────────────────────────────
   return (
-    <div className='mt-6 space-y-6'>
+    <div className='mt-6 space-y-6 bg-white border mt-8 rounded-xl p-6 shadow'>
       {/* Header */}
-      <div className='rounded-xl bg-white px-6 py-4 shadow'>
+      <div className=' px-1 py-4 '>
         <Breadcrumb className='mb-3'>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -340,7 +340,7 @@ const AdminOrderDetailsPage = () => {
                 Sản phẩm ({items.length})
               </h2>
             </div>
-            <div className='overflow-x-auto'>
+            <div className='px-6 py-4 overflow-x-auto'>
               <Table>
                 <TableHeader>
                   <TableRow>

@@ -192,9 +192,9 @@ const TagManagementPage = () => {
         {/* Header */}
         <div className='mb-4 flex flex-row items-center justify-between'>
           <div>
-            <h1 className='text-2xl font-bold'>Tags Management</h1>
+            <h1 className='text-2xl font-bold'>Quản lí Tags</h1>
             <p className='text-sm text-gray-600'>
-              Manage product tags and categories.
+              Tạo và quản lý các tag sản phẩm để tổ chức cửa hàng của bạn.
             </p>
           </div>
           <Breadcrumb>
@@ -222,7 +222,7 @@ const TagManagementPage = () => {
                   href='/admin/sales/products'
                   className='text-gray-500 hover:text-[#ff786cff]'
                 >
-                  Products
+                  Sản phẩm
                 </BreadcrumbLink>
                 &gt;
               </BreadcrumbItem>
@@ -252,25 +252,25 @@ const TagManagementPage = () => {
             onClick={openCreate}
           >
             <Plus className='mr-1 h-4 w-4' />
-            Add Tag
+            Thêm Tag
           </Button>
         </div>
 
         {/* Table */}
         {loading ? (
-          <div className='py-10 text-center text-gray-500'>Loading...</div>
+          <div className='py-10 text-center text-gray-500'>Đang tải...</div>
         ) : tags.length === 0 ? (
-          <div className='py-10 text-center text-gray-400'>No tags found.</div>
+          <div className='py-10 text-center text-gray-400'>Không tìm thấy tag nào.</div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Tên</TableHead>
                 <TableHead>Slug</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Color</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead>Mô tả</TableHead>
+                <TableHead>Màu sắc</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -320,13 +320,13 @@ const TagManagementPage = () => {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align='end'>
                         <DropdownMenuItem onSelect={() => openEdit(tag)}>
-                          Edit
+                          Sửa tag
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className='text-red-500'
                           onSelect={() => setDeleteTarget(tag)}
                         >
-                          Delete
+                          Xóa tag
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -373,11 +373,11 @@ const TagManagementPage = () => {
       >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>{editingTag ? 'Edit Tag' : 'Create Tag'}</DialogTitle>
+            <DialogTitle>{editingTag ? 'Chỉnh sửa Tag' : 'Tạo Tag'}</DialogTitle>
           </DialogHeader>
           <div className='flex flex-col gap-4'>
             <div className='space-y-1'>
-              <Label>Name *</Label>
+              <Label>Tên *</Label>
               <Input
                 value={form.name}
                 onChange={(e) =>
@@ -387,7 +387,7 @@ const TagManagementPage = () => {
               />
             </div>
             <div className='space-y-1'>
-              <Label>Description</Label>
+              <Label>Mô tả</Label>
               <Input
                 value={form.description}
                 onChange={(e) =>
@@ -407,7 +407,7 @@ const TagManagementPage = () => {
               />
             </div>
             <div className='space-y-1'>
-              <Label>Color</Label>
+              <Label>Màu sắc</Label>
               <div className='flex items-center gap-2'>
                 <Input
                   value={form.color}
@@ -449,7 +449,7 @@ const TagManagementPage = () => {
                 }
               >
                 <Label className='cursor-pointer text-sm font-medium text-gray-700'>
-                  Active
+                  Kích hoạt
                 </Label>
                 <span
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
@@ -471,7 +471,7 @@ const TagManagementPage = () => {
               variant='outline'
               onClick={() => setDialogOpen(false)}
             >
-              Cancel
+              Hủy
             </Button>
             <Button
               className='bg-[#ff786cff] text-white hover:bg-orange-600'
@@ -479,10 +479,10 @@ const TagManagementPage = () => {
               disabled={saving}
             >
               {saving
-                ? 'Saving...'
+                ? 'Đang lưu...'
                 : editingTag
-                  ? 'Save Changes'
-                  : 'Create Tag'}
+                  ? 'Lưu thay đổi'
+                  : 'Tạo Tag'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -495,21 +495,21 @@ const TagManagementPage = () => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Tag</AlertDialogTitle>
+            <AlertDialogTitle>Xóa Tag</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete{' '}
-              <strong>{deleteTarget?.name}</strong>? This action cannot be
-              undone.
+              Bạn có chắc chắn muốn xóa{' '}
+              <strong>{deleteTarget?.name}</strong>? Hành động này không thể được
+              hoàn tác.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
             <AlertDialogAction
               className='bg-red-500 text-white hover:bg-red-600'
               onClick={handleDelete}
               disabled={deleting}
             >
-              {deleting ? 'Deleting...' : 'Delete'}
+              {deleting ? 'Đang xóa...' : 'Xóa'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

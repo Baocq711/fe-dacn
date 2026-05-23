@@ -65,7 +65,7 @@ const VouchersCustomer = () => {
       <div className='w-full border-r md:w-4/5 md:pr-6'>
         <div className='flex flex-col gap-4'>
           <div className='space-y-1'>
-            <h1 className='text-2xl font-bold'>My Vouchers</h1>
+            <h1 className='text-2xl font-bold'>Mã giảm giá</h1>
             <p className='text-gray-600'>Các voucher đang có hiệu lực.</p>
           </div>
           {/* Tabs */}

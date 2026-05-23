@@ -13,13 +13,13 @@ import {
 } from 'lucide-react';
 
 const navItems = [
-  { label: 'Profile', href: '/account', icon: User },
-  { label: 'Rewards', href: '/account/rewards', icon: Gift },
-  { label: 'Vouchers', href: '/account/vouchers', icon: Ticket },
-  { label: 'Wishlist', href: '/account/wishlist', icon: Heart },
-  { label: 'Orders', href: '/account/orders', icon: Receipt },
-  { label: 'Refunds', href: '/account/refunds', icon: Wallet },
-  { label: 'Settings', href: '/account/settings', icon: Settings },
+  { label: 'Hồ sơ', href: '/account', icon: User },
+  // { label: 'Điểm thưởng', href: '/account/rewards', icon: Gift },
+  { label: 'Mã giảm giá', href: '/account/vouchers', icon: Ticket },
+  { label: 'Danh sách yêu thích', href: '/account/wishlist', icon: Heart },
+  { label: 'Đơn hàng', href: '/account/orders', icon: Receipt },
+  // { label: 'Hoàn tiền', href: '/account/refunds', icon: Wallet },
+  { label: 'Cài đặt', href: '/account/settings', icon: Settings },
 ];
 
 const CustomerSidebar = () => {
@@ -36,7 +36,7 @@ const CustomerSidebar = () => {
 
   return (
     <div className='h-full w-full bg-white p-4 md:ml-4 md:w-64 md:rounded-lg md:shadow-md'>
-      <h3 className='mb-4 text-xl font-semibold'>My Account</h3>
+      <h3 className='mb-4 text-xl font-semibold'>Tài khoản của tôi</h3>
 
       <nav>
         <ul className='space-y-2'>
