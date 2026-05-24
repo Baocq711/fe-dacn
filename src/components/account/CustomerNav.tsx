@@ -14,11 +14,11 @@ import {
 
 const navItems = [
   { label: 'Hồ sơ', href: '/account', icon: User },
-  // { label: 'Điểm thưởng', href: '/account/rewards', icon: Gift },
+  { label: 'Điểm thưởng', href: '/account/rewards', icon: Gift },
   { label: 'Mã giảm giá', href: '/account/vouchers', icon: Ticket },
   { label: 'Danh sách yêu thích', href: '/account/wishlist', icon: Heart },
   { label: 'Đơn hàng', href: '/account/orders', icon: Receipt },
-  // { label: 'Hoàn tiền', href: '/account/refunds', icon: Wallet },
+  { label: 'Hoàn tiền', href: '/account/refunds', icon: Wallet },
   { label: 'Cài đặt', href: '/account/settings', icon: Settings },
 ];
 

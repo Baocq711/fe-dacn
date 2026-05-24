@@ -40,10 +40,13 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreVertical,
+  Pencil,
+  Plus,
   Search,
   UserIcon,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 import {
@@ -55,6 +58,7 @@ import type { Role, RoleUser } from '@/features/role/types/role.types';
 import type { PaginationResponse } from '@/features/common/types/api.types';
 
 const UserManagementPage = () => {
+  const router = useRouter();
   const [roles, setRoles] = useState<Role[]>([]);
   const [selectedRoleId, setSelectedRoleId] = useState<string>('');
   const [users, setUsers] = useState<RoleUser[]>([]);
@@ -204,6 +208,11 @@ const UserManagementPage = () => {
               disabled={!selectedRoleId}
             />
           </div>
+
+          <Button onClick={() => router.push('/admin/users/create')}>
+            <Plus className='mr-2 h-4 w-4' />
+            Thêm người dùng
+          </Button>
         </div>
 
         {!selectedRoleId ? (
@@ -273,6 +282,14 @@ const UserManagementPage = () => {
                           <DropdownMenuItem onSelect={() => setViewUser(user)}>
                             <UserIcon className='mr-2 h-4 w-4 text-gray-400' />
                             View profile
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onSelect={() =>
+                              router.push(`/admin/users/edit/${user.userId}`)
+                            }
+                          >
+                            <Pencil className='mr-2 h-4 w-4 text-gray-400' />
+                            Edit user
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onSelect={() => {

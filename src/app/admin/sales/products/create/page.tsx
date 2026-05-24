@@ -22,9 +22,13 @@ import MediaForm from '@/features/product/components/media-form';
 import NavigatePanel from '@/features/product/components/navigate-panel';
 import ShippingForm from '@/features/product/components/shipping-form';
 import VariantsDraftForm, {
-  type DraftVariant,
+  type VariantInputs,
 } from '@/features/product/components/variants-draft-form';
 import { createProductAction } from '@/features/product/actions/create-product.action';
+import {
+  combinationKey,
+  generateAttributeCombinations,
+} from '@/features/product/lib/attribute-groups';
 import { createProductSchema } from '@/features/product/schemas/create-product.schema';
 
 const steps = [
@@ -40,7 +44,9 @@ const AddProductPage = () => {
   const [currentStep, setCurrentStep] = useState<string>('general');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [attributes, setAttributes] = useState<Record<string, string>>({});
-  const [variants, setVariants] = useState<DraftVariant[]>([]);
+  const [variantInputs, setVariantInputs] = useState<
+    Record<string, VariantInputs>
+  >({});
   const [submitting, setSubmitting] = useState(false);
 
   const generalRef = useRef<HTMLDivElement | null>(null);
@@ -105,24 +111,24 @@ const AddProductPage = () => {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setSubmitting(true);
+    const combinations = generateAttributeCombinations(attributes);
     const variantsPayload =
-      variants.length > 0
-        ? variants.map((v, idx) => {
-            const sku = v.sku?.trim() || `${values.name.trim()}-${idx + 1}`;
-            const attrParts = Object.values(v.attributes).filter(Boolean);
-            const name =
-              v.name?.trim() ||
-              (attrParts.length > 0
-                ? `${values.name.trim()} ${attrParts.join(' / ')}`
-                : values.name.trim());
+      combinations.length > 0
+        ? combinations.map((combo, idx) => {
+            const key = combinationKey(combo);
+            const data = variantInputs[key] ?? {
+              price: values.basePrice,
+              stock: 0,
+              images: [],
+            };
+            const attrParts = Object.values(combo);
             return {
-              sku,
-              name,
-              price: v.price,
-              stock: v.stock ?? 0,
-              images: v.images.length > 0 ? v.images : undefined,
-              attributes:
-                Object.keys(v.attributes).length > 0 ? v.attributes : undefined,
+              sku: `${values.name.trim()}-${idx + 1}`,
+              name: `${values.name.trim()} ${attrParts.join(' / ')}`,
+              price: data.price,
+              stock: data.stock,
+              images: data.images.length > 0 ? data.images : undefined,
+              attributes: combo,
             };
           })
         : undefined;
@@ -232,9 +238,10 @@ const AddProductPage = () => {
                 data-step-id='variants'
               >
                 <VariantsDraftForm
-                  value={variants}
-                  onChange={setVariants}
+                  value={variantInputs}
+                  onChange={setVariantInputs}
                   productAttributes={attributes}
+                  basePrice={Number(form.watch('basePrice')) || 0}
                 />
               </div>
 

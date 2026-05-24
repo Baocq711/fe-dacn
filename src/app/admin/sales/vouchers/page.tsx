@@ -236,6 +236,7 @@ const VoucherManagementPage = () => {
           minOrderAmount: minOrder,
           startDate: startDateRFC,
           endDate: endDateRFC,
+          isActive: status === 'active',
         });
         toast.success('Voucher created');
       }

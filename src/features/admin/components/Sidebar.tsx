@@ -65,12 +65,13 @@ const sidebarContent: SidebarSections[] = [
       {
         name: 'Đơn hàng',
         href: '/admin/sales/orders',
-        // ordertabs: [
-        //   // { name: 'All Orders', href: '/admin/sales/orders/all' },
-        //   { name: 'Hoàn tiền', href: '/admin/sales/orders/refunds',
-        //     icon: <Package className='h-4 w-4' />
-        //    },
-        // ],
+        ordertabs: [
+          {
+            name: 'Hoàn tiền',
+            href: '/admin/sales/orders/refunds',
+            icon: <Package className='h-4 w-4' />,
+          },
+        ],
         icon: <ShoppingCart className='h-4 w-4' />,
       },
       {
@@ -78,11 +79,11 @@ const sidebarContent: SidebarSections[] = [
         href: '/admin/sales/vouchers',
         icon: <Ticket className='h-4 w-4' />,
       },
-      // {
-      //   name: 'Điểm thưởng',
-      //   href: '/admin/sales/rewards',
-      //   icon: <Star className='h-4 w-4' />,
-      // },
+      {
+        name: 'Điểm thưởng',
+        href: '/admin/sales/rewards',
+        icon: <Star className='h-4 w-4' />,
+      },
       {
         name: 'Sản phẩm',
         href: '/admin/sales/products',

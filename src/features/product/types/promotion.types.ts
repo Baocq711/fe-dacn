@@ -89,6 +89,7 @@ export interface CreatePromotionPayload {
   perUserLimit?: number;
   startDate: string;
   endDate: string;
+  isActive?: boolean;
   productIds?: string[];
   categoryIds?: string[];
 }

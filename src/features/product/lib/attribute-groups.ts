@@ -76,3 +76,33 @@ export function deriveGroupsFromAttributes(
 ): AttributeGroup[] {
   return deriveAttributeGroups({ attributes }, []);
 }
+
+/**
+ * Generate the cartesian product of attribute values.
+ * E.g. {size:[S,M], color:[Red,Blue]} -> 4 combinations.
+ * Groups with zero values are skipped; returns [] if no group has any value.
+ */
+export function generateAttributeCombinations(
+  attributes: Record<string, string>,
+): Array<Record<string, string>> {
+  const groups = deriveGroupsFromAttributes(attributes).filter(
+    (g) => g.values.length > 0,
+  );
+  if (groups.length === 0) return [];
+
+  return groups.reduce<Array<Record<string, string>>>(
+    (acc, group) =>
+      acc.flatMap((combo) =>
+        group.values.map((value) => ({ ...combo, [group.name]: value })),
+      ),
+    [{}],
+  );
+}
+
+/** Stable, order-independent key for a combination, e.g. "color:Red|size:S". */
+export function combinationKey(combo: Record<string, string>): string {
+  return Object.keys(combo)
+    .sort()
+    .map((k) => `${k}:${combo[k]}`)
+    .join('|');
+}

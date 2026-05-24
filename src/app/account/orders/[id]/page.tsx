@@ -1,10 +1,10 @@
 'use client';
 
-import { use, useEffect, useMemo, useState } from 'react';
+import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, Package } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Loader2, Package, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,7 +22,10 @@ import ProgressBar from '@/components/order/ProgressBar';
 import { cancelOrder, getOrder } from '@/features/order/services/order.service';
 import { getPaymentByOrderId } from '@/features/payment/services/payment.service';
 import { getShipmentByOrderId } from '@/features/shipment/services/shipment.service';
-import type { OrderDetail } from '@/features/order/types/order.types';
+import { fetchReviews } from '@/features/product/services/review.service';
+import ReviewDialog from '@/features/product/components/review-dialog';
+import { getMyProfile } from '@/features/user/services/user.service';
+import type { OrderDetail, OrderItem } from '@/features/order/types/order.types';
 import type { Payment } from '@/features/payment/types/payment.types';
 import type { Shipment } from '@/features/shipment/types/shipment.types';
 
@@ -64,6 +67,10 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  const [reviewedProductIds, setReviewedProductIds] = useState<Set<string>>(
+    new Set(),
+  );
+  const [reviewTarget, setReviewTarget] = useState<OrderItem | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -111,6 +118,28 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
     [orderDetail?.orderItems],
   );
   const shipmentAddress = order?.shipmentAddress;
+  const canReview = order?.status === 'completed';
+
+  const loadReviewedProductIds = useCallback(async () => {
+    if (!order?.orderId) return;
+    try {
+      const profile = await getMyProfile();
+      if (!profile?.userId) return;
+      const res = await fetchReviews({ userId: profile.userId, limit: 100 });
+      const ids = new Set(
+        (res.reviews ?? [])
+          .filter((r) => r.orderId === order.orderId)
+          .map((r) => r.productId),
+      );
+      setReviewedProductIds(ids);
+    } catch {
+      // bỏ qua – chỉ ảnh hưởng đến hiển thị nút đánh giá
+    }
+  }, [order?.orderId]);
+
+  useEffect(() => {
+    if (canReview) void loadReviewedProductIds();
+  }, [canReview, loadReviewedProductIds]);
 
   const handleCancelOrder = async () => {
     if (!order?.orderId) return;
@@ -243,31 +272,59 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
       <div className='rounded-lg border-l-4 border-[#ff786cff] p-4 shadow'>
         <h2 className='mb-3 text-lg font-semibold'>Sản phẩm</h2>
         <div className='space-y-3'>
-          {items.map((item) => (
-            <div
-              key={item.orderItemId ?? `${item.productId}-${item.variantId}`}
-              className='flex items-center gap-4 p-3'
-            >
-              <Image
-                src={item.images?.[0] || '/placeholder-product.png'}
-                alt={item.productName ?? 'Sản phẩm'}
-                width={64}
-                height={64}
-                className='h-16 w-16 rounded-md object-cover'
-                unoptimized
-              />
-              <div className='flex-1'>
-                <p className='font-medium'>{item.productName ?? 'Sản phẩm'}</p>
-                <p className='text-sm text-gray-500'>
-                  SKU: {item.sku ?? 'N/A'}
-                </p>
-                <p className='text-sm text-gray-500'>SL: {item.quantity}</p>
+          {items.map((item) => {
+            const productId = item.productId;
+            const alreadyReviewed = productId
+              ? reviewedProductIds.has(productId)
+              : false;
+            return (
+              <div
+                key={item.orderItemId ?? `${item.productId}-${item.variantId}`}
+                className='flex items-center gap-4 p-3'
+              >
+                <Image
+                  src={item.images?.[0] || '/placeholder-product.png'}
+                  alt={item.productName ?? 'Sản phẩm'}
+                  width={64}
+                  height={64}
+                  className='h-16 w-16 rounded-md object-cover'
+                  unoptimized
+                />
+                <div className='flex-1'>
+                  <p className='font-medium'>
+                    {item.productName ?? 'Sản phẩm'}
+                  </p>
+                  <p className='text-sm text-gray-500'>
+                    SKU: {item.sku ?? 'N/A'}
+                  </p>
+                  <p className='text-sm text-gray-500'>SL: {item.quantity}</p>
+                </div>
+                <div className='flex flex-col items-end gap-2'>
+                  <p className='font-semibold'>
+                    {formatMoney(item.finalPrice)}₫
+                  </p>
+                  {canReview && productId ? (
+                    alreadyReviewed ? (
+                      <span className='inline-flex items-center gap-1 text-xs font-medium text-green-600'>
+                        <CheckCircle2 className='h-4 w-4' />
+                        Đã đánh giá
+                      </span>
+                    ) : (
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        className='border-primary text-primary hover:bg-primary/5'
+                        onClick={() => setReviewTarget(item)}
+                      >
+                        <Star className='mr-1 h-4 w-4' />
+                        Đánh giá
+                      </Button>
+                    )
+                  ) : null}
+                </div>
               </div>
-              <div className='text-right'>
-                <p className='font-semibold'>{formatMoney(item.finalPrice)}₫</p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -331,6 +388,27 @@ const OrderDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
             )}
           </div>
         </div>
+      )}
+
+      {reviewTarget && order.orderId && reviewTarget.productId && (
+        <ReviewDialog
+          open={Boolean(reviewTarget)}
+          onOpenChange={(next) => {
+            if (!next) setReviewTarget(null);
+          }}
+          productId={reviewTarget.productId}
+          productName={reviewTarget.productName ?? 'Sản phẩm'}
+          productImage={reviewTarget.images?.[0]}
+          orderId={order.orderId}
+          onSubmitted={(review) => {
+            setReviewedProductIds((prev) => {
+              const next = new Set(prev);
+              next.add(review.productId);
+              return next;
+            });
+            setReviewTarget(null);
+          }}
+        />
       )}
 
       {order.status === 'pending' && (
