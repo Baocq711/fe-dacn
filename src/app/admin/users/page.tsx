@@ -58,7 +58,6 @@ import type { Role, RoleUser } from '@/features/role/types/role.types';
 import type { PaginationResponse } from '@/features/common/types/api.types';
 
 const UserManagementPage = () => {
-  const router = useRouter();
   const [roles, setRoles] = useState<Role[]>([]);
   const [selectedRoleId, setSelectedRoleId] = useState<string>('');
   const [users, setUsers] = useState<RoleUser[]>([]);
@@ -140,14 +139,15 @@ const UserManagementPage = () => {
   };
 
   const selectedRole = roles.find((r) => r.roleId === selectedRoleId);
+  const router = useRouter();
 
   return (
     <div className='container mx-auto px-4 py-6'>
       <div className='rounded-lg bg-white p-6 shadow-md'>
         <div className='mb-4 flex flex-row items-center justify-between'>
           <div className='flex flex-col'>
-            <h1 className='text-2xl font-bold'>User Management</h1>
-            <p className='text-gray-600'>View users by role.</p>
+            <h1 className='text-2xl font-bold'>Quản lý người dùng</h1>
+            <p className='text-gray-600'>Xem người dùng theo vai trò.</p>
           </div>
           <Breadcrumb>
             <BreadcrumbList>
@@ -170,7 +170,7 @@ const UserManagementPage = () => {
                 &gt;
               </BreadcrumbItem>
               <BreadcrumbItem className='text-primary font-semibold'>
-                Users
+                Người dùng
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -201,24 +201,27 @@ const UserManagementPage = () => {
             <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
             <Input
               type='text'
-              placeholder='Search users...'
+              placeholder='Tìm kiếm người dùng...'
               value={searchQuery}
               onChange={handleSearchChange}
               className='pl-10'
               disabled={!selectedRoleId}
             />
           </div>
-
-          <Button onClick={() => router.push('/admin/users/create')}>
-            <Plus className='mr-2 h-4 w-4' />
-            Thêm người dùng
-          </Button>
+          <div className='ml-auto'>
+            <Button className='bg-[#ff786cff] text-white hover:bg-orange-600'
+                    onClick={() => router.push('/admin/users/create')}
+            >
+              <Plus className='mr-2 h-4 w-4' />
+              Tạo người dùng
+            </Button>
+          </div>
         </div>
 
         {!selectedRoleId ? (
           <div className='flex flex-col items-center justify-center py-16 text-gray-400'>
             <UserIcon className='mb-3 h-12 w-12 opacity-40' />
-            <p className='text-lg'>Select a role to view users</p>
+            <p className='text-lg'>Vui lòng chọn một vai trò để xem người dùng</p>
           </div>
         ) : loading ? (
           <div className='py-10 text-center text-gray-500'>
@@ -236,10 +239,10 @@ const UserManagementPage = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Tên</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>Vai trò</TableHead>
+                  <TableHead>Hành động</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -281,7 +284,7 @@ const UserManagementPage = () => {
                         >
                           <DropdownMenuItem onSelect={() => setViewUser(user)}>
                             <UserIcon className='mr-2 h-4 w-4 text-gray-400' />
-                            View profile
+                            Xem hồ sơ
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onSelect={() =>
@@ -298,7 +301,7 @@ const UserManagementPage = () => {
                             }}
                           >
                             <div className='mr-2 h-4 w-4 text-gray-400' />
-                            Change role
+                            Thay đổi vai trò
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -346,7 +349,7 @@ const UserManagementPage = () => {
       >
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>User Profile</DialogTitle>
+            <DialogTitle>Hồ sơ người dùng</DialogTitle>
           </DialogHeader>
           {viewUser && (
             <div className='flex flex-col gap-4 p-2'>
@@ -368,12 +371,12 @@ const UserManagementPage = () => {
               </div>
               <div className='grid grid-cols-2 gap-3 text-sm'>
                 <div>
-                  <span className='text-gray-500'>Role</span>
+                  <span className='text-gray-500'>Vai trò</span>
                   <p className='font-medium'>{selectedRole?.name ?? '—'}</p>
                 </div>
                 {viewUser.createdAt && (
                   <div>
-                    <span className='text-gray-500'>Joined at</span>
+                    <span className='text-gray-500'>Tham gia vào</span>
                     <p className='font-medium'>
                       {new Date(viewUser.createdAt).toLocaleDateString()}
                     </p>
@@ -392,11 +395,11 @@ const UserManagementPage = () => {
       >
         <DialogContent className='sm:max-w-sm'>
           <DialogHeader>
-            <DialogTitle>Change Role</DialogTitle>
+            <DialogTitle>Thay đổi vai trò</DialogTitle>
           </DialogHeader>
           <div className='flex flex-col gap-4'>
             <p className='text-sm text-gray-600'>
-              Assign a new role to <strong>{changeRoleUser?.name}</strong>:
+              Gán một vai trò mới cho <strong>{changeRoleUser?.name}</strong>:
             </p>
             <Select
               value={newRoleId}
@@ -421,14 +424,14 @@ const UserManagementPage = () => {
                 variant='outline'
                 onClick={() => setChangeRoleUser(null)}
               >
-                Cancel
+                Hủy
               </Button>
               <Button
                 className='bg-[#ff786cff] text-white hover:bg-orange-600'
                 onClick={handleAssignRole}
                 disabled={assigningRole || !newRoleId}
               >
-                {assigningRole ? 'Assigning...' : 'Assign Role'}
+                {assigningRole ? 'Đang gán...' : 'Gán vai trò'}
               </Button>
             </div>
           </div>

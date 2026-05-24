@@ -31,8 +31,8 @@ const AssignRoleForm = ({
 
   return (
     <div className='rounded-lg bg-white p-4 shadow-sm'>
-      <h2 className='mb-4 text-xl font-bold'>Assign Role</h2>
-      <p className='mb-4 text-gray-600'>Assign the user to a role.</p>
+      <h2 className='mb-4 text-xl font-bold'>Gán vai trò</h2>
+      <p className='mb-4 text-gray-600'>Gán người dùng vào một vai trò.</p>
       <RadioGroup
         value={value}
         onValueChange={onChange}
@@ -40,10 +40,10 @@ const AssignRoleForm = ({
         <Table className='w-full'>
           <TableHeader className='text-md font-semibold'>
             <TableRow>
-              <TableHead>Role Name</TableHead>
-              <TableHead>Number of Users</TableHead>
-              <TableHead>Permissions</TableHead>
-              <TableHead>Creation Date</TableHead>
+              <TableHead>Tên vai trò</TableHead>
+              <TableHead>Số lượng người dùng</TableHead>
+              <TableHead>Quyền</TableHead>
+              <TableHead>Ngày tạo</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

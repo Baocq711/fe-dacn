@@ -33,9 +33,9 @@ function generatePassword(length = 12): string {
 }
 
 const steps = [
-  { id: 'general', label: 'General Information', completed: true },
-  { id: 'role', label: 'Assign Role', completed: true },
-  { id: 'review', label: 'Review Details', completed: true },
+  { id: 'general', label: 'Thông tin chung', completed: true },
+  { id: 'role', label: 'Gán vai trò', completed: true },
+  { id: 'review', label: 'Xem xét chi tiết', completed: true },
 ];
 
 const AddUserPage = () => {
@@ -138,7 +138,7 @@ const AddUserPage = () => {
 
   return (
     <div className='mt-6 mr-6 ml-6 grid grid-cols-1 gap-6 rounded-lg bg-white p-6 shadow-md md:grid-cols-4'>
-      <h1 className='text-2xl font-bold md:col-span-4'>Add New User</h1>
+      <h1 className='text-2xl font-bold md:col-span-4'>Tạo người dùng mới</h1>
 
       <div className='order-2 flex-1 rounded-lg bg-gray-50 p-4 md:order-1 md:col-span-3'>
         <div className='mb-4 text-sm'>
@@ -176,7 +176,7 @@ const AddUserPage = () => {
             disabled={stepOrder.indexOf(currentStep) === 0}
             className={`rounded px-4 py-2 transition-colors ${stepOrder.indexOf(currentStep) === 0 ? 'cursor-not-allowed bg-gray-200 text-[#ff786cff]' : 'bg-white text-[#ff786cff] hover:bg-[#ff786cff]/90'}`}
           >
-            Back
+            Quay lại
           </button>
           {stepOrder.indexOf(currentStep) === stepOrder.length - 1 ? (
             <button
@@ -184,7 +184,7 @@ const AddUserPage = () => {
               disabled={submitting}
               className={`ml-4 rounded px-4 py-2 text-white transition-colors ${submitting ? 'cursor-not-allowed bg-orange-300' : 'bg-orange-500 hover:bg-[#ff786cff]'}`}
             >
-              {submitting ? 'Adding...' : 'Add User'}
+              {submitting ? 'Đang thêm...' : 'Thêm người dùng'}
             </button>
           ) : (
             <button
@@ -192,7 +192,7 @@ const AddUserPage = () => {
               disabled={stepOrder.indexOf(currentStep) === stepOrder.length - 1}
               className={`ml-4 rounded px-4 py-2 transition-colors ${stepOrder.indexOf(currentStep) === stepOrder.length - 1 ? 'cursor-not-allowed bg-gray-200 text-gray-500' : 'bg-[#ff786cff] text-white hover:bg-[#ff786cff]/90'}`}
             >
-              Continue
+              Tiếp tục
             </button>
           )}
         </div>
