@@ -7,10 +7,11 @@ import type { UploadImagesResponse } from '@/features/product/types/vton.types';
 
 export async function uploadProductImagesAction(
   formData: FormData,
+  folder: 'products' | 'variants' = 'products',
 ): Promise<ActionState<string[]>> {
   try {
     const uploadData = new FormData();
-    uploadData.append('folder', 'products');
+    uploadData.append('folder', folder);
 
     const files = formData.getAll('files');
     for (const file of files) {

@@ -48,6 +48,7 @@ import {
   deletePromotion,
 } from '@/features/product/services/promotion.service';
 import type { Promotion } from '@/features/product/types/promotion.types';
+import { ymdToRFC3339 } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -206,6 +207,8 @@ const VoucherManagementPage = () => {
   const handleSaveVoucher = async () => {
     const discountType: 'percentage' | 'fixed_amount' =
       type === 'fixed' ? 'fixed_amount' : 'percentage';
+    const startDateRFC = ymdToRFC3339(validFrom);
+    const endDateRFC = ymdToRFC3339(validTo);
     try {
       if (selectedVoucher) {
         await updatePromotion(selectedVoucher, {
@@ -213,12 +216,16 @@ const VoucherManagementPage = () => {
           description: description || undefined,
           discountValue: amount,
           minOrderAmount: minOrder,
-          startDate: validFrom,
-          endDate: validTo,
+          startDate: startDateRFC,
+          endDate: endDateRFC,
           isActive: status === 'active',
         });
         toast.success('Voucher updated');
       } else {
+        if (!startDateRFC || !endDateRFC) {
+          toast.error('Vui lòng nhập ngày hiệu lực');
+          return;
+        }
         await createPromotion({
           name: name || (autoGenerate ? generatedCode : code),
           couponCode: autoGenerate ? generatedCode : code,
@@ -227,8 +234,8 @@ const VoucherManagementPage = () => {
           discountValue: amount,
           targetType: 'order',
           minOrderAmount: minOrder,
-          startDate: validFrom,
-          endDate: validTo,
+          startDate: startDateRFC,
+          endDate: endDateRFC,
         });
         toast.success('Voucher created');
       }

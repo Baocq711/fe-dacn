@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useForm, Controller, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { MoreVertical, Plus, X, Trash2 } from 'lucide-react';
+import Image from 'next/image';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -36,6 +37,11 @@ import {
   updateVariantAction,
   deleteVariantAction,
 } from '@/features/product/actions/variant.action';
+import {
+  type AttributeGroup,
+  deriveAttributeGroups,
+} from '@/features/product/lib/attribute-groups';
+import VariantMediaUploader from './variant-media-uploader';
 
 // ─── Zod schemas ──────────────────────────────────────────────────────────────
 
@@ -59,82 +65,10 @@ type EditVariantValues = z.infer<typeof editVariantSchema>;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface AttributeGroup {
-  name: string;
-  values: string[];
-}
-
 interface VariantsManagementProps {
   product: Product | null;
   variants: Variant[];
   onVariantsChanged?: (variants: Variant[]) => void;
-}
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function addAttributeValue(
-  groupMap: Record<string, Set<string>>,
-  name: string,
-  value?: string,
-) {
-  const trimmedName = name.trim();
-  const trimmedValue = value?.trim();
-  if (!trimmedName) return;
-
-  if (!groupMap[trimmedName]) groupMap[trimmedName] = new Set();
-  if (trimmedValue) groupMap[trimmedName].add(trimmedValue);
-}
-
-function addProductAttribute(
-  groupMap: Record<string, Set<string>>,
-  name: string,
-  storedValue: string,
-) {
-  try {
-    const parsed = JSON.parse(storedValue) as unknown;
-    if (Array.isArray(parsed)) {
-      for (const item of parsed) {
-        if (item && typeof item === 'object' && 'key' in item) {
-          addAttributeValue(
-            groupMap,
-            name,
-            String((item as { key?: string }).key ?? ''),
-          );
-        }
-      }
-      return;
-    }
-  } catch {
-    // Non-JSON product attributes are treated as a single value below.
-  }
-
-  addAttributeValue(groupMap, name, storedValue);
-}
-
-/** Seed attribute groups from product attributes and existing variant data. */
-function deriveAttributeGroups(
-  product: Product | null,
-  variants: Variant[],
-): AttributeGroup[] {
-  const groupMap: Record<string, Set<string>> = {};
-
-  if (product?.attributes) {
-    for (const [key, val] of Object.entries(product.attributes)) {
-      addProductAttribute(groupMap, key, val);
-    }
-  }
-
-  for (const v of variants) {
-    if (!v.attributes) continue;
-    for (const [key, val] of Object.entries(v.attributes)) {
-      addAttributeValue(groupMap, key, val);
-    }
-  }
-
-  return Object.entries(groupMap).map(([name, vals]) => ({
-    name,
-    values: Array.from(vals),
-  }));
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -172,6 +106,7 @@ const VariantsManagement = ({
   const [createAttributes, setCreateAttributes] = useState<
     Record<string, string>
   >({});
+  const [createImages, setCreateImages] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   const {
@@ -189,6 +124,7 @@ const VariantsManagement = ({
   const [editAttributes, setEditAttributes] = useState<Record<string, string>>(
     {},
   );
+  const [editImages, setEditImages] = useState<string[]>([]);
 
   const {
     register: registerEdit,
@@ -292,6 +228,7 @@ const VariantsManagement = ({
         name,
         price: values.price,
         stock: values.stock ?? 0,
+        images: createImages.length > 0 ? createImages : undefined,
         attributes:
           Object.keys(createAttributes).length > 0
             ? createAttributes
@@ -304,7 +241,7 @@ const VariantsManagement = ({
           name,
           price: values.price,
           stock: values.stock ?? 0,
-          images: [],
+          images: [...createImages],
           attributes: { ...createAttributes },
           isActive: true,
         };
@@ -314,6 +251,7 @@ const VariantsManagement = ({
         toast.success(result.message);
         resetCreate();
         setCreateAttributes({});
+        setCreateImages([]);
         setShowVariantForm(false);
       } else {
         toast.error(result.message);
@@ -328,6 +266,7 @@ const VariantsManagement = ({
   const startEdit = (v: Variant) => {
     setEditingRowId(v.variantId);
     setEditAttributes(v.attributes ?? {});
+    setEditImages(v.images ?? []);
     resetEdit({
       sku: v.sku ?? '',
       name: v.name,
@@ -340,6 +279,7 @@ const VariantsManagement = ({
   const cancelEdit = () => {
     setEditingRowId(null);
     setEditAttributes({});
+    setEditImages([]);
   };
 
   const handleUpdate = async (variantId: string, values: EditVariantValues) => {
@@ -354,6 +294,7 @@ const VariantsManagement = ({
         name,
         price: values.price,
         stock: values.stock ?? existing.stock ?? 0,
+        images: editImages,
         attributes: editAttributes,
         isActive: values.status === 'active',
       });
@@ -366,6 +307,7 @@ const VariantsManagement = ({
                 name,
                 price: values.price,
                 stock: values.stock ?? item.stock ?? 0,
+                images: [...editImages],
                 attributes: { ...editAttributes },
                 isActive: values.status === 'active',
               }
@@ -376,6 +318,7 @@ const VariantsManagement = ({
         toast.success(result.message);
         setEditingRowId(null);
         setEditAttributes({});
+        setEditImages([]);
       } else {
         toast.error(result.message);
       }
@@ -695,12 +638,26 @@ const VariantsManagement = ({
                         setShowVariantForm(false);
                         resetCreate();
                         setCreateAttributes({});
+                        setCreateImages([]);
                       }}
                       className='px-3 py-1 text-gray-600 transition-colors hover:text-gray-800 hover:underline'
                     >
                       Hủy
                     </button>
                   </div>
+                </TableCell>
+              </TableRow>
+            )}
+            {showVariantForm && (
+              <TableRow className='bg-gray-50'>
+                <TableCell
+                  colSpan={7}
+                  className='pt-0 pb-4'
+                >
+                  <VariantMediaUploader
+                    value={createImages}
+                    onChange={setCreateImages}
+                  />
                 </TableCell>
               </TableRow>
             )}
@@ -721,8 +678,8 @@ const VariantsManagement = ({
             {localVariants.map((v) =>
               editingRowId === v.variantId ? (
                 /* Edit row */
+                <Fragment key={v.variantId}>
                 <TableRow
-                  key={v.variantId}
                   className='bg-white'
                 >
                   <TableCell>
@@ -839,13 +796,47 @@ const VariantsManagement = ({
                     </div>
                   </TableCell>
                 </TableRow>
+                <TableRow className='bg-white'>
+                  <TableCell
+                    colSpan={7}
+                    className='pt-0 pb-4'
+                  >
+                    <VariantMediaUploader
+                      value={editImages}
+                      onChange={setEditImages}
+                    />
+                  </TableCell>
+                </TableRow>
+                </Fragment>
               ) : (
                 /* Read row */
                 <TableRow key={v.variantId}>
                   <TableCell className='font-mono text-sm'>
                     {v.sku ?? '-'}
                   </TableCell>
-                  <TableCell>{v.name}</TableCell>
+                  <TableCell>
+                    <div className='flex items-center gap-2'>
+                      {v.images && v.images.length > 0 ? (
+                        <div className='relative size-10 shrink-0 overflow-hidden rounded border border-gray-200'>
+                          <Image
+                            src={v.images[0]}
+                            alt={v.name}
+                            fill
+                            className='object-cover'
+                            unoptimized
+                          />
+                          {v.images.length > 1 && (
+                            <span className='absolute right-0 bottom-0 rounded-tl bg-black/60 px-1 text-[10px] text-white'>
+                              +{v.images.length - 1}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <div className='size-10 shrink-0 rounded border border-dashed border-gray-300 bg-gray-50' />
+                      )}
+                      <span>{v.name}</span>
+                    </div>
+                  </TableCell>
                   <TableCell>
                     {v.attributes
                       ? Object.entries(v.attributes)

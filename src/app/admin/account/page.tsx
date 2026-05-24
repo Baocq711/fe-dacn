@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ymdToRFC3339 } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -48,7 +49,7 @@ const AccountPage = () => {
           setProfile(data);
           setName(data.name ?? '');
           setPhone(data.phone ?? '');
-          setDateOfBirth(data.dateOfBirth ?? '');
+          setDateOfBirth(data.dateOfBirth ? data.dateOfBirth.slice(0, 10) : '');
           setGender(data.gender ?? '');
           setAvatarPreview(data.avatar || 'https://placehold.co/96x96');
         }
@@ -84,7 +85,9 @@ const AccountPage = () => {
     if (!profile) return;
     setName(profile.name ?? '');
     setPhone(profile.phone ?? '');
-    setDateOfBirth(profile.dateOfBirth ?? '');
+    setDateOfBirth(
+      profile.dateOfBirth ? profile.dateOfBirth.slice(0, 10) : '',
+    );
     setGender(profile.gender ?? '');
     setAvatarPreview(profile.avatar || 'https://placehold.co/96x96');
     setAvatarFile(null);
@@ -103,7 +106,7 @@ const AccountPage = () => {
       const updated = await updateMyProfile({
         name: name.trim() || undefined,
         phone: phone.trim() || undefined,
-        dateOfBirth: dateOfBirth || undefined,
+        dateOfBirth: ymdToRFC3339(dateOfBirth),
         gender:
           gender === 'male' ||
           gender === 'female' ||
@@ -217,7 +220,7 @@ const AccountPage = () => {
         <div>
           <Label className='text-md mb-2 block text-gray-700'>Vai trò</Label>
           <Input
-            value={profile?.roleId ?? '—'}
+            value={profile?.role?.roleId ?? '—'}
             readOnly
             className='bg-gray-50'
           />

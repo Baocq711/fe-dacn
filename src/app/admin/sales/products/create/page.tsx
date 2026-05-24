@@ -21,6 +21,9 @@ import DetailForm from '@/features/product/components/detail-form';
 import MediaForm from '@/features/product/components/media-form';
 import NavigatePanel from '@/features/product/components/navigate-panel';
 import ShippingForm from '@/features/product/components/shipping-form';
+import VariantsDraftForm, {
+  type DraftVariant,
+} from '@/features/product/components/variants-draft-form';
 import { createProductAction } from '@/features/product/actions/create-product.action';
 import { createProductSchema } from '@/features/product/schemas/create-product.schema';
 
@@ -29,6 +32,7 @@ const steps = [
   { id: 'media', label: 'Hình ảnh', completed: false },
   { id: 'shipping', label: 'Vận chuyển', completed: false },
   { id: 'attributes', label: 'Thuộc tính', completed: false },
+  { id: 'variants', label: 'Biến thể', completed: false },
 ];
 
 const AddProductPage = () => {
@@ -36,12 +40,14 @@ const AddProductPage = () => {
   const [currentStep, setCurrentStep] = useState<string>('general');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [attributes, setAttributes] = useState<Record<string, string>>({});
+  const [variants, setVariants] = useState<DraftVariant[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   const generalRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const shippingRef = useRef<HTMLDivElement | null>(null);
   const attributesRef = useRef<HTMLDivElement | null>(null);
+  const variantsRef = useRef<HTMLDivElement | null>(null);
 
   const form = useForm({
     resolver: zodResolver(createProductSchema),
@@ -55,6 +61,7 @@ const AddProductPage = () => {
       media: mediaRef,
       shipping: shippingRef,
       attributes: attributesRef,
+      variants: variantsRef,
     };
     map[stepId]?.current?.scrollIntoView({
       behavior: 'smooth',
@@ -83,6 +90,7 @@ const AddProductPage = () => {
       [mediaRef, 'media'],
       [shippingRef, 'shipping'],
       [attributesRef, 'attributes'],
+      [variantsRef, 'variants'],
     ];
 
     for (const [ref, id] of pairs) {
@@ -97,6 +105,28 @@ const AddProductPage = () => {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setSubmitting(true);
+    const variantsPayload =
+      variants.length > 0
+        ? variants.map((v, idx) => {
+            const sku = v.sku?.trim() || `${values.name.trim()}-${idx + 1}`;
+            const attrParts = Object.values(v.attributes).filter(Boolean);
+            const name =
+              v.name?.trim() ||
+              (attrParts.length > 0
+                ? `${values.name.trim()} ${attrParts.join(' / ')}`
+                : values.name.trim());
+            return {
+              sku,
+              name,
+              price: v.price,
+              stock: v.stock ?? 0,
+              images: v.images.length > 0 ? v.images : undefined,
+              attributes:
+                Object.keys(v.attributes).length > 0 ? v.attributes : undefined,
+            };
+          })
+        : undefined;
+
     const result = await createProductAction({
       name: values.name,
       description: values.description || undefined,
@@ -104,6 +134,7 @@ const AddProductPage = () => {
       categoryId: values.categoryId || undefined,
       images: imageUrls.length > 0 ? imageUrls : undefined,
       attributes: Object.keys(attributes).length > 0 ? attributes : undefined,
+      variants: variantsPayload,
     });
     setSubmitting(false);
 
@@ -191,6 +222,19 @@ const AddProductPage = () => {
                 <AttributeForm
                   value={attributes}
                   onChange={setAttributes}
+                />
+              </div>
+
+              <div
+                ref={(el) => {
+                  variantsRef.current = el;
+                }}
+                data-step-id='variants'
+              >
+                <VariantsDraftForm
+                  value={variants}
+                  onChange={setVariants}
+                  productAttributes={attributes}
                 />
               </div>
 

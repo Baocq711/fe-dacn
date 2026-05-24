@@ -49,9 +49,6 @@ export async function getOptionalSessionUser<TUser = DefaultSessionUser>(
       method: 'GET',
       cache: 'no-store',
     });
-
-    console.log('response: ', unwrapUser(response.data))
-
     return unwrapUser(response.data);
   } catch (error) {
     const apiError = toApiClientError(error);
