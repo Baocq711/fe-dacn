@@ -20,6 +20,22 @@ export interface UserProfile {
   updatedAt?: string | null;
 }
 
+export interface AdminCreateUserPayload {
+  email: string;
+  password: string;
+  roleId: string;
+  name?: string;
+  phone?: string;
+  dateOfBirth?: string;
+  gender?: Gender;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+}
+
+interface AdminCreateUserResponse {
+  user: UserProfile;
+}
+
 export const USER_ROLE_CODE = 'USER';
 
 export interface GetMeResponse {
@@ -59,6 +75,16 @@ export async function updateMyProfile(
 ): Promise<UserProfile | null> {
   const res = await apiRequest<UpdateMeResponse>('/users/me', {
     method: 'PATCH',
+    body: payload,
+  });
+  return res.user ?? null;
+}
+
+export async function createUserAdmin(
+  payload: AdminCreateUserPayload,
+): Promise<UserProfile | null> {
+  const res = await apiRequest<AdminCreateUserResponse>('/users', {
+    method: 'POST',
     body: payload,
   });
   return res.user ?? null;

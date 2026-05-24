@@ -2,7 +2,7 @@
 
 import NavigatePanel from '@/features/product/components/navigate-panel';
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import UserDetailsForm, {
   EMPTY_DETAILS,
@@ -12,6 +12,25 @@ import DepartmentForm from '@/features/users/components/AssignRoleForm';
 import ReviewDetail from '@/features/users/components/ReviewDetail';
 import { listRoles } from '@/features/role/services/role.service';
 import type { Role } from '@/features/role/types/role.types';
+import { createUserAdmin } from '@/features/user/services/user.service';
+import type { AdminCreateUserPayload } from '@/features/user/services/user.service';
+
+function generatePassword(length = 12): string {
+  const chars =
+    'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+  const cryptoObj =
+    typeof window !== 'undefined' ? window.crypto : undefined;
+  if (cryptoObj) {
+    const arr = new Uint32Array(length);
+    cryptoObj.getRandomValues(arr);
+    return Array.from(arr, (n) => chars[n % chars.length]).join('');
+  }
+  let out = '';
+  for (let i = 0; i < length; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
 
 const steps = [
   { id: 'general', label: 'General Information', completed: true },
@@ -20,6 +39,7 @@ const steps = [
 ];
 
 const AddUserPage = () => {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [currentStep, setCurrentStep] = useState(() => {
     const initial = searchParams?.get('step');
@@ -29,6 +49,7 @@ const AddUserPage = () => {
   const [roleId, setRoleId] = useState('');
   const [roles, setRoles] = useState<Role[]>([]);
   const [rolesLoading, setRolesLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const sp = searchParams?.get('step');
@@ -72,14 +93,47 @@ const AddUserPage = () => {
       setCurrentStep('role');
       return;
     }
+    if (details.accessType === 'custom' && details.password.trim().length < 8) {
+      toast.error('Mật khẩu tối thiểu 8 ký tự');
+      setCurrentStep('general');
+      return;
+    }
 
-    // BE chưa có endpoint POST /api/v1/users hay /api/v1/management/users để admin
-    // tạo user trực tiếp (xem doc/api/openapi.yaml + CHANGES_ADMIN_USER_CRUD.md —
-    // chỉ có GET/PATCH/DELETE). Luồng duy nhất là sign-up công khai cần OTP gửi
-    // qua email user. Cần BE bổ sung endpoint trước khi hiện thực được handler này.
-    toast.error(
-      'BE chưa hỗ trợ tạo user qua admin. Vui lòng dùng trang gán role cho user đã đăng ký.',
-    );
+    setSubmitting(true);
+    let created = 0;
+    const failures: { email: string; message: string }[] = [];
+    for (const u of validUsers) {
+      const password =
+        details.accessType === 'custom'
+          ? details.password.trim()
+          : generatePassword();
+      const payload: AdminCreateUserPayload = {
+        email: u.email.trim(),
+        password,
+        roleId,
+        name: u.name.trim(),
+      };
+      try {
+        await createUserAdmin(payload);
+        created += 1;
+      } catch (err) {
+        failures.push({
+          email: u.email.trim(),
+          message: err instanceof Error ? err.message : 'Tạo user thất bại',
+        });
+      }
+    }
+    setSubmitting(false);
+
+    if (created > 0) {
+      toast.success(`Đã tạo ${created} user`);
+    }
+    for (const f of failures) {
+      toast.error(`${f.email}: ${f.message}`);
+    }
+    if (failures.length === 0) {
+      router.push('/admin/users');
+    }
   };
 
   return (
@@ -127,9 +181,10 @@ const AddUserPage = () => {
           {stepOrder.indexOf(currentStep) === stepOrder.length - 1 ? (
             <button
               onClick={handleSubmit}
-              className='ml-4 rounded bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-[#ff786cff]'
+              disabled={submitting}
+              className={`ml-4 rounded px-4 py-2 text-white transition-colors ${submitting ? 'cursor-not-allowed bg-orange-300' : 'bg-orange-500 hover:bg-[#ff786cff]'}`}
             >
-              Add User
+              {submitting ? 'Adding...' : 'Add User'}
             </button>
           ) : (
             <button
