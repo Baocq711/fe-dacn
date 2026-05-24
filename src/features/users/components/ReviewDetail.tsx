@@ -44,12 +44,12 @@ const ReviewDetail = ({ details, roleId, roles }: ReviewDetailProps) => {
 
       {/* User Details */}
       <div className='mb-4 border-b pb-4'>
-        <h3 className='mb-2 text-lg font-semibold'>User Details</h3>
+        <h3 className='mb-2 text-lg font-semibold'>Thông tin người dùng</h3>
         <div className='w-full overflow-x-auto'>
           <Table className='min-w-160'>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Tên</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Position</TableHead>
               </TableRow>
@@ -82,11 +82,11 @@ const ReviewDetail = ({ details, roleId, roles }: ReviewDetailProps) => {
 
       {/* Access Type */}
       <div className='mb-4 border-b pb-4'>
-        <h3 className='mb-2 text-lg font-semibold'>Access Type</h3>
+        <h3 className='mb-2 text-lg font-semibold'>Loại truy cập</h3>
         <p className='text-gray-600'>
           {details.accessType === 'auto'
-            ? 'Auto-generated Password'
-            : 'Custom Password'}
+            ? 'Mật khẩu tự động tạo'
+            : 'Mật khẩu tùy chỉnh'}
         </p>
         {details.accessType === 'custom' && (
           <div className='mt-2 flex items-center gap-2'>
@@ -100,7 +100,7 @@ const ReviewDetail = ({ details, roleId, roles }: ReviewDetailProps) => {
               onClick={() => setShowPassword(!showPassword)}
               className='text-[#ff786cff] transition-colors hover:text-[#ff786cff]/80 hover:underline'
             >
-              {showPassword ? 'Hide Password' : 'Show Password'}
+              {showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu'}
             </button>
           </div>
         )}
@@ -108,15 +108,15 @@ const ReviewDetail = ({ details, roleId, roles }: ReviewDetailProps) => {
 
       {/* Role */}
       <div className='mb-4'>
-        <h3 className='mb-2 text-lg font-semibold'>Assigned Role</h3>
+        <h3 className='mb-2 text-lg font-semibold'>Vai trò được gán</h3>
         {selectedRole ? (
           <div className='w-full overflow-x-auto'>
             <Table className='min-w-120'>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Role Name</TableHead>
-                  <TableHead>Permissions</TableHead>
-                  <TableHead>Creation Date</TableHead>
+                  <TableHead>Tên vai trò</TableHead>
+                  <TableHead>Quyền</TableHead>
+                  <TableHead>Ngày tạo</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

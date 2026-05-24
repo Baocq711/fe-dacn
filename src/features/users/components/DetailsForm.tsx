@@ -80,10 +80,10 @@ const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
 
   return (
     <div className='rounded-lg bg-white p-4'>
-      <h2 className='mb-2 text-xl font-semibold'>General Information</h2>
+      <h2 className='mb-2 text-xl font-semibold'>Thông tin chung</h2>
       <p className='text-gray-600'>
-        You can add multiple users at once with the same access type and
-        permissions.
+        Bạn có thể thêm nhiều người dùng cùng lúc với cùng loại truy cập và
+        quyền hạn.
       </p>
       <div className='mt-4 grid grid-cols-1 md:grid-cols-2'>
         <div className='flex flex-col'>
@@ -101,7 +101,7 @@ const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
         </div>
         <div className='flex flex-col'>
           <label className='mt-4 mb-1 block text-sm font-medium text-gray-700'>
-            End date (optional)
+            End date (tùy chọn)
           </label>
           <Input
             type='date'
@@ -125,7 +125,7 @@ const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
                 htmlFor={`name-${user.id}`}
                 className='mb-1 block text-sm font-medium text-gray-700'
               >
-                Name
+                Tên
               </label>
               <Input
                 type='text'
@@ -199,8 +199,7 @@ const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
             Access Type
           </h2>
           <p className='mb-4 text-gray-600'>
-            Choose how the user will access their account. You can select
-            auto-generated password or set a custom password.
+            Bạn có thể chọn để hệ thống tự động tạo mật khẩu hoặc tự nhập mật khẩu cho người dùng.
           </p>
         </div>
         {/* console password */}
@@ -223,7 +222,7 @@ const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
                 >
                   <span>Auto-generated</span>
                   <br />
-                  <span>Password</span>
+                  <span>Mật khẩu</span>
                 </label>
               </div>
               {value.accessType === 'auto' && (
@@ -251,7 +250,7 @@ const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
                 >
                   <span>Custom</span>
                   <br />
-                  <span>Password</span>
+                  <span>Mật khẩu</span>
                 </label>
               </div>
               {value.accessType === 'custom' && (
@@ -291,7 +290,7 @@ const UserDetailsForm = ({ value, onChange }: UserDetailsFormProps) => {
                   htmlFor='requirePasswordChange'
                   className='text-sm font-medium text-gray-700'
                 >
-                  Require user to change password on first signIn
+                  Yêu cầu người dùng đổi mật khẩu khi đăng nhập lần đầu tiên
                 </label>
               </div>
             </div>
